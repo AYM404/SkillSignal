@@ -79,6 +79,7 @@ export function UploadDialog({
           }}
         />
       </label>
+      {busy && <progress aria-label="CSV" />}
       {error && (
         <p className="error" role="alert">
           {error}
@@ -122,6 +123,7 @@ export function Guide({ close }: { close: () => void }) {
   if (document.documentElement.lang === 'hi')
     return (
       <Modal title="त्वरित मार्गदर्शिका" close={close}>
+        <p>? सहायता · / खोज · Esc बंद करें</p>
         <h3>बाज़ार चुनें</h3>
         <p>देश, क्षेत्र, उद्योग, पेशा और समय चुनें। गिनती चुनी अवधि के अंतिम उपलब्ध महीने की है।</p>
         <h3>करियर योजना</h3>
@@ -139,6 +141,9 @@ export function Guide({ close }: { close: () => void }) {
     )
   return (
     <Modal title="Quick guide" close={close}>
+      <p>
+        <kbd>?</kbd> Help · <kbd>/</kbd> Search in Skill explorer · <kbd>Esc</kbd> Close
+      </p>
       <h3>Define your market</h3>
       <p>
         Choose a region, industry, occupation and time window. Filters persist across views. Counts

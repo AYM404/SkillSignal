@@ -236,6 +236,7 @@ export function Personal({
                   : tr('Find skills', 'कौशल खोजें')}
             </button>
           </div>
+          {busy && <progress aria-label="OCR" />}
           <p role="status">{status}</p>
           {review && (
             <button

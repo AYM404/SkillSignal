@@ -1,3 +1,5 @@
+import { Tour } from './Tour'
+import { Modal } from './ui'
 import { Institutions } from './Institutions'
 import { GraduationCap, FileDown } from 'lucide-react'
 import { viewOptions } from './settings'
@@ -15,7 +17,6 @@ import {
   CalendarDays,
   ChevronRight,
   CircleHelp,
-  Clock3,
   Compass,
   Download,
   LayoutDashboard,
@@ -266,7 +267,7 @@ function FilterBar({
 export function App() {
   const [page, setPage] = useState(route)
   const [collapsed, setCollapsed] = useState(false)
-  const [modal, setModal] = useState<'upload' | 'help' | null>(null)
+  const [modal, setModal] = useState<'upload' | 'help' | 'tour' | 'source' | null>(null)
   const drawer = useRef<HTMLDialogElement>(null)
   const [uploaded, setData] = useState<RecordRow[] | null>(null)
   const [country, chooseCountry] = useState(startCountry)
@@ -378,6 +379,26 @@ export function App() {
   }, [])
 
   const close = () => setModal(null)
+  const [welcome, greet] = useState(true)
+  useEffect(() => {
+    const key = (e: KeyboardEvent) => {
+      if (
+        e.ctrlKey ||
+        e.altKey ||
+        e.metaKey ||
+        document.querySelector('dialog[open]') ||
+        (e.target as HTMLElement).closest('input,textarea,select,[contenteditable]')
+      )
+        return
+      if (e.key === '?') setModal('help')
+      if (e.key === '/' && page === 'skills') {
+        e.preventDefault()
+        document.querySelector<HTMLInputElement>('input[type=search]')?.focus()
+      }
+    }
+    window.addEventListener('keydown', key)
+    return () => window.removeEventListener('keydown', key)
+  }, [page])
   useEffect(() => {
     const onRoute = () => {
       setPage(route())
@@ -515,22 +536,16 @@ export function App() {
             >
               {dark ? <Sun size={17} /> : <Moon size={17} />}
             </button>
+            <button className="badge source-chip" onClick={() => setModal('source')}>
+              <i />
+              {page === 'world'
+                ? tr('Public snapshot', 'सार्वजनिक डेटा')
+                : isDemo
+                  ? t('Demo data')
+                  : tr('Your data', 'आपका डेटा')}
+            </button>
             {page !== 'personal' && page !== 'world' && (
               <>
-                <button
-                  className="badge"
-                  onClick={() => {
-                    location.hash = 'data'
-                  }}
-                  title={
-                    isDemo
-                      ? tr('Illustrative sample data', 'उदाहरण डेटा')
-                      : tr('Local CSV data', 'स्थानीय CSV डेटा')
-                  }
-                >
-                  <i />
-                  {t(isDemo ? 'Demo data' : 'Local CSV')}
-                </button>
                 <span className="divider" />
                 <button
                   className="button"
@@ -604,15 +619,33 @@ export function App() {
                   </button>
                 )}
                 {copied && <span role="status">{copied}</span>}
-                <Clock3 size={14} />
-                <span className="quality-tip" title={quality}>
-                  {(isDemo ? tr('Illustrative', 'उदाहरण') : tr('Unverified', 'असत्यापित')) +
-                    ' · ' +
-                    monthLabel(latest)}
-                </span>
+                <span className="quality-tip">{monthLabel(latest)}</span>
               </span>
             )}
           </div>
+          {page === 'overview' && isDemo && (
+            <section className="welcome card">
+              <div>
+                <b>{tr('From local demand to your next skill', 'माँग से अगला कौशल चुनें')}</b>
+                {welcome && (
+                  <p>
+                    {tr(
+                      'See how a student in Pune chooses a role and how her college can plan training.',
+                      'देखें पुणे की छात्रा और उसका कॉलेज कैसे प्रशिक्षण चुनते हैं।',
+                    )}
+                  </p>
+                )}
+              </div>
+              <button className="button primary" onClick={() => setModal('tour')}>
+                {tr('Start 60-second demo', '60 सेकंड का डेमो')}
+              </button>
+              {welcome && (
+                <button className="text-btn" onClick={() => greet(false)}>
+                  {tr('Skip', 'छोड़ें')}
+                </button>
+              )}
+            </section>
+          )}
           {page === 'world' ? (
             <World country={country} />
           ) : page === 'data' ? (
@@ -713,19 +746,51 @@ export function App() {
               )}
             </>
           )}
-          {page !== 'world' && page !== 'data' && <div className="provenance">{quality}</div>}
-          <footer>
-            {page === 'world'
-              ? 'Published reference data'
-              : isDemo
-                ? tr('Illustrative demo data', 'उदाहरण डेटा')
-                : tr('Local CSV · Unverified data', 'स्थानीय CSV · असत्यापित')}{' '}
-            · {tr('Forecasts are illustrative.', 'पूर्वानुमान केवल उदाहरण हैं।')}{' '}
-            <a href="#data">{t('Data & methodology')}</a>
-          </footer>
         </main>
       </div>
       {modal === 'upload' && <UploadDialog close={close} demo={demo} apply={apply} uploaded={!isDemo} />}
+      {modal === 'tour' && (
+        <Tour
+          close={() => {
+            close()
+            greet(false)
+          }}
+          finish={() => {
+            close()
+            greet(false)
+            chooseCountry('India')
+            update({ ...defaults, region: 'Maharashtra', city: 'Pune', occupation: 'Data Engineer' })
+            location.hash = 'personal'
+          }}
+        />
+      )}
+      {modal === 'source' && (
+        <Modal title={tr('About these figures', 'डेटा का स्रोत')} close={close}>
+          <p>
+            {page === 'world'
+              ? tr(
+                  'Published historical snapshots. Each series has its own date.',
+                  'ऐतिहासिक आँकड़े। हर शृंखला की अपनी तारीख है।',
+                )
+              : quality}
+          </p>
+          <p>
+            {page !== 'world' &&
+              (isDemo
+                ? tr(
+                    'Generated examples for practice. These counts do not represent surveyed jobs.',
+                    'अभ्यास के लिए काल्पनिक आँकड़े।',
+                  )
+                : tr(
+                    'Local upload. The date is the last observation, not a verification date.',
+                    'स्थानीय डेटा। तारीख अंतिम रिकॉर्ड की है।',
+                  ))}
+          </p>
+          <a className="text-btn" href="#data" onClick={close}>
+            {t('Data & methodology')}
+          </a>
+        </Modal>
+      )}
       {modal === 'help' && <Guide close={close} />}
     </div>
   )

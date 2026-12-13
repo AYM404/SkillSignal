@@ -36,6 +36,13 @@ try {
     )
   }
   await page.getByRole('heading', { name: 'Market overview' }).waitFor()
+  await page.addScriptTag({ path: 'node_modules/axe-core/axe.min.js' })
+  const violations = await page.evaluate(async () =>
+    (await window.axe.run(document, { runOnly: ['wcag2a', 'wcag2aa', 'wcag21aa'] })).violations.map(
+      (v) => [v.id, v.nodes.slice(0, 3).map((n) => n.target)],
+    ),
+  )
+  assert.deepEqual(violations, [])
   for (const width of [1440, 1280, 390, 320, 768, 1120, 1366]) {
     await page.setViewportSize({ width, height: 900 })
     await capture(width)
@@ -107,7 +114,7 @@ try {
   assert(await button('Apply data').isDisabled())
   await file(csv)
   await button('Apply data').click()
-  await button('Local CSV').waitFor()
+  await button('Your data').waitFor()
   await page.reload()
   await button('Demo data').waitFor()
   await page.setViewportSize({ width: 375, height: 800 })
