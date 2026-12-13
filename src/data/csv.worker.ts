@@ -1,8 +1,10 @@
 import { parseCsv } from './csv'
-self.onmessage = async ({ data }: { data: File }) => {
+import { remap } from './mapping'
+self.onmessage = async ({ data }: { data: { file: File; mapping?: string[] } }) => {
   try {
-    self.postMessage({ rows: parseCsv(await data.text()) })
-  } catch (error) {
-    self.postMessage({ error: error instanceof Error ? error.message : 'Invalid file' })
+    let text = await data.file.text()
+    self.postMessage({ rows: parseCsv(data.mapping ? remap(text, data.mapping) : text) })
+  } catch (e) {
+    self.postMessage({ error: e instanceof Error ? e.message : 'Invalid file' })
   }
 }

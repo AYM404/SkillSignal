@@ -1,3 +1,5 @@
+import { Profiles, Register } from './Evidence'
+import { wdi } from './data/adapters'
 import { useState } from 'react'
 import ref from '../public/data/reference.json' with { type: 'json' }
 import india from '@svg-maps/india'
@@ -37,6 +39,10 @@ export function World({ country }: { country: string }) {
           </div>
         </div>
         <p>
+          {tr('Youth unemployment (15–24)', 'युवा बेरोज़गारी')} · {percent(wdi.rows[0][code] ?? null)} ·{' '}
+          {tr('Participation (15+)', 'भागीदारी')} · {percent(wdi.rows[1][code] ?? null)} · {wdi.date}
+        </p>
+        <p>
           {tr(
             'Share of the labour force available for and seeking work but unemployed. Annual ILO estimates from the World Bank are separate from skill counts.',
             'श्रम बल में काम की तलाश कर रहे और उपलब्ध बेरोज़गार लोगों का प्रतिशत। विश्व बैंक के वार्षिक ILO अनुमान कौशल गिनती से अलग हैं।',
@@ -51,6 +57,8 @@ export function World({ country }: { country: string }) {
           World Bank · SL.UEM.TOTL.ZS ↗
         </a>
       </section>
+      <Profiles />
+      <Register />
       {code === 'IND' && (
         <section className="card prose">
           <h2>{tr('India · Published snapshots', 'भारत · प्रकाशित आँकड़े')}</h2>

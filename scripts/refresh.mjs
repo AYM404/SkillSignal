@@ -1,3 +1,4 @@
+import { collect } from './evidence.mjs'
 import { readFile, writeFile, mkdir } from 'node:fs/promises'
 import assert from 'node:assert/strict'
 const cached = process.argv.includes('--cached')
@@ -52,6 +53,7 @@ for (const [id, technology, , , hot, inDemand] of lines(software)) {
 }
 assert(Object.keys(roles).length > 100 && roles['15-1252.00'])
 await mkdir('public/data', { recursive: true })
+await collect(year, ids, cached)
 await writeFile(
   'public/data/reference.json',
   JSON.stringify({ year, updated: meta.lastupdated, economies, roles }),

@@ -75,3 +75,35 @@ Job analysis checks comma-, semicolon-, bullet- and line-separated segments for 
 - [PLFS](https://www.pib.gov.in/Pressreleaseshare.aspx?PRID=2057970) and [NCS](https://www.pib.gov.in/PressReleasePage.aspx?PRID=2088563) are manually cited snapshots. NCS mobilisation is cumulative. PLFS usual-status unemployment and ILO estimates use different populations and methods.
 - Programming illustrates a limited link to [ESCO](https://esco.ec.europa.eu/en/classification/occupation), [India NCO 2015](https://dge.gov.in/dge/sites/default/files/2023-07/National_Classification_of_Occupations_Vol_I-2015.pdf) and the [SSC/Q0508 curriculum](https://www.nqr.gov.in/sites/default/files/SSCQ0508%20Junior%20Software%20Developer%20%20.pdf). Career GPS also links selected skills to related NCO occupations and families. These links are illustrative. No equivalency or certification is inferred. Full ESCO, NSQF and NCO crosswalks are outside this snapshot.
 - The recoloured India map adapts [MapSVG](https://mapsvg.com/maps/india) via Victor Cazanave’s svg-maps under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). It has historical administrative boundaries and serves as an illustrative comparison only.
+
+## Reference snapshot register
+
+Public reference snapshots · 13 December 2026
+
+PIB India · PLFS usual status age 15+, July 2023–June 2024, published September 2024 and December 2025. NCS vacancies mobilised 1 January–15 December 2024. Reproduction under PIB policy https://www.pib.gov.in/content/3604_2_CopyrightPolicy.aspx?lang=1&reg=6 (third-party content excluded).
+
+https://www.pib.gov.in/PressReleasePage.aspx?PRID=2196924
+
+https://www.pib.gov.in/Pressreleaseshare.aspx?PRID=2057970
+
+https://www.pib.gov.in/PressReleasePage.aspx?PRID=2088563
+
+World Bank WDI / ILO · 2025 estimates, release 11 November 2026 · CC BY 4.0
+
+https://data.worldbank.org/indicator/SL.UEM.TOTL.ZS
+
+https://data.worldbank.org/indicator/SL.UEM.1524.ZS
+
+https://data.worldbank.org/indicator/SL.TLF.CACT.ZS
+
+O*NET 30.3 · retrieved December 2026 · US Department of Labor, ETA. Selected technology tags, strongest importance items, job zone and degree of automation. Adapted under CC BY 4.0 https://creativecommons.org/licenses/by/4.0/ · no endorsement.
+
+https://www.onetcenter.org/dl_files/database/db_30_3_text.zip
+
+US BLS · public domain https://www.bls.gov/opub/copyright-information.htm
+
+2025–35 employment projections at parent SOC level https://www.bls.gov/emp/tables/occupational-projections-and-characteristics.htm
+
+December 2000–October 2026 seasonally adjusted total nonfarm openings, thousands, JTSJOL, via Federal Reserve Bank of St Louis https://fred.stlouisfed.org/series/JTSJOL
+
+India map · MapSVG via svg-maps, historical boundaries, retrieved December 2026. Recoloured under CC BY 4.0 https://mapsvg.com/maps/india

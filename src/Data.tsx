@@ -1,3 +1,5 @@
+import Papa from 'papaparse'
+import { fields } from './data/mapping'
 import { tr } from './language'
 import MarketWorker from './data/csv.worker?worker&inline'
 import { useState } from 'react'
@@ -29,13 +31,33 @@ export function UploadDialog({
   const [error, setError] = useState('')
   const [ready, setReady] = useState<RecordRow[] | null>(null)
   const [busy, setBusy] = useState(false)
-  async function load(file: File) {
+  const [columns, setColumns] = useState<string[]>([])
+  const [mapping, map] = useState<string[]>([])
+  const [original, keep] = useState<File>()
+  async function load(file: File, mapped?: string[]) {
+    if (!mapped) {
+      keep(undefined)
+      setColumns([])
+    }
     setReady(null)
     setError('')
     setBusy(true)
     try {
       if (!/\.csv$/i.test(file.name)) throw new Error('Choose a CSV file with a .csv extension.')
       if (file.size > maxBytes) throw new Error('This file exceeds 25 MB. Choose a smaller file.')
+      if (!mapped) {
+        const head =
+          Papa.parse<string[]>(await file.slice(0, 4096).text(), {
+            delimiter: ',',
+            preview: 1,
+            skipEmptyLines: 'greedy',
+          }).data[0] ?? []
+        if (head.length >= 7 && head.length <= 10) {
+          keep(file)
+          setColumns(head)
+          map(head.map((k) => (fields.includes(k.trim().toLowerCase()) ? k.trim().toLowerCase() : '')))
+        }
+      }
       const worker = new MarketWorker()
       try {
         setReady(
@@ -43,7 +65,7 @@ export function UploadDialog({
             worker.onmessage = ({ data }) =>
               data.error ? reject(new Error(data.error)) : resolve(data.rows)
             worker.onerror = () => reject(new Error('Cannot parse this file. Please use a smaller CSV.'))
-            worker.postMessage(file)
+            worker.postMessage({ file, mapping: mapped })
           }),
         )
       } finally {
@@ -80,6 +102,39 @@ export function UploadDialog({
         />
       </label>
       {busy && <progress aria-label="CSV" />}
+      {original && (
+        <details open={!!error}>
+          <summary>{tr('Connect your data · map columns', 'कॉलम मिलाएँ')}</summary>
+          <div className="mapping">
+            {columns.map((c, i) => (
+              <label key={i}>
+                {c}
+                <select
+                  value={mapping[i]}
+                  onChange={(e) => {
+                    setReady(null)
+                    map(mapping.map((v, j) => (i === j ? e.target.value : v)))
+                  }}
+                >
+                  <option value="">—</option>
+                  {fields.map((k) => (
+                    <option key={k}>{k}</option>
+                  ))}
+                </select>
+              </label>
+            ))}
+          </div>
+          <button className="button" disabled={busy} onClick={() => load(original, mapping)}>
+            {tr('Validate mapping', 'जाँचें')}
+          </button>
+        </details>
+      )}
+      {ready && (
+        <p>
+          {tr('Preview', 'पूर्वावलोकन')} · {ready[0].month} · {ready[0].region} · {ready[0].skill} ·{' '}
+          {ready[0].demand} / {ready[0].supply}
+        </p>
+      )}
       {error && (
         <p className="error" role="alert">
           {error}

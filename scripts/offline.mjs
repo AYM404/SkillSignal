@@ -33,6 +33,8 @@ const licenses = [
   )),
 ]
 const rights =
+  (await readFile('NOTICE', 'utf8')) +
+  '\n' +
   'English tessdata from Tesseract OCR · Apache-2.0 https://github.com/tesseract-ocr/tessdata_fast\n' +
   licenses.join('\n\n') +
   '\nMapSVG / Victor Cazanave, India, recoloured. CC BY 4.0 https://mapsvg.com/maps/india\nO*NET 30.3 US Department of Labor / ETA, filtered software examples. https://www.onetcenter.org/database.html CC BY 4.0 https://creativecommons.org/licenses/by/4.0/\nWorld Bank WDI / ILO, SL.UEM.TOTL.ZS. See Global data.'

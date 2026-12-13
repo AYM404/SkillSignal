@@ -90,3 +90,34 @@ summary {
 [data-theme='dark'] aside nav h2 {
   color: #c7ced9;
 }
+.facts {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(150px, 100%), 1fr));
+  gap: 16px;
+  margin: 16px 0;
+}
+.facts strong {
+  display: block;
+  font-size: 1.55rem;
+  margin-top: 5px;
+}
+.facts > div {
+  overflow-wrap: anywhere;
+}
+.india small {
+  font-size: 0.8rem;
+  line-height: 1.6;
+}
+.mapping {
+  display: grid;
+  gap: 8px;
+  grid-template-columns: repeat(auto-fit, minmax(145px, 1fr));
+}
+.mapping select {
+  width: 100%;
+  padding: 8px;
+  color: inherit;
+  background: inherit;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+}

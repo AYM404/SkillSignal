@@ -1,3 +1,4 @@
+import { India, Register } from './Evidence'
 import { Tour } from './Tour'
 import { Modal } from './ui'
 import { Institutions } from './Institutions'
@@ -623,6 +624,7 @@ export function App() {
               </span>
             )}
           </div>
+          {page === 'overview' && isDemo && country === 'India' && <India />}
           {page === 'overview' && isDemo && (
             <section className="welcome card">
               <div>
@@ -649,7 +651,10 @@ export function App() {
           {page === 'world' ? (
             <World country={country} />
           ) : page === 'data' ? (
-            <Methodology data={data} demo={isDemo ? data : demo} reset={() => apply(null)} />
+            <>
+              <Register />
+              <Methodology data={data} demo={isDemo ? data : demo} reset={() => apply(null)} />
+            </>
           ) : (
             <>
               <FilterBar
