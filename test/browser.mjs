@@ -1,0 +1,332 @@
+import { pathToFileURL } from 'node:url'
+import { zipSync, strToU8 } from 'fflate'
+import assert from 'node:assert/strict'
+import { readFile } from 'node:fs/promises'
+import { chromium } from 'playwright-core'
+import { preview } from 'vite'
+import { parseCsv } from '../src/data/csv.ts'
+
+const server = await preview({ preview: { host: '127.0.0.1', port: 4182 } })
+let browser
+try {
+  browser = await chromium.launch({ channel: process.env.BROWSER_CHANNEL || 'msedge', headless: true })
+  const page = await (await browser.newContext()).newPage()
+  page.setDefaultTimeout(6500)
+  page.on('pageerror', (err) => console.error(err.message))
+  const errors = []
+  page.on('pageerror', (err) => errors.push(err.message))
+  page.on('console', (msg) => {
+    if (msg.type() === 'error') {
+      console.log(msg.text().slice(0, 180))
+      errors.push(msg.text())
+    }
+  })
+  await page.goto(server.resolvedUrls.local[0])
+  const button = (name) => page.getByRole('button', { name, exact: true })
+  const link = (name) => page.getByRole('link', { name, exact: true }).first()
+  const select = (name, value) => page.getByRole('combobox', { name, exact: true }).selectOption(value)
+  const capture = async (name) => {
+    await page.evaluate(() => document.fonts.ready)
+    await page.waitForTimeout(180)
+    await page.screenshot({ path: '.playwright/' + name + '.png', fullPage: true })
+    assert.equal(
+      await page.evaluate(() => document.body.scrollWidth <= innerWidth),
+      true,
+      'Page overflow at ' + name,
+    )
+  }
+  await page.getByRole('heading', { name: 'Market overview' }).waitFor()
+  for (const width of [1440, 1280, 390, 320, 768, 1120, 1366]) {
+    await page.setViewportSize({ width, height: 900 })
+    await capture(width)
+  }
+  await page.goto(
+    server.resolvedUrls.local[0] +
+      '?country=Canada&region=Ontario&city=Toronto&skill=Python&horizon=12#forecast',
+  )
+  await page.getByRole('heading', { name: 'Demand forecast' }).waitFor()
+  assert.equal(await page.getByRole('combobox', { name: 'City', exact: true }).inputValue(), 'Toronto')
+  assert.equal(await page.getByRole('combobox', { name: 'Skill to forecast' }).inputValue(), 'Python')
+  assert.equal(await button('12 months').getAttribute('aria-pressed'), 'true')
+  await page.goto(server.resolvedUrls.local[0])
+  await select('Region', 'Karnataka')
+  await select('Industry', 'Technology')
+  await select('Occupation', 'AI Engineer')
+  await select('Time range', '6')
+  const saved = page.waitForEvent('download')
+  await button('Export CSV').click()
+  const csv = await readFile(await (await saved).path(), 'utf8')
+  const records = parseCsv(csv)
+  assert.equal(records.length, 18)
+  assert(
+    records.every(
+      (r) => r.region === 'Karnataka' && r.occupation === 'AI Engineer' && r.industry === 'Technology',
+    ),
+  )
+  await select('Industry', 'Energy')
+  await button('Reset filters').click()
+  await select('Chart interval', 'quarter')
+  await page.getByRole('group').focus()
+  await page.keyboard.press('ArrowLeft')
+  await page.locator('.chart-tip').waitFor()
+  await button('View all').click()
+  await page.getByRole('searchbox').fill('cloud')
+  await button('Forecast for Cloud Computing').click()
+  await button('12 months').click()
+  const report = page.waitForEvent('download')
+  await button('Download PDF report').click()
+  const pdfBytes = await readFile(await (await report).path())
+  assert.equal(pdfBytes.subarray(0, 4).toString(), '%PDF')
+  await capture('forecast')
+  assert.equal(await page.locator('.chart path[stroke="var(--supply)"]').count(), 0)
+  assert.equal(await page.locator('tbody tr').count(), 12)
+  await link('Regions').click()
+  await button('Show all').click()
+  await button('Karnataka').click()
+  await button('Telangana').click()
+  assert.equal(await page.locator('tbody tr').count(), 2)
+  await link('Institutions').click()
+  await page.getByLabel('Choose cohort CSV').setInputFiles({
+    name: 'cohort.csv',
+    mimeType: 'text/csv',
+    buffer: Buffer.from('skill,count\nPython,35\nSQL,45'),
+  })
+  await page.getByText('Local cohort', { exact: true }).waitFor()
+  await capture('institution')
+  await link('Recommendations').click()
+  await page.locator('summary').nth(1).click()
+  await link('Data & methodology').click()
+  await page.getByText('Forecast assumptions').waitFor()
+  await button('Upload CSV').click()
+  const file = (text) =>
+    page
+      .locator('input[type=file]')
+      .setInputFiles({ name: 'records.csv', mimeType: 'text/csv', buffer: Buffer.from(text) })
+  await file('missing,fields\nwrong,file')
+  await page.getByRole('alert').waitFor()
+  assert(await button('Apply data').isDisabled())
+  await file(csv)
+  await button('Apply data').click()
+  await button('Local CSV').waitFor()
+  await page.reload()
+  await button('Demo data').waitFor()
+  await page.setViewportSize({ width: 375, height: 800 })
+  await button('Open menu').click()
+  await page.getByRole('dialog').getByText('Skill explorer').click()
+  await page.getByRole('searchbox').waitFor()
+  await capture('mobile-explorer')
+  await button('Forecast for Generative AI').click()
+  await capture('mobile-forecast')
+  await page.setViewportSize({ width: 1366, height: 900 })
+  await page.evaluate(async () => {
+    await navigator.serviceWorker.ready
+  })
+  await page.context().setOffline(true)
+  await page.reload()
+  await button('Demo data').waitFor()
+  await link('My Skills').click()
+  await capture('personal')
+  const privateText = page.getByLabel('Private text')
+  const urls = []
+  page.on('request', (r) => urls.push(r.url()))
+  await privateText.fill('PrivateTestOne Python SQL React AWS')
+  await button('Find skills').click()
+  await page.getByRole('heading', { name: /Your market match/ }).waitFor()
+  assert.equal(await privateText.inputValue(), '')
+  assert((await button('Python').getAttribute('aria-pressed')) === 'true')
+  assert.equal(await page.evaluate(() => localStorage.length + sessionStorage.length), 0)
+  assert(!page.url().includes('PrivateTestOne'))
+  assert.deepEqual(urls, [])
+  const friend = await page.context().newPage()
+  await friend.goto(page.url())
+  await friend.getByLabel('Private text').fill('JavaScript only')
+  await friend.getByRole('button', { name: 'Find skills' }).click()
+  assert.equal(
+    await friend.getByRole('button', { name: 'Python', exact: true }).getAttribute('aria-pressed'),
+    'false',
+  )
+  assert.equal(await button('JavaScript').getAttribute('aria-pressed'), 'false')
+  await friend.close()
+  await button('Job description').click()
+  await privateText.fill('Python and Docker')
+  await button('Compare job').click()
+  await page.getByRole('heading', { name: /1 matched · 1 to explore/ }).waitFor()
+  await privateText.fill(
+    'Python, SQL, JavaScript, Data Analytics, bread making, glass blowing, pottery, baking, polishing, calligraphy',
+  )
+  await button('Compare job').click()
+  await page.getByText(/6 text segments without/).waitFor()
+  await button('See my results ↓').click()
+  assert(await page.locator('#match-results:focus').count())
+  await button('Remove job').click()
+  await select('Target occupation', 'Data Engineer')
+  await page.locator('.step-check').first().click()
+  await page.locator('.save-progress summary').click()
+  const pass = page.getByLabel('File passphrase')
+  await pass.fill('test-only-placeholder')
+  const fileSaved = page.waitForEvent('download')
+  await button('Save file').click()
+  const encrypted = await readFile(await (await fileSaved).path())
+  assert(!encrypted.includes('Python'))
+  await button('Clear all').click()
+  await page.locator('.save-progress summary').click()
+  await pass.fill('incorrect-password')
+  await page
+    .getByLabel('Restore file')
+    .setInputFiles({ name: 'test.signal', mimeType: 'application/octet-stream', buffer: encrypted })
+  await page.getByText(/Check the file and passphrase/).waitFor()
+  assert.equal(await button('Python').getAttribute('aria-pressed'), 'false')
+  await pass.fill('test-only-placeholder')
+  await page
+    .getByLabel('Restore file')
+    .setInputFiles({ name: 'test.signal', mimeType: 'application/octet-stream', buffer: encrypted })
+  await page.getByText('Progress restored.').waitFor()
+  assert.equal(await button('Python').getAttribute('aria-pressed'), 'true')
+  await select('Target occupation', '')
+  await page.locator('.save-progress summary').click()
+  await page.setViewportSize({ width: 375, height: 800 })
+  await capture('mobile-match')
+  await page.setViewportSize({ width: 1366, height: 900 })
+  await capture('match')
+  await link('Overview').click()
+  await link('My Skills').click()
+  assert.equal(await button('Python').getAttribute('aria-pressed'), 'false')
+  await select('Country', 'Canada')
+  await select('Region', 'Ontario')
+  await select('City', 'Toronto')
+  await button('Toggle dark mode').click()
+  await button('Switch language').click()
+  await capture('hindi')
+  await button('Switch language').click()
+  await button('Toggle dark mode').click()
+  await link('Global data').click()
+  await select('Economy', 'IND')
+  await capture('world')
+  const doc = await browser.newPage()
+  await doc.setContent('<p>Python and SQL</p>')
+  const pdf = await doc.pdf()
+  await doc.setContent(
+    '<div style="font:55px Arial; padding:55px; width:660px">Python SQL JavaScript</div>',
+  )
+  const png = await doc.locator('div').screenshot()
+  await doc.setContent('<img width="675" src="data:image/png;base64,' + png.toString('base64') + '">')
+  const scan = await doc.pdf()
+  await doc.close()
+  await link('My Skills').click()
+  await page
+    .getByLabel('Open local document')
+    .setInputFiles({ name: 'offline-scan.png', mimeType: 'image/png', buffer: png })
+  await page.getByRole('status').filter({ hasText: 'market skills found' }).waitFor({ timeout: 25000 })
+  assert.equal(await button('Python').getAttribute('aria-pressed'), 'true')
+  for (const file of ['index.html', 'dist/index.html', 'portable/index.html']) {
+    const local = await browser.newPage()
+    await local.goto(pathToFileURL(file).href + '#personal', { waitUntil: 'commit' })
+    await local.getByLabel('Private text').waitFor({ timeout: 6000 })
+    await local.close()
+  }
+  await page.goto(pathToFileURL('SkillSignal.html').href + '#personal')
+  await privateText.waitFor()
+  for (const [name, buffer] of [
+    ['skills.pdf', pdf],
+    [
+      'skills.docx',
+      Buffer.from(
+        zipSync({
+          'word/document.xml': strToU8(
+            '<w:document xmlns:w="urn:w"><w:p><w:t>Python SQL</w:t></w:p></w:document>',
+          ),
+        }),
+      ),
+    ],
+    ['skills.txt', Buffer.from('SQL Python')],
+    ['image.png', png],
+    ['scan.pdf', scan],
+  ]) {
+    console.log('Testing', name)
+    await button('Clear all').click()
+    await page
+      .getByLabel('Open local document')
+      .setInputFiles({ name, mimeType: 'application/octet-stream', buffer })
+    await page.getByRole('status').filter({ hasText: 'market skills found' }).waitFor({ timeout: 25000 })
+    assert.equal(await button('Python').getAttribute('aria-pressed'), 'true')
+  }
+  await link('Regions').click()
+  await capture('regions')
+  await link('Recommendations').click()
+  await capture('training')
+  const before = await page.locator('.forecast-summary strong').last().textContent()
+  await select('Scenario skill', 'Cloud Computing')
+  await page.locator('input[type=range]').focus()
+  await page.keyboard.press('PageUp')
+  assert.notEqual(await page.locator('.forecast-summary strong').last().textContent(), before)
+  await page.context().setOffline(false)
+  await page.goto(server.resolvedUrls.local[0] + '#personal')
+  await privateText.fill('PrivateTestOne SQL')
+  await button('Find skills').click()
+  await select('Target occupation', 'Data Engineer')
+  assert.equal(await button('Copy market filters').count(), 0)
+  await link('Forecast').click()
+  await select('Skill to forecast', 'Python')
+  await button('12 months').click()
+  // Stub the clipboard so running the test never replaces a person's clipboard.
+  await page.evaluate(() =>
+    Object.defineProperty(navigator, 'clipboard', {
+      value: {
+        writeText: async (url) => {
+          window.copyResult = url
+        },
+      },
+    }),
+  )
+  await button('Copy market filters').click()
+  await page.getByText('Filters copied').waitFor()
+  const copied = new URL(await page.evaluate(() => window.copyResult))
+  assert.equal(copied.searchParams.get('skill'), 'Python')
+  assert.equal(copied.searchParams.get('horizon'), '12')
+  assert(!copied.searchParams.has('occupation'))
+  assert(!copied.href.includes('PrivateTestOne'))
+  await page.setViewportSize({ width: 320, height: 740 })
+  for (const view of [
+    'overview',
+    'personal',
+    'skills',
+    'forecast',
+    'regions',
+    'recommendations',
+    'institutions',
+    'world',
+    'data',
+  ]) {
+    await page.goto(server.resolvedUrls.local[0] + '?lang=hi#' + view)
+    await page.locator('main h1').waitFor()
+    await page.waitForTimeout(180)
+    assert.equal(await page.evaluate(() => document.documentElement.lang), 'hi')
+    if (await page.evaluate(() => document.body.scrollWidth > innerWidth))
+      console.error(
+        view,
+        await page.evaluate(() =>
+          Array.from(document.querySelectorAll('main *'))
+            .filter((el) => el.getBoundingClientRect().right > innerWidth)
+            .slice(-5)
+            .map((el) => el.outerHTML.slice(0, 92)),
+        ),
+      )
+    assert(
+      await page.evaluate(() => document.body.scrollWidth <= innerWidth),
+      'Hindi overflow on ' + view,
+    )
+    await button('Switch language').click()
+    await page.waitForTimeout(120)
+    assert.equal(await page.evaluate(() => document.documentElement.lang), 'en')
+    assert(
+      await page.evaluate(() => document.body.scrollWidth <= innerWidth),
+      'English overflow on ' + view,
+    )
+    await button('Switch language').click()
+  }
+  assert.deepEqual(errors, [])
+  console.log('Browser checks passed')
+} finally {
+  await browser?.close()
+  await new Promise((resolve) => server.httpServer.close(resolve))
+}

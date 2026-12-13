@@ -1,0 +1,77 @@
+# Data dictionary and methodology
+
+## Local CSV
+
+One UTF-8 row represents one monthly aggregate. Start with Upload CSV → Download sample CSV. Headers are case-insensitive. Every supplied column is required on every row.
+
+| Column | Meaning |
+| --- | --- |
+| month | Calendar month YYYY-MM from 1900-01 through 2099-12 |
+| region | State, province or administrative area |
+| industry | Employer sector |
+| occupation | Role family |
+| skill | Skill label |
+| demand | Count of skill requirements in openings |
+| supply | Count of available skill matches |
+| country | Optional country or economy |
+| city | Optional locality within region |
+| capacity | Optional number of training seats in that month |
+
+Use unique keys across month and all location, industry, occupation and skill labels. Labels are 1–80 characters without control characters or formula prefixes. Counts are nonnegative whole numbers up to nine digits. Quote commas. Keep files under 25 MB and 200,000 rows. No individual records.
+
+```csv
+month,region,industry,occupation,skill,demand,supply,country,city,capacity
+2026-09,Maharashtra,Technology,Data Engineer,SQL,120,94,India,Pune,10
+2026-10,Maharashtra,Technology,Data Engineer,SQL,139,98,India,Pune,15
+2026-11,Maharashtra,Technology,Data Engineer,SQL,142,103,India,Pune,12
+```
+
+## Measures and assumptions
+
+The deterministic demo generates 36 months ending November 2026. All local demand, supply and seat values in that demo are invented. Each role can contribute to several skills. Totals count matches, so summing across skills can double count people and openings. Coverage is 100 × supply / demand. A gap equals demand minus supply. Negative gaps indicate surplus. Headline changes compare the previous available month. A percentage point is a subtraction of percentages. Growth compares the first and last available observations. Undefined baselines show a dash. Missing or asynchronous reports distort comparisons. Quarter mode takes each quarter’s last observation.
+
+The scenario adds rounded supply × selected percentage to supply with demand fixed. A seat is assumed to produce one additional match. It does not estimate attrition, timing, new demand or effects on other skills. Transition scores divide the number of shared occupations by the number of distinct occupations across both skills. They describe overlap in the filtered data. They provide no evidence of actual career moves.
+
+## Institutional comparison
+
+Use a separate UTF-8 file under 500 KB with exactly two headers, **skill,count**. Use unique case-sensitive skill labels and whole counts from 5 to 99,999,999. The minimum is a screening rule. Institutions remain responsible for anonymising and suppressing small groups before import.
+
+```csv
+skill,count
+Python,30
+SQL,40
+Cloud Computing,15
+```
+
+Only overlapping labels enter either denominator. For each skill, subtract the cohort share of all reported matches from its share of demand and express the result in percentage points. One person can contribute to multiple skill counts. A single shared skill yields zero difference, so compare multiple skills. Absent labels are unknown.
+
+## Forecast and evaluation
+
+With 24–36 consecutive months, additive Holt-Winters estimates a level, trend and twelve month-of-year effects. Initial annual means estimate a monthly trend. Fixed level, trend and seasonal smoothing factors are 0.35, 0.12 and 0.25. An illustrative band uses ±1.96 × residual RMS × √(1 + 0.35 × (horizon − 1)). It is a heuristic and has no validated 95% coverage. Short or irregular histories of at least three points use least squares against elapsed months and an approximate Student t interval for the mean. The small-sample table uses a conservative multiplier beyond 12 observations. Values are rounded and clipped to zero.
+
+The rolling evaluation fits only earlier observations for each of up to twelve one-step tests. MAPE is the mean absolute percentage error relative to nonzero actuals. Zero actuals and nonadjacent months are skipped. The naïve forecast repeats the previous observation.
+
+| India demo, all sectors, 36 months | One-month MAPE |
+| --- | ---: |
+| Additive Holt-Winters | 1.93% |
+| Previous observation | 9.38% |
+
+These 12 test months share the generator’s seasonal pattern. This comparison cannot establish accuracy for real markets or six- and twelve-month horizons. Real deployments need harmonised, regularly updated labour and training datasets, deduplication, bias checks, multiple forecast horizons and validation under structural changes. No employment outcome is guaranteed.
+
+## Occupational matching
+
+Text normalisation, word boundaries and a limited synonym dictionary identify potential skills. For occupational retrieval each known technology has binary term frequency and weight 1 + log((1 + occupation count) / (1 + occupations containing the term)). Cosine similarity retrieves up to four occupations with at least two shared technologies, or one for a one-term query. Matches can miss skills, confuse synonyms and ignore negation. Manual edits affect market comparison only. There is no proficiency, eligibility or hiring score.
+
+## Career GPS and limitations
+
+For a selected role or job, order missing market skills by demand. Without a target, use up to three missing skills. A depth-first traversal adds prerequisites before each goal once, skipping selected skills. Completing a step counts as a self-reported match. The prerequisite links are editorial suggestions. Each of the 24 demo skills has a linked free study resource or reference and a practice task. External providers may change terms or charge separately for certificates. Unknown uploaded skills use a practice prompt.
+
+Job analysis checks comma-, semicolon-, bullet- and line-separated segments for recognised market labels or O*NET terms. It skips segment counting above 150 segments or 500 market labels. Unmatched segments may contain no requirements, and matched segments may still hide additional ones. Missing market data never proves a candidate meets a requirement. English OCR can misread scans. The US occupational vocabulary and selected Indian references cannot represent every country or profession.
+
+## Provenance
+
+- The [World Bank indicator](https://databank.worldbank.org/metadataglossary/world-development-indicators/series/SL.UEM.TOTL.ZS) reports modelled ILO unemployment as a percentage of the labour force. We remove aggregate regions and missing values. The bundled 2025 snapshot includes 182 economies.
+- Adapted [O*NET 30.3 software examples](https://www.onetcenter.org/dictionary/30.3/text/software_skills.html) and occupation titles from the US Department of Labor, Employment and Training Administration under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). The filter retains both hot and in-demand flags, producing 459 profiles. No endorsement is implied.
+- [PLFS](https://www.pib.gov.in/Pressreleaseshare.aspx?PRID=2057970) and [NCS](https://www.pib.gov.in/PressReleasePage.aspx?PRID=2088563) are manually cited snapshots. NCS mobilisation is cumulative. PLFS usual-status unemployment and ILO estimates use different populations and methods.
+- Programming illustrates a limited link to [ESCO](https://esco.ec.europa.eu/en/classification/occupation), [India NCO 2015](https://dge.gov.in/dge/sites/default/files/2023-07/National_Classification_of_Occupations_Vol_I-2015.pdf) and the [SSC/Q0508 curriculum](https://www.nqr.gov.in/sites/default/files/SSCQ0508%20Junior%20Software%20Developer%20%20.pdf). Career GPS also links selected skills to related NCO occupations and families. These links are illustrative. No equivalency or certification is inferred. Full ESCO, NSQF and NCO crosswalks are outside this snapshot.
+- The recoloured India map adapts [MapSVG](https://mapsvg.com/maps/india) via Victor Cazanave’s svg-maps under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). It has historical administrative boundaries and serves as an illustrative comparison only.

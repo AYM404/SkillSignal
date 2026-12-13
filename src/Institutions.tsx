@@ -1,0 +1,140 @@
+import { useState, useEffect, useRef } from 'react'
+import { GraduationCap } from 'lucide-react'
+import { type Summary, number, percent } from './data/market'
+import { tr, t } from './language'
+import { parseCohort } from './data/cohort'
+
+export function Institutions({ skills }: { skills: Summary[] }) {
+  const [cohort, setCohort] = useState<Map<string, number> | null>(null)
+  const sequence = useRef(0)
+  function clear() {
+    sequence.current++
+    setCohort(null)
+    setError(false)
+  }
+  useEffect(() => {
+    window.addEventListener('pagehide', clear)
+    return () => window.removeEventListener('pagehide', clear)
+  }, [])
+  const [error, setError] = useState(false)
+  const counts = cohort ?? new Map(skills.map((s, i) => [s.name, 12 + ((i * 31 + s.name.length) % 69)]))
+  const subset = skills.filter((s) => counts.has(s.name))
+  const total = subset.reduce((sum, s) => sum + s.demand, 0)
+  const reported = subset.reduce((sum, s) => sum + counts.get(s.name)!, 0)
+  const comparison = subset
+    .map((s) => ({
+      ...s,
+      count: counts.get(s.name)!,
+      diff: 100 * (s.demand / total - counts.get(s.name)! / reported),
+    }))
+    .sort((a, b) => b.diff - a.diff)
+  return (
+    <>
+      <section className="card prose">
+        <div className="card-head tools">
+          <h2>
+            <GraduationCap size={19} /> {tr('Curriculum alignment', 'पाठ्यक्रम का मिलान')}
+          </h2>
+          <span className="badge">
+            {cohort ? tr('Local cohort', 'स्थानीय समूह') : tr('Illustrative cohort', 'उदाहरण समूह')}
+          </span>
+        </div>
+        <p>
+          {tr(
+            'Compare skill shares across a programme. Use aggregated counts of at least five per skill. Never include individual rows, names or IDs. Leaving this view clears the cohort.',
+            'कार्यक्रम में कौशल के अनुपात की तुलना करें। प्रति कौशल कम से कम पाँच के समूह का योग दें। नाम, आईडी या व्यक्तिगत विवरण न डालें। पेज छोड़ने पर डेटा हटेगा।',
+          )}
+        </p>
+        <div className="actions">
+          <label className="button file-choice">
+            {tr('Choose cohort CSV', 'समूह CSV चुनें')}
+            <input
+              aria-label={tr('Choose cohort CSV', 'समूह CSV चुनें')}
+              type="file"
+              accept=".csv"
+              onChange={async (e) => {
+                const file = e.target.files?.[0]
+                e.target.value = ''
+                if (!file) return
+                const id = ++sequence.current
+                try {
+                  if (file.size > 500000) throw Error()
+                  const text = await file.text()
+                  if (id !== sequence.current) return
+                  setCohort(parseCohort(text))
+                  setError(false)
+                } catch {
+                  if (id === sequence.current) setError(true)
+                }
+              }}
+            />
+          </label>
+          <a
+            className="text-btn"
+            download="cohort-template.csv"
+            href={
+              'data:text/csv;charset=utf-8,' +
+              encodeURIComponent('skill,count\nPython,30\nSQL,40\nCloud Computing,15')
+            }
+          >
+            {tr('Download template', 'नमूना डाउनलोड करें')}
+          </a>
+          {cohort && (
+            <button className="text-btn" onClick={clear}>
+              {tr('Clear cohort', 'समूह हटाएँ')}
+            </button>
+          )}
+        </div>
+        {error && (
+          <p className="error" role="alert">
+            {tr(
+              'File rejected. Use the two template columns, unique skills, counts ≥ 5 and a file under 500 KB.',
+              'दो नमूना कॉलम, अलग कौशल, कम से कम 5 की गिनती और 500 KB से छोटी फ़ाइल दें।',
+            )}
+          </p>
+        )}
+      </section>
+      <section className="card prose">
+        <h2>{tr('Curriculum priorities', 'पाठ्यक्रम प्राथमिकताएँ')}</h2>
+        <p>
+          {tr('Shared skills', 'साझा कौशल')} · {subset.length} / {skills.length} ·{' '}
+          {counts.size - subset.length} {tr('outside the selection', 'चयन के बाहर')}
+        </p>
+        {total > 0 ? (
+          <>
+            <p>
+              {tr(
+                'Positive values mean demand has a larger share than the cohort. Shares use only overlapping skills, counted as skill mentions. Missing counts are excluded.',
+                'धनात्मक अंतर का अर्थ है माँग में अधिक हिस्सा। केवल साझा कौशल के उल्लेख गिने गए हैं। अनुपलब्ध गिनती बाहर है।',
+              )}
+            </p>
+            <div className="cohort-list">
+              {comparison.map((s) => (
+                <div key={s.name}>
+                  <strong>{s.name}</strong>
+                  <span>
+                    {t('Demand')} · {percent((100 * s.demand) / total)}
+                  </span>
+                  <span>
+                    {tr('Cohort', 'समूह')} · {percent((100 * s.count) / reported)}
+                  </span>
+                  <b>
+                    {s.diff > 0 ? '+' : ''}
+                    {number(s.diff)} {tr('pp', 'प्रतिशत अंक')}
+                  </b>
+                </div>
+              ))}
+            </div>
+          </>
+        ) : (
+          <p>
+            {tr(
+              'No matching skills with demand. Check the CSV labels and filters.',
+              'माँग वाले कौशल नहीं मिले। CSV और फ़िल्टर जाँचें।',
+            )}
+          </p>
+        )}
+      </section>
+    </>
+  )
+}

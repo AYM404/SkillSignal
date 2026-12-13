@@ -1,0 +1,174 @@
+export type Period = { month: string; demand: number; supply: number }
+export type RecordRow = Period & {
+  country?: string
+  city?: string
+  capacity?: number
+  region: string
+  industry: string
+  occupation: string
+  skill: string
+}
+export type Filters = {
+  city?: string
+  region: string
+  industry: string
+  occupation: string
+  months: number
+}
+export const defaults: Filters = { city: '', region: '', industry: '', occupation: '', months: 12 }
+
+export const number = (n: number) =>
+  n.toLocaleString(typeof document === 'undefined' ? 'en-US' : document.documentElement.dataset.locale, {
+    maximumFractionDigits: 1,
+  })
+export const percent = (n: number | null) =>
+  n === null
+    ? '—'
+    : n.toLocaleString(
+        typeof document === 'undefined' ? 'en-US' : document.documentElement.dataset.locale,
+        { minimumFractionDigits: 1, maximumFractionDigits: 1 },
+      ) + '%'
+export const change = (a: number, b: number) => (a > 0 ? (100 * (b - a)) / a : null)
+export const coverage = (p: Period) => (p.demand ? (100 * p.supply) / p.demand : null)
+export const gap = (p: Period) => p.demand - p.supply
+export const unique = (
+  rows: RecordRow[],
+  key: 'month' | 'region' | 'industry' | 'occupation' | 'skill',
+) => [...new Set(rows.map((r) => r[key]))].sort()
+export const dateOf = (month: string) => new Date(month + '-01T00:00:00Z')
+export const monthLabel = (month: string, year = true) =>
+  dateOf(month).toLocaleString(
+    typeof document === 'undefined' ? 'en-GB' : document.documentElement.dataset.locale,
+    {
+      month: 'short',
+      year: year ? 'numeric' : undefined,
+      timeZone: 'UTC',
+    },
+  )
+export function shiftMonth(month: string, n: number) {
+  const d = dateOf(month)
+  d.setUTCMonth(d.getUTCMonth() + n)
+  return d.toISOString().slice(0, 7)
+}
+
+export function selectRows(rows: RecordRow[], filters: Filters) {
+  const last = unique(rows, 'month').at(-1)!
+  const start = shiftMonth(last, 1 - filters.months)
+  return rows.filter(
+    (row) =>
+      row.month >= start &&
+      (!filters.city || filters.city === row.city) &&
+      (!filters.region || filters.region === row.region) &&
+      (!filters.industry || filters.industry === row.industry) &&
+      (!filters.occupation || filters.occupation === row.occupation),
+  )
+}
+
+export function series(rows: RecordRow[]) {
+  const months = new Map<string, Period>()
+  for (const { month, demand, supply } of rows) {
+    const value = months.get(month) ?? { month, demand: 0, supply: 0 }
+    value.demand += demand
+    value.supply += supply
+    months.set(month, value)
+  }
+  return [...months.values()].sort((a, b) => a.month.localeCompare(b.month))
+}
+
+export function summaries(rows: RecordRow[], key: 'skill' | 'region') {
+  const groups = new Map<string, RecordRow[]>()
+  rows.forEach((row) => {
+    const group = groups.get(row[key]) ?? []
+    group.push(row)
+    groups.set(row[key], group)
+  })
+  return [...groups]
+    .map(([name, group]) => {
+      const history = series(group)
+      const latest = history.at(-1)!
+      const trend = history.length < 2 ? null : change(history[0].demand, latest.demand)
+      return { name, history, ...latest, trend, roles: unique(group, 'occupation') }
+    })
+    .sort((a, b) => b.demand - a.demand)
+}
+
+export type Summary = ReturnType<typeof summaries>[number]
+export const byTrend = (a: Summary, b: Summary) => (b.trend ?? -Infinity) - (a.trend ?? -Infinity)
+
+export function monthDistance(start: string, end: string) {
+  const a = dateOf(start),
+    b = dateOf(end)
+  return (b.getUTCFullYear() - a.getUTCFullYear()) * 12 + b.getUTCMonth() - a.getUTCMonth()
+}
+
+// Ordinary least squares with an approximate pointwise 95% confidence
+// interval for mean demand. Student t critical values for 1–10 df.
+const critical = [0, 12.706, 4.303, 3.182, 2.776, 2.571, 2.447, 2.365, 2.306, 2.262, 2.228]
+export function forecast(history: Period[], horizon: 6 | 12) {
+  const n = history.length
+  if (n < 3) return []
+  if (seasonalReady(history)) return winters(history, horizon)
+  const x = history.map((p) => monthDistance(history[0].month, p.month))
+  const meanX = x.reduce((s, v) => s + v, 0) / n
+  const meanY = history.reduce((s, p) => s + p.demand, 0) / n
+  const ss = x.reduce((s, v) => s + (v - meanX) ** 2, 0)
+  const slope = history.reduce((s, p, i) => s + (x[i] - meanX) * (p.demand - meanY), 0) / ss
+  const fit = (v: number) => meanY + (v - meanX) * slope
+  const error = Math.sqrt(history.reduce((s, p, i) => s + (p.demand - fit(x[i])) ** 2, 0) / (n - 2))
+  const count = (v: number) => Math.max(0, Math.round(v))
+  return Array.from({ length: horizon }, (_, i) => {
+    const v = x[n - 1] + i + 1
+    const y = fit(v)
+    const width = (critical[n - 2] ?? 2.228) * error * Math.sqrt(1 / n + (v - meanX) ** 2 / ss)
+    return {
+      month: shiftMonth(history[n - 1].month, i + 1),
+      demand: count(y),
+      low: count(y - width),
+      high: count(y + width),
+    }
+  })
+}
+export function seasonalReady(h: Period[]) {
+  return h.length >= 24 && monthDistance(h[0].month, h.at(-1)!.month) === h.length - 1
+}
+// Additive Holt-Winters, initial seasonal effects centred on the first year's trend.
+function winters(h: Period[], horizon: number) {
+  const v = h.map((p) => p.demand)
+  const mean = (a: number[]) => a.reduce((sum, n) => sum + n, 0) / a.length
+  const first = mean(v.slice(0, 12))
+  let trend = (mean(v.slice(12, 24)) - first) / 12,
+    level = first + 5.5 * trend
+  const effects = v.slice(0, 12).map((val, i) => val - first - (i - 5.5) * trend)
+  const residuals: number[] = []
+  for (let i = 12; i < v.length; i++) {
+    const old = level,
+      j = i % 12
+    residuals.push(v[i] - level - trend - effects[j])
+    level = 0.35 * (v[i] - effects[j]) + 0.65 * (old + trend)
+    trend = 0.12 * (level - old) + 0.88 * trend
+    effects[j] = 0.25 * (v[i] - level) + 0.75 * effects[j]
+  }
+  const rms = Math.sqrt(mean(residuals.map((x) => x * x)))
+  return Array.from({ length: horizon }, (_, i) => {
+    const y = level + (i + 1) * trend + effects[(v.length + i) % 12]
+    const w = 1.96 * rms * Math.sqrt(1 + i * 0.35)
+    const count = (a: number) => Math.max(0, Math.round(a))
+    return {
+      month: shiftMonth(h.at(-1)!.month, i + 1),
+      demand: count(y),
+      low: count(y - w),
+      high: count(y + w),
+    }
+  })
+}
+export function backtest(h: Period[]) {
+  const scores: number[][] = []
+  for (let i = Math.max(h.length - 12, seasonalReady(h) ? 24 : 3); i < h.length; i++) {
+    const actual = h[i].demand
+    if (!actual || monthDistance(h[i - 1].month, h[i].month) !== 1) continue
+    const guess = forecast(h.slice(0, i), 6)[0].demand
+    scores.push([guess, h[i - 1].demand].map((y) => (100 * Math.abs(y - actual)) / actual))
+  }
+  const avg = (i: number) => scores.reduce((sum, r) => sum + r[i], 0) / scores.length
+  return scores.length ? { n: scores.length, model: avg(0), naive: avg(1) } : null
+}

@@ -1,0 +1,264 @@
+.gps,
+.gps > span,
+.roadmap h2,
+.prose h2,
+.milestone,
+.step-check,
+.branches,
+.branch,
+.cohort-list > div {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.gps {
+  padding: 18px var(--pad);
+  border-left: 4px solid var(--primary);
+  flex-wrap: wrap;
+}
+.gps > span {
+  border-radius: 12px;
+  padding: 12px;
+  background: #efeefe;
+  color: #5145de;
+}
+.gps .select {
+  margin-left: auto;
+  width: 235px;
+}
+.gps p,
+.roadmap p,
+.save-progress p,
+.personal-grid p,
+.method-strip {
+  font-size: 13px;
+}
+.gps p {
+  margin-top: 4px;
+}
+.save-progress {
+  border-top: 1px solid var(--border);
+  margin-top: 18px;
+}
+.save-progress summary {
+  color: var(--link);
+  font-size: 13px;
+  font-weight: 550;
+  padding-bottom: 0;
+}
+.save-progress input[type='password'] {
+  border: 1px solid var(--border);
+  background: transparent;
+  padding: 10px 12px;
+  border-radius: 8px;
+  width: 100%;
+  color: inherit;
+}
+.personal-grid small,
+.milestone small,
+.branch small,
+.provenance {
+  font-size: 12px;
+  line-height: 1.6;
+  color: var(--muted);
+}
+.provenance {
+  margin-top: 2px;
+  font-size: 12px;
+}
+.notice,
+.method-strip {
+  background: #f0f2ff;
+  border-radius: 10px;
+  line-height: 1.6;
+  padding: 14px;
+  margin-top: 16px;
+}
+.notice {
+  font-size: 13px;
+}
+.method-strip {
+  color: #4135bb;
+}
+[data-theme='dark'] :is(.notice, .method-strip) {
+  background: #28264b;
+  color: #d1d0ff;
+}
+.roadmap .milestone {
+  align-items: flex-start;
+  border-top: 1px solid var(--border);
+  padding: 20px 0;
+  position: relative;
+}
+.roadmap > p {
+  margin-bottom: 18px;
+}
+.milestone small {
+  margin-left: 10px;
+}
+.step-check {
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  justify-content: center;
+  background: #eeeefe;
+  color: #5145de;
+  font-weight: 600;
+  flex-shrink: 0;
+}
+.step-check[aria-pressed='true'] {
+  background: #087655;
+  color: white;
+}
+.roadmap .milestone p {
+  margin: 5px 0;
+}
+.branches {
+  margin: 18px 0;
+  gap: 42px;
+  overflow-wrap: anywhere;
+}
+.branches > b {
+  background: var(--primary);
+  padding: 14px;
+  border-radius: 10px;
+  color: white;
+  width: 32%;
+  max-width: 195px;
+  text-align: center;
+}
+[data-theme='dark'] .branches > b {
+  background: #5145de;
+}
+.branches > div {
+  flex: 1;
+  display: grid;
+  gap: 12px;
+}
+.branch {
+  position: relative;
+  text-align: left;
+  padding: 14px;
+  border-radius: 10px;
+  border: 1px solid var(--border);
+  flex-wrap: wrap;
+  justify-content: space-between;
+}
+.branch:hover {
+  border-color: var(--primary);
+}
+.branch span {
+  color: var(--link);
+}
+.branch small {
+  width: 100%;
+}
+.branch:before,
+.branch:after {
+  content: '';
+  position: absolute;
+  left: -22px;
+  top: 50%;
+  border-top: 1px solid #ada9ec;
+  width: 22px;
+}
+.branch:after {
+  height: calc(100% + 14px);
+  border-left: 1px solid #ada9ec;
+  width: 0;
+}
+.branch:last-child:after {
+  display: none;
+}
+.branches > b {
+  position: relative;
+}
+.branches > b:after {
+  content: '';
+  position: absolute;
+  right: -22px;
+  top: 50%;
+  border-top: 1px solid #ada9ec;
+  width: 22px;
+}
+.cohort-list > div {
+  padding: 18px 0;
+  display: grid;
+  grid-template-columns: 1.2fr 1fr 1fr 0.65fr;
+  border-top: 1px solid var(--border);
+  overflow-wrap: anywhere;
+}
+.cohort-list b {
+  color: var(--link);
+}
+.cohort-list {
+  margin-top: 15px;
+}
+.cohort-list span {
+  font-size: 13px;
+  color: var(--muted);
+}
+.personal-grid .actions .button {
+  white-space: normal;
+  height: auto;
+  min-height: 38px;
+}
+.personal-grid .picks {
+  overflow: auto;
+}
+.personal-grid .picks .button {
+  font-size: 12px;
+}
+@media (max-width: 780px) {
+  .gps .select {
+    max-width: none;
+    width: 100%;
+  }
+  .gps div {
+    flex: 1;
+  }
+  .cohort-list > div {
+    grid-template-columns: 1fr 1fr;
+  }
+  .branches {
+    font-size: 12px;
+  }
+  .branch {
+    padding: 8px;
+  }
+  .branch small {
+    font-size: 11px;
+  }
+  .milestone small {
+    display: block;
+    margin: 0;
+  }
+  .personal-grid .actions {
+    flex-wrap: wrap;
+  }
+  .personal-grid .segmented button {
+    padding: 6px;
+  }
+  .personal-grid > section {
+    min-width: 0;
+  }
+}
+
+/* Long resource and attribution links must wrap inside narrow cards. */
+.card a.text-btn {
+  max-width: 100%;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  line-height: 1.5;
+}
+.prose .select,
+.milestone > div {
+  min-width: 0;
+  max-width: 100%;
+}
+.prose .select {
+  max-width: min(250px, 100%);
+}
+.milestone a svg {
+  flex-shrink: 0;
+}

@@ -1,0 +1,90 @@
+import test from 'node:test'
+import assert from 'node:assert/strict'
+import { generateDemo } from '../src/data/demo.ts'
+import { parseCsv, toCsv } from '../src/data/csv.ts'
+import {
+  change,
+  coverage,
+  defaults,
+  forecast,
+  gap,
+  selectRows,
+  series,
+  summaries,
+  unique,
+} from '../src/data/market.ts'
+
+const demo = generateDemo()
+const header = 'month,region,industry,occupation,skill,demand,supply'
+const valid = '2026-11,"Delhi, NCR",Technology,Developer,Python,200,190'
+
+test('demo covers 36 months, eight regions, six industries and 24 skills', () => {
+  assert.equal(series(demo).length, 36)
+  assert.equal(unique(demo, 'region').length, 8)
+  assert.equal(unique(demo, 'industry').length, 6)
+  assert.equal(unique(demo, 'skill').length, 24)
+  assert.deepEqual(parseCsv(toCsv(demo)), demo)
+})
+
+test('all dimensions intersect and summary totals reconcile', () => {
+  const filters = { region: 'Karnataka', industry: 'Technology', occupation: 'AI Engineer', months: 3 }
+  const rows = selectRows(demo, filters)
+  assert.deepEqual(unique(rows, 'month'), ['2026-09', '2026-10', '2026-11'])
+  assert.equal(rows.length, 9)
+  assert.deepEqual(selectRows(demo, { ...filters, industry: 'Healthcare' }), [])
+  const latest = series(rows).at(-1)
+  assert.equal(
+    summaries(rows, 'skill').reduce((total, s) => total + gap(s), 0),
+    gap(latest),
+  )
+  assert.equal(coverage({ demand: 0, supply: 4 }), null)
+  assert.equal(change(0, 100), null)
+})
+
+test('calendar windows omit stale rows even if the last few months have gaps', () => {
+  const rows = parseCsv([header, valid, valid.replace('2026-11', '2025-08')].join('\n'))
+  assert.equal(selectRows(rows, defaults).length, 1)
+})
+
+test('CSV accepts quoted fields, UTF-8 BOM and reordered columns', () => {
+  const rows = parseCsv('\uFEFF' + header + '\r\n' + valid)
+  assert.equal(rows[0].region, 'Delhi, NCR')
+  assert.deepEqual(
+    parseCsv(
+      'MONTH,region,industry,occupation,skill,supply,demand\n' + valid.replace('200,190', '190,200'),
+    ),
+    rows,
+  )
+})
+
+test('CSV reports header, missing row, malformed field, count and duplicate errors', () => {
+  assert.throws(() => parseCsv('invalid,csv'), /header/)
+  assert.throws(() => parseCsv(header), /no data/)
+  for (const [line, error] of [
+    ['2026-01,wrong', /seven fields/],
+    [valid.replace('2026-11', '2026-13'), /YYYY-MM/],
+    [valid.replace('Python', ''), /skill/],
+    [valid.replace('Python', '=1+1'), /formula/],
+    [valid.replace('200', '-2'), /non-negative/],
+    [valid.replace('190', '1.5'), /non-negative/],
+    [valid + '\n' + valid, /Duplicate/],
+    ['"unclosed', /Malformed/],
+  ])
+    assert.throws(() => parseCsv(header + '\n' + line), error)
+})
+
+test('least squares respects elapsed months and requires at least three observations', () => {
+  const history = [
+    { month: '2026-08', demand: 5 },
+    { month: '2026-10', demand: 15 },
+    { month: '2026-11', demand: 20 },
+  ]
+  assert.deepEqual(forecast(history.slice(0, 2), 6), [])
+  const result = forecast(history, 6)
+  assert.deepEqual(result[0], { month: '2026-12', demand: 25, low: 25, high: 25 })
+  assert.equal(result[5].month, '2027-05')
+  const year = forecast(series(demo), 12)
+  assert.equal(year.length, 12)
+  assert(year.every((p) => p.low >= 0 && p.low < p.demand && p.high > p.demand))
+  assert(year[11].high - year[11].low > year[0].high - year[0].low)
+})

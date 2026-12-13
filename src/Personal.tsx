@@ -1,0 +1,521 @@
+import { useSetting } from './settings'
+import { Progress } from './Progress'
+import { Roadmap } from './Route'
+import { analyseText, adjacency } from './data/career'
+import { Route as PathIcon } from 'lucide-react'
+import { useRef, useState, useEffect } from 'react'
+import { Check, FileText, ShieldCheck, Trash2 } from 'lucide-react'
+import { nearest } from './data/matching'
+import { number, gap, summaries, type RecordRow, type Summary } from './data/market'
+
+import { Select, SkillIcon } from './ui'
+import { tr } from './language'
+
+export function Personal({
+  rows,
+  names,
+  roles,
+  initialRole,
+}: {
+  rows: RecordRow[]
+  names: string[]
+  roles: string[]
+  initialRole: string
+}) {
+  const [role, setRole] = useState(initialRole)
+  const skills = summaries(role ? rows.filter((r) => r.occupation === role) : rows, 'skill')
+  const [done, setDone] = useState<string[]>([])
+  const [unknown, setUnknown] = useState<number | null>(null)
+  const [mentions, setMentions] = useState<string[]>([])
+  const [resetKey, reset] = useState(0)
+  const controller = useRef<AbortController | null>(null)
+  const input = useRef<HTMLTextAreaElement>(null)
+  const version = useRef(0)
+  const [mine, setMine] = useState<string[]>([])
+  const [terms, setTerms] = useState<string[]>([])
+  const [job, setJob] = useState<string[] | null>(null)
+  const [kind, setKind] = useState('resume')
+  const [status, setStatus] = useState('')
+  const [busy, setBusy] = useState(false)
+  const [review, setReview] = useState(false)
+  function clear() {
+    controller.current?.abort()
+    setRole('')
+    reset((k) => k + 1)
+    setDone([])
+    setMentions([])
+    setUnknown(null)
+    version.current++
+    if (input.current) input.current.value = ''
+    setMine([])
+    setJob(null)
+    setTerms([])
+    setStatus('')
+    setBusy(false)
+    setReview(false)
+    setKind('resume')
+  }
+  useEffect(() => {
+    window.addEventListener('pagehide', clear)
+    return () => {
+      window.removeEventListener('pagehide', clear)
+      controller.current?.abort()
+      version.current++
+    }
+  }, [])
+  async function scan(file?: File) {
+    const id = ++version.current
+    const task = new AbortController()
+    controller.current = task
+    if (kind === 'resume') {
+      setMine([])
+      setTerms([])
+      setReview(false)
+    } else setJob(null)
+    setBusy(true)
+    setStatus('')
+    try {
+      const text = file
+        ? await (
+            await import('./data/documents')
+          ).readDocument(file, task.signal, (s) => {
+            if (id === version.current) setStatus(s)
+          })
+        : input.current!.value
+      if (id !== version.current) return
+      if (!text.trim() || text.length > 80000) {
+        setStatus(
+          tr(
+            'No readable text or more than 80,000 characters. Try a shorter, clearer document.',
+            'पाठ स्पष्ट नहीं है या 80,000 अक्षरों से अधिक है।',
+          ),
+        )
+        return
+      }
+      const result = analyseText(text, names)
+      if (kind === 'job') {
+        setUnknown(result.unknown)
+        setMentions(result.mentions)
+        setJob(result.detected)
+        setReview(true)
+      } else {
+        setMine(result.detected)
+        setTerms(result.terms)
+        setReview(true)
+      }
+      input.current!.value = ''
+      setStatus(
+        tr(
+          (kind === 'job' ? 'Job description' : 'Skills') +
+            ' · ' +
+            result.detected.length +
+            ' market skills found. Review the matches below.',
+          result.detected.length + ' कौशल मिले। नीचे जाँचें।',
+        ),
+      )
+    } catch {
+      if (id === version.current)
+        setStatus(
+          tr(
+            'Cannot read this file. Try a clearer PNG or JPEG, an unlocked PDF (up to 15 pages), DOCX or TXT up to 5 MB, or paste text.',
+            'फ़ाइल नहीं पढ़ी जा सकी। 5 MB तक की स्पष्ट PNG, JPEG, अनलॉक PDF (15 पृष्ठ तक), DOCX या TXT चुनें या पाठ चिपकाएँ।',
+          ),
+        )
+    } finally {
+      if (id === version.current) setBusy(false)
+    }
+  }
+  const target = skills.filter((s) => !job || job.includes(s.name))
+  const matches = target.filter((s) => mine.includes(s.name) || done.includes(s.name))
+  const outside = job?.filter((name) => !skills.some((s) => s.name === name)) ?? []
+  const missing = target.filter((s) => !mine.includes(s.name) && !done.includes(s.name))
+  const related = nearest(terms)
+  const toggle = (name: string) => {
+    setReview(true)
+    setMine(mine.includes(name) ? mine.filter((v) => v !== name) : [...mine, name])
+  }
+  return (
+    <>
+      <section className="gps card">
+        <span>
+          <PathIcon size={22} />
+        </span>
+        <div>
+          <h2>Career GPS</h2>
+          <p>{tr('Choose your destination, then add your skills.', 'पहले लक्ष्य चुनें, फिर अपने कौशल जोड़ें।')}</p>
+        </div>
+        <Select
+          label="Target occupation"
+          value={role}
+          options={[
+            ['', tr('Explore all roles', 'सभी भूमिकाएँ')],
+            ...roles.map<[string, string]>((v) => [v, v]),
+          ]}
+          onChange={setRole}
+        />
+      </section>
+      <div className="personal-grid">
+        <section className="card prose">
+          <div className="card-head">
+            <h2>{tr('Your skills', 'आपके कौशल')}</h2>
+            <button className="text-btn" onClick={clear}>
+              <Trash2 size={15} />
+              {tr('Clear all', 'सब हटाएँ')}
+            </button>
+          </div>
+          <p className="private">
+            <ShieldCheck size={16} />
+            {tr(
+              'Private to this tab · Cleared when you leave this view',
+              'इस टैब तक सीमित · पेज छोड़ते ही डेटा हटेगा',
+            )}
+          </p>
+          <p>
+            {tr(
+              'Remove names, contact details and IDs first. The app reads text locally and keeps only matched labels.',
+              'पहले नाम, संपर्क और पहचान विवरण हटाएँ। केवल मिले हुए कौशल इस टैब में रहेंगे।',
+            )}
+          </p>
+          <div className="segmented">
+            {['resume', 'job'].map((k) => (
+              <button
+                disabled={busy}
+                key={k}
+                aria-pressed={k === kind}
+                onClick={() => {
+                  setKind(k)
+                  input.current!.value = ''
+                  setStatus('')
+                }}
+              >
+                {k === 'resume'
+                  ? tr('Skills or résumé', 'कौशल या बायोडाटा')
+                  : tr('Job description', 'नौकरी का विवरण')}
+              </button>
+            ))}
+          </div>
+          <textarea
+            ref={input}
+            maxLength={80000}
+            spellCheck={false}
+            autoComplete="off"
+            autoCorrect="off"
+            autoCapitalize="off"
+            data-gramm="false"
+            aria-label={tr('Private text', 'निजी पाठ')}
+            placeholder={
+              kind === 'resume'
+                ? tr(
+                    'Paste skills or redacted résumé text, e.g. SQL, Python, AWS…',
+                    'अपने कौशल या बायोडाटा का पाठ डालें…',
+                  )
+                : tr('Paste job requirements to compare with your skills…', 'नौकरी की आवश्यकताएँ डालें…')
+            }
+          />
+          <div className="actions">
+            <label className="button file-choice">
+              <FileText size={15} />
+              PDF · DOCX · TXT · JPG · PNG
+              <input
+                aria-label={tr('Open local document', 'स्थानीय दस्तावेज़ खोलें')}
+                type="file"
+                disabled={busy}
+                accept=".pdf,.txt,.docx,.jpg,.jpeg,.png"
+                onChange={(e) => {
+                  const f = e.target.files?.[0]
+                  e.target.value = ''
+                  if (f) void scan(f)
+                }}
+              />
+            </label>
+            <button disabled={busy} className="button primary" onClick={() => scan()}>
+              {busy
+                ? '…'
+                : kind === 'job'
+                  ? tr('Compare job', 'तुलना करें')
+                  : tr('Find skills', 'कौशल खोजें')}
+            </button>
+          </div>
+          <p role="status">{status}</p>
+          {review && (
+            <button
+              className="text-btn"
+              onClick={() => document.getElementById('match-results')?.focus()}
+            >
+              {tr('See my results ↓', 'परिणाम देखें ↓')}
+            </button>
+          )}
+          <small>
+            {tr(
+              'Scanned pages use local English OCR. Check the results.',
+              'स्कैन पर स्थानीय अंग्रेज़ी OCR चलता है। परिणाम जाँचें।',
+            )}
+          </small>
+          <Progress
+            key={resetKey}
+            current={{ skills: mine, done, role }}
+            restore={(v) => {
+              clear()
+              setStatus(tr('Progress restored.', 'प्रगति बहाल हुई।'))
+              setMine(v.skills)
+              setDone(v.done)
+              setRole(roles.includes(v.role) ? v.role : '')
+              setReview(true)
+            }}
+          />
+          {job && (
+            <p>
+              {tr('Recognised job skills', 'पहचाने गए कौशल')} · {job.join(', ') || tr('None', 'कोई नहीं')}{' '}
+              <button className="text-btn" onClick={() => setJob(null)}>
+                {tr('Remove job', 'नौकरी हटाएँ')}
+              </button>
+            </p>
+          )}
+        </section>
+        <section className="card prose">
+          <h2>{tr('Review your matches', 'कौशल की जाँच करें')}</h2>
+          <p>
+            {tr(
+              'Select or remove skills manually. A mention does not confirm proficiency.',
+              'कौशल चुनें या हटाएँ। उल्लेख से दक्षता प्रमाणित नहीं होती।',
+            )}
+          </p>
+          <div className="picks">
+            {[...new Set([...mine, ...names])].map((name) => (
+              <button
+                key={name}
+                className="button"
+                aria-pressed={mine.includes(name)}
+                onClick={() => toggle(name)}
+              >
+                {mine.includes(name) && <Check size={14} />}
+                {name}
+              </button>
+            ))}
+          </div>
+          {terms.length > 0 && <p>O*NET terms · {terms.join(', ')}</p>}
+        </section>
+      </div>
+      {review && (
+        <section className="card prose" id="match-results" tabIndex={-1}>
+          <h2>
+            {job
+              ? tr('Recognised skills in this market', 'इस बाज़ार में पहचाने हुए कौशल')
+              : tr('Your market match', 'बाज़ार से मेल')}{' '}
+            ·{' '}
+            {target.length
+              ? job
+                ? tr(
+                    matches.length + ' matched · ' + missing.length + ' to explore',
+                    matches.length + ' मेल · ' + missing.length + ' शेष',
+                  )
+                : matches.length + ' / ' + target.length
+              : tr('No comparable data', 'तुलना उपलब्ध नहीं')}
+          </h2>
+          <p>
+            {matches.length
+              ? matches.map((s) => s.name).join(', ')
+              : tr('No shared skills yet.', 'अभी कोई मेल नहीं मिला।')}{' '}
+            {job &&
+              tr(
+                'This count covers recognised local skills only. It cannot establish full job coverage.',
+                'यह केवल पहचाने गए स्थानीय कौशल की गिनती है। यह पूरी नौकरी की पात्रता नहीं है।',
+              )}
+          </p>
+          {job && (
+            <div className="notice">
+              {tr('Check the original requirements', 'मूल आवश्यकताएँ जाँचें')} ·{' '}
+              {unknown === null
+                ? tr('Unassessed text', 'अजाँचा पाठ')
+                : unknown +
+                  ' ' +
+                  tr('text segments without any recognised skill', 'खंडों में कौशल नहीं मिला')}
+              .{' '}
+              {tr(
+                'Other requirements may be missed even in matched lines.',
+                'पहचानी पंक्तियों में भी कुछ आवश्यकताएँ छूट सकती हैं।',
+              )}
+              {outside.length > 0 && (
+                <p>
+                  {tr('Outside market filters', 'बाज़ार फ़िल्टर से बाहर')} · {outside.join(', ')}
+                </p>
+              )}
+              {mentions.length > 0 && (
+                <p>
+                  {tr('Other technology mentions to review separately', 'अलग से जाँचने के लिए तकनीकें')} ·{' '}
+                  {mentions.join(', ')}
+                </p>
+              )}
+            </div>
+          )}
+          {!target.length && (
+            <p>
+              {tr('Try a different market or remove the job filter.', 'दूसरा बाज़ार चुनें या नौकरी हटाएँ।')}
+            </p>
+          )}
+          {missing.length > 0 && <h3>{tr('Skills to explore by demand', 'माँग के आधार पर कौशल')}</h3>}
+          {missing.slice(0, 5).map((s) => (
+            <div className="skill-row" key={s.name}>
+              <SkillIcon name={s.name} />
+              <strong>{s.name}</strong>
+              <span>
+                {number(s.demand)} {tr('demand', 'माँग')}
+              </span>
+            </div>
+          ))}
+          {related.length > 0 && (
+            <>
+              <h3>{tr('Related O*NET occupations', 'संबंधित O*NET पेशे')}</h3>
+              <p>
+                {tr(
+                  'Text similarity from the last résumé scan. Manual changes only affect your market match.',
+                  'पिछले बायोडाटा से पाठ का मिलान। हाथ से किए बदलाव केवल बाज़ार तुलना पर लागू होते हैं।',
+                )}
+              </p>
+              {related.map((r) => (
+                <p key={r.code}>
+                  <b>{r.title}</b> · {r.code} · {r.matched.join(', ')}
+                </p>
+              ))}
+            </>
+          )}
+          {terms.some((t) => ['Oracle Java', 'Python', 'JavaScript', 'C++'].includes(t)) && (
+            <p>
+              {tr('Programming pathway · Software developer', 'प्रोग्रामिंग · सॉफ़्टवेयर डेवलपर')} · ESCO 2512.4
+              · India NCO 2512.0204.{' '}
+              <a
+                className="text-btn"
+                href="https://www.nqr.gov.in/sites/default/files/SSCQ0508%20Junior%20Software%20Developer%20%20.pdf"
+                target="_blank"
+                rel="noreferrer"
+              >
+                Junior developer curriculum · SSC/Q0508 · NSQF 3 ↗
+              </a>{' '}
+              {tr('Qualifications require separate assessment.', 'योग्यता का अलग मूल्यांकन आवश्यक है।')}
+            </p>
+          )}
+        </section>
+      )}
+      {review && (
+        <Roadmap
+          skills={target}
+          known={mine}
+          done={done}
+          role={role || (job ? tr('Job description', 'नौकरी का विवरण') : '')}
+          toggle={(name) =>
+            setDone(done.includes(name) ? done.filter((n) => n !== name) : [...done, name])
+          }
+        />
+      )}
+    </>
+  )
+}
+
+export function Planner({ skills, capacity }: { skills: Summary[]; capacity: Map<string, number> }) {
+  const [name, choose] = useSetting<string>(
+    'scenario',
+    '',
+    skills.map((s) => s.name),
+  )
+  const [change, setChange] = useSetting<string>(
+    'increase',
+    '10',
+    Array.from({ length: 101 }, (_, i) => String(i)),
+  )
+  const rate = Number(change)
+  const skill =
+    skills.find((s) => s.name === name) ?? skills.find((s) => s.name === 'Cloud Computing') ?? skills[0]
+  const added = Math.round((skill.supply * rate) / 100)
+  const seats = capacity.get(skill.name)
+  const adjacent = adjacency(skill, skills)
+  return (
+    <section className="card prose">
+      <div className="card-head tools">
+        <h2>{tr('Training scenario', 'प्रशिक्षण परिदृश्य')}</h2>
+        <Select
+          value={skill.name}
+          label="Scenario skill"
+          options={skills.map((s) => [s.name, s.name])}
+          onChange={choose}
+        />
+      </div>
+      <p>
+        {tr(
+          'Assume each extra trainee becomes available while demand stays fixed. Capacity does not cap this scenario.',
+          'माँग स्थिर मानकर हर अतिरिक्त प्रशिक्षु को उपलब्ध माना गया है। सीटों से परिणाम सीमित नहीं है।',
+        )}
+      </p>
+      <div className="comparison-bars">
+        {[
+          [tr('Demand', 'माँग'), skill.demand],
+          [tr('Training seats', 'प्रशिक्षण सीटें'), seats],
+          [tr('Available supply', 'आपूर्ति'), skill.supply],
+        ].map(([label, v], i) => (
+          <div className="score" key={label}>
+            <span>{label}</span>
+            <div className="track">
+              <div
+                className={i === 0 ? 'demand' : 'supply'}
+                style={{
+                  width:
+                    (100 * Number(v ?? 0)) / Math.max(1, skill.demand, skill.supply, seats ?? 0) + '%',
+                }}
+              />
+            </div>
+            <b>{v === undefined ? '—' : number(Number(v))}</b>
+          </div>
+        ))}
+      </div>
+      <label className="slider">
+        {tr('Additional supply', 'अतिरिक्त आपूर्ति')} · {rate}%{' '}
+        <input type="range" min={0} max={100} value={rate} onChange={(e) => setChange(e.target.value)} />
+      </label>
+      <div className="forecast-summary">
+        <div>
+          {tr('Gap today', 'वर्तमान अंतर')}
+          <strong>{number(gap(skill))}</strong>
+        </div>
+        <div>
+          {tr('Extra matches', 'अतिरिक्त मिलान')}
+          <strong>{number(added)}</strong>
+        </div>
+        <div>
+          {tr('Simulated gap', 'अनुमानित अंतर')}
+          <strong>{number(gap(skill) - added)}</strong>
+        </div>
+      </div>
+      <p>
+        {tr('Demand', 'माँग')} {number(skill.demand)} · {tr('Training capacity', 'प्रशिक्षण क्षमता')}{' '}
+        {seats === undefined
+          ? tr('unavailable', 'उपलब्ध नहीं')
+          : number(seats) +
+            tr(' seats · ', ' सीटें · ') +
+            number(Math.max(0, added - seats)) +
+            tr(' extra seats needed for this scenario', ' अतिरिक्त सीटें चाहिए')}
+      </p>
+      {adjacent.length > 0 && (
+        <>
+          <h3>{tr('Skill transitions', 'कौशल के रास्ते')}</h3>
+          <p>
+            {tr(
+              'Score = shared roles divided by all distinct roles for the two skills. This measures overlap, not observed career moves.',
+              'स्कोर = साझा भूमिकाएँ ÷ दोनों कौशलों की कुल अलग भूमिकाएँ। यह समानता है, वास्तविक करियर बदलाव नहीं।',
+            )}
+          </p>
+          <div className="branches">
+            <b>{skill.name}</b>
+            <div>
+              {adjacent.map((s) => (
+                <button key={s.name} className="branch" onClick={() => choose(s.name)}>
+                  <strong>{s.name}</strong>
+                  <span>{Math.round(s.score)}%</span>
+                  <small>{s.shared.join(', ')}</small>
+                </button>
+              ))}
+            </div>
+          </div>
+        </>
+      )}
+    </section>
+  )
+}
