@@ -60,7 +60,7 @@ export function Tour({ close, finish }: { close: () => void; finish: () => void 
   }, [auto, step])
   return (
     <Modal title={tr('Priya’s path · Demo data', 'प्रिया का रास्ता · डेमो')} close={close}>
-      <progress max={6} value={step + 1} />
+      <progress aria-label="Tour" max={6} value={step + 1} />
       <div aria-live="polite">
         <h3>
           {step + 1}/6 · {steps[step][0]}

@@ -49,8 +49,8 @@ try {
     await p.screenshot({ path: '.playwright/walkthrough/' + i++ + '.png' })
   }
   await frame(
-    'Start with a local dashboard. Every monthly demand and supply figure here is illustrative.',
-    '.metrics',
+    'Start with published Indian indicators. The monthly skill and seat examples below are synthetic.',
+    '.india',
   )
   await pick('Region', 'Maharashtra')
   await pick('City', 'Pune')
@@ -59,6 +59,7 @@ try {
   await frame(
     'Choose an occupation to see its skill mix. Each opening can require several skills.',
     '.rising',
+    310,
   )
   await open('My Skills')
   await frame(
@@ -74,7 +75,7 @@ try {
     '.personal-grid section:nth-child(2)',
   )
   await button('Job description').click()
-  await area.fill('Seeking Python, SQL, ETL and AWS experience.')
+  await area.fill('Seeking Python, SQL, Data Engineering and Cloud Computing experience.')
   await frame(
     'Paste a job description to narrow the comparison to skills mentioned in that role.',
     'textarea',
@@ -82,7 +83,7 @@ try {
   await button('Compare job').click()
   await frame(
     'Compare the matching skills with those still worth exploring. A mention cannot prove proficiency.',
-    '.personal-grid + section',
+    '#match-results',
     620,
   )
   await frame(
@@ -113,7 +114,7 @@ try {
     '.forecast-summary',
   )
   await frame(
-    'Rolling tests compare one-month model errors with repeating the previous month. Lower is better.',
+    'Compare the public US job-openings benchmark with a last-value baseline over three horizons.',
     '.forecast + section',
     620,
   )

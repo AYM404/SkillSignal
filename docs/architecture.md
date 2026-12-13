@@ -2,9 +2,9 @@
 
 ```mermaid
 flowchart TD
-  W[World Bank and ILO] --> R[Monthly Node refresh]
+  W[World Bank, ILO, BLS and PIB] --> R[Monthly Node refresh]
   O[O*NET 30.3] --> R
-  R --> J[public/data/reference.json]
+  R --> J[public/data reference and evidence snapshots]
   J --> B[Vite build]
   B --> H[Standalone HTML]
   B --> P[Pages app with static asset cache]
@@ -12,7 +12,7 @@ flowchart TD
   P --> U
   D[Generated demo or aggregate CSV] --> F[Market filters and aggregation]
   F --> U
-  F --> M[Seasonal or linear forecast and backtest]
+  F --> M[Seasonal, damped or linear forecast and backtest]
   M --> U
   F --> E[Market CSV or PDF download]
   T[Redacted skills or job text] --> X[Private document parsing and matching]

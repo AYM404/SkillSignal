@@ -1,0 +1,10 @@
+cff-version: 1.2.0
+message: "Cite this software and credit original datasets separately."
+title: "SkillSignal"
+type: software
+authors:
+  - name: "SkillSignal contributors"
+version: 4.0.0
+date-released: 2026-12-13
+license: MIT
+url: "https://skillsignal-india-2026.jollyattic32.chatgpt.site"

@@ -81,7 +81,7 @@ export function Scores({ input }: { input: Period[] }) {
 export function Ask({ rows }: { rows: RecordRow[] }) {
   const [result, set] = useState<ReturnType<typeof ask>>()
   return (
-    <details className="card prose">
+    <details className="card prose ask">
       <summary>{tr('Ask the market', 'बाज़ार से पूछें')}</summary>
       <form
         className="row4"

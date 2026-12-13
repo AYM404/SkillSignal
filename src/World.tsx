@@ -1,5 +1,5 @@
 import { Profiles, Register } from './Evidence'
-import { wdi } from './data/adapters'
+import { wdi, plfs } from './data/adapters'
 import { useState } from 'react'
 import ref from '../public/data/reference.json' with { type: 'json' }
 import india from '@svg-maps/india'
@@ -76,7 +76,7 @@ export function World({ country }: { country: string }) {
               'July 2023 – June 2024 · Usual status unemployment, age 15+',
               'जुलाई 2023 – जून 2024 · सामान्य स्थिति बेरोज़गारी, आयु 15+',
             )}{' '}
-            · 3.2%
+            · {percent(plfs.rows.ur)}
           </p>
           <p>
             <a
@@ -87,7 +87,7 @@ export function World({ country }: { country: string }) {
             >
               National Career Service ↗
             </a>{' '}
-            · {tr('1 January – 15 December 2024', '1 जनवरी – 15 दिसंबर 2024')} · {number(18933219)}{' '}
+            · {tr('1 January – 15 December 2024', '1 जनवरी – 15 दिसंबर 2024')} · {number(plfs.rows.ncs)}{' '}
             {tr(
               'vacancies mobilised over this period. Current openings differ.',
               'इस अवधि के दौरान दर्ज रिक्तियाँ। वर्तमान रिक्तियाँ अलग हैं।',

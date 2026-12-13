@@ -1,6 +1,6 @@
 import { Actions, Heat } from './Actions'
 import { Ask } from './Insights'
-import { India, Register } from './Evidence'
+import { India, Register, Cards } from './Evidence'
 import { Tour } from './Tour'
 import { Modal } from './ui'
 import { Institutions } from './Institutions'
@@ -303,7 +303,9 @@ export function App() {
     [uploaded, country],
   )
   const [dark, setDark] = useState(false)
-  const [mode, setMode] = useState('Student')
+  const [mode, setMode] = useState(
+    ['College', 'Policymaker'].includes(shared.get('mode') ?? '') ? shared.get('mode')! : 'Student',
+  )
   const langs = ['en', 'hi', 'ta', 'te', 'mr', 'bn']
   const [language, setLanguage] = useState(
     langs.includes(shared.get('lang') ?? '') ? shared.get('lang')! : 'en',
@@ -370,6 +372,7 @@ export function App() {
   async function share() {
     const url = new URL(location.href)
     url.search = ''
+    if (mode !== 'Student') url.searchParams.set('mode', mode)
     if (language !== 'en') url.searchParams.set('lang', language)
     for (const [key, v] of Object.entries({ country, ...filters }))
       if (v) url.searchParams.set(key, String(v))
@@ -378,7 +381,8 @@ export function App() {
       if (!selection.length) url.searchParams.set('compare', '')
       selection.forEach((v) => url.searchParams.append('compare', v))
     }
-    if (page === 'skills' && query) url.searchParams.set('search', query.slice(0, 100))
+    if (page === 'skills' && query && skills.some((s) => [s.name, ...s.roles].includes(query)))
+      url.searchParams.set('search', query)
     viewOptions.forEach((v, k) => url.searchParams.set(k, v))
     try {
       await navigator.clipboard.writeText(url.href)
@@ -482,7 +486,7 @@ export function App() {
       .filter(Boolean)
       .join(' · ')
     const settings = [
-      page === 'skills' ? query : '',
+      page === 'skills' && skills.some((s) => [s.name, ...s.roles].includes(query)) ? query : '',
       page === 'forecast' ? skill : '',
       page === 'regions' ? selection.join(', ') : '',
       ...viewOptions.values(),
@@ -669,7 +673,7 @@ export function App() {
                   <button
                     className="icon-btn"
                     aria-label={tr('Copy market filters', 'फ़िल्टर कॉपी करें')}
-                    title={tr('Copy demo filters and search', 'डेमो फ़िल्टर और खोज कॉपी करें')}
+                    title={tr('Copy demo filters and exact skill or role', 'डेमो फ़िल्टर और खोज कॉपी करें')}
                     onClick={share}
                   >
                     <Share2 size={15} />
@@ -722,6 +726,7 @@ export function App() {
             <World country={country} />
           ) : page === 'data' ? (
             <>
+              <Cards />
               <Register />
               <Methodology data={data} demo={isDemo ? data : demo} reset={() => apply(null)} />
             </>

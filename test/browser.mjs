@@ -43,6 +43,36 @@ try {
     ),
   )
   assert.deepEqual(violations, [])
+  await button('Toggle dark mode').click()
+  const darkIssues = await page.evaluate(async () =>
+    (await window.axe.run(document, { runOnly: ['wcag2a', 'wcag2aa', 'wcag21aa'] })).violations.map(
+      (v) => [v.id, v.nodes.slice(0, 3).map((n) => n.target)],
+    ),
+  )
+  assert.deepEqual(darkIssues, [])
+  await button('Toggle dark mode').click()
+  const pdfCheck = async (name) => {
+    const action = page.waitForEvent('download')
+    await button(name).click()
+    const file = await readFile(await (await action).path())
+    assert.equal(file.subarray(0, 4).toString(), '%PDF')
+    assert(!file.includes('PrivateTestOne'))
+  }
+  await select('Audience', 'College')
+  await page.getByText('Which modules need attention?').waitFor()
+  await select('Audience', 'Policymaker')
+  await pdfCheck('Policy brief PDF')
+  await select('Audience', 'Student')
+  await button('Start 60-second demo').click()
+  await button('Pause').click()
+  for (let i = 0; i < 5; i++) await button('Next').click()
+  await button('Try Career GPS').click()
+  await page.getByLabel('Private text').waitFor()
+  assert.equal(await page.getByRole('combobox', { name: 'City', exact: true }).inputValue(), 'Pune')
+  await button('Start my path').click()
+  await pdfCheck('90-day plan PDF')
+  await page.goto(server.resolvedUrls.local[0] + '?lang=en')
+  await button('Start 60-second demo').waitFor()
   for (const width of [1440, 1280, 390, 320, 768, 1120, 1366]) {
     await page.setViewportSize({ width, height: 900 })
     await capture(width)
@@ -73,7 +103,7 @@ try {
   await select('Industry', 'Energy')
   await button('Reset filters').click()
   await select('Chart interval', 'quarter')
-  await page.getByRole('group').focus()
+  await page.getByRole('group', { name: /Monthly values/ }).focus()
   await page.keyboard.press('ArrowLeft')
   await page.locator('.chart-tip').waitFor()
   await button('View all').click()
@@ -99,6 +129,7 @@ try {
     buffer: Buffer.from('skill,count\nPython,35\nSQL,45'),
   })
   await page.getByText('Local cohort', { exact: true }).waitFor()
+  await pdfCheck('Curriculum report PDF')
   await capture('institution')
   await link('Recommendations').click()
   await page.locator('.learning summary').nth(1).click()
@@ -112,6 +143,22 @@ try {
   await file('missing,fields\nwrong,file')
   await page.getByRole('alert').waitFor()
   assert(await button('Apply data').isDisabled())
+  await file(
+    'period,state,sector,job,topic,needed,available\n2025-01,Karnataka,Technology,Analyst,SQL,45,35',
+  )
+  await page.locator('.mapping').waitFor()
+  for (const [i, k] of [
+    'month',
+    'region',
+    'industry',
+    'occupation',
+    'skill',
+    'demand',
+    'supply',
+  ].entries())
+    await page.locator('.mapping select').nth(i).selectOption(k)
+  await button('Validate mapping').click()
+  await page.getByText(/Preview · 2025-01/).waitFor()
   await file(csv)
   await button('Apply data').click()
   await button('Your data').waitFor()
@@ -233,6 +280,7 @@ try {
   }
   await page.goto(pathToFileURL('SkillSignal.html').href + '#personal')
   await privateText.waitFor()
+  await page.setViewportSize({ width: 375, height: 820 })
   for (const [name, buffer] of [
     ['skills.pdf', pdf],
     [
@@ -257,6 +305,12 @@ try {
     await page.getByRole('status').filter({ hasText: 'market skills found' }).waitFor({ timeout: 25000 })
     assert.equal(await button('Python').getAttribute('aria-pressed'), 'true')
   }
+  await button('Clear all').click()
+  await page.setViewportSize({ width: 1366, height: 900 })
+  await page.getByLabel(/Suggest related skills/).check()
+  await privateText.fill('Machine learning and predictive models')
+  await button('Find skills').click()
+  await page.getByText(/Last scan · Potion/).waitFor()
   await link('Regions').click()
   await capture('regions')
   await link('Recommendations').click()
@@ -275,6 +329,13 @@ try {
   await link('Forecast').click()
   await select('Skill to forecast', 'Python')
   await button('12 months').click()
+  const observed = page.waitForEvent('download')
+  await button('Export CSV').click()
+  const exportText = await readFile(await (await observed).path(), 'utf8')
+  assert(!exportText.includes('PrivateTestOne'))
+  assert(parseCsv(exportText).every((v) => v.skill === 'Python'))
+  assert(!page.url().includes('PrivateTestOne'))
+  assert.equal(await page.evaluate(() => localStorage.length + sessionStorage.length), 0)
   // Stub the clipboard so running the test never replaces a person's clipboard.
   await page.evaluate(() =>
     Object.defineProperty(navigator, 'clipboard', {

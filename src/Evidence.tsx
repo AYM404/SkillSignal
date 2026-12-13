@@ -71,6 +71,35 @@ export function Profiles() {
     </section>
   )
 }
+export function Cards() {
+  return (
+    <section className="card prose">
+      <h2>{tr('Data card', 'डेटा कार्ड')}</h2>
+      <p>
+        {tr(
+          'Public surveys and projections give context. The demo generates city, skill and seat counts and overrepresents cities. Uploaded aggregates replace these counts. Check dates and definitions before comparing regions.',
+          'सार्वजनिक सर्वेक्षण संदर्भ देते हैं। डेमो के शहरी कौशल और सीट आँकड़े काल्पनिक हैं। तुलना से पहले तारीख और परिभाषा जाँचें।',
+        )}
+      </p>
+      <h2>{tr('Model card', 'मॉडल कार्ड')}</h2>
+      <p>
+        {tr(
+          'For study planning only. Dictionary matches and TF-IDF use a US-centric vocabulary. Optional English Potion vectors suggest similar terms. OCR reads English scans. Both can miss skills or misunderstand negation. Review every suggestion. Never use these results to exclude candidates.',
+          'केवल अध्ययन योजना के लिए। शब्दावली अमेरिका केंद्रित है। OCR और Potion अंग्रेज़ी के लिए हैं। मिलान जाँचें। भर्ती में किसी को बाहर करने के लिए इन नतीजों का उपयोग न करें।',
+        )}
+      </p>
+      <p>
+        {tr(
+          'Forecast tests use earlier months only. Check all horizons and the baseline before acting. Public US openings measure a different market from Indian skill demand.',
+          'पिछले महीनों से अनुमान की जाँच करें। अमेरिका की रिक्तियाँ भारतीय कौशल बाज़ार से अलग हैं।',
+        )}
+      </p>
+      <a href="#forecast" className="text-btn">
+        {tr('Review benchmark', 'जाँच देखें')}
+      </a>
+    </section>
+  )
+}
 export function Register() {
   return (
     <section className="card prose">

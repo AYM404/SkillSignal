@@ -20,9 +20,21 @@
 - **Institutions** shows an illustrative group by default. For your own comparison use the cohort template. Supply only aggregate skill counts with at least five per skill, never student rows or identifiers. A larger demand share suggests a curriculum topic to investigate. Clear the cohort or leave the view to remove it.
 - **Global data** shows published national estimates separately from demo markets. Change the economy to compare contexts.
 - **Upload CSV** validates aggregate records. Local CSV data resets on reload. **Export CSV** downloads filtered observed rows. The methodology page exports the entire active country dataset. Downloaded files remain on disk.
-- **Download PDF report** saves a single-page market snapshot with current filters, monthly counts, top skills and a forecast where available. It uses a raster image, so use the interactive tables for accessible text. Hosted demo views support **Copy market filters**. The URL can include skill search text and chart settings. Enter only public search terms. The share action is unavailable for local uploads, personal comparisons and cohorts.
+- **Download PDF report** saves a single-page market snapshot with current filters, monthly counts, top skills and a forecast where available. It uses a raster image, so use the interactive tables for accessible text. Hosted demo views support **Copy market filters**. The URL can include an exact public skill or role and chart settings. Partial or private searches are omitted. Enter only public search terms. The share action is unavailable for local uploads, personal comparisons and cohorts.
 - Use the language and theme icons in the header. Hindi covers navigation, primary controls and core guidance. Technical terminology, many explanations and imported labels remain in the source language.
 
 ## Privacy limits
 
 The app stores no résumé, skill profile or aggregate CSV in local storage, cookies, IndexedDB, a URL or the offline cache. The hosted app caches only static application assets. Files you choose, clipboard history, downloads, shared displays, browser extensions, device backups and managed browsers are outside SkillSignal’s control. Anyone using the same unlocked screen can see active results. Use separate device profiles for stronger isolation. A static hosting provider may see ordinary requests for assets and public demo URLs. Use the standalone file offline to avoid hosting requests.
+
+## Version 4 shortcuts
+
+Choose Student, College or Policymaker above the page title. The menu changes order. Press ? for help or / in Skill explorer to focus search. The language menu includes draft Tamil, Telugu, Marathi and Bengali core labels.
+
+Use Start 60-second demo to follow Priya. Pause to change sample skills. The final button opens a fresh private path in Pune. No example is inserted into your personal skill history.
+
+Use Ask the market with a supported sector, region and intent. Check the echoed labels. Unrecognised words are ignored. Switch on local suggestions before scanning English text. Suggestions use up to 60 segments in the first 12,000 characters. They require manual review.
+
+Upload CSV can map seven to ten existing aggregate columns to the template. Remove extra columns before import. Validate and review the first record. Use Institutions for the separate two-column cohort file.
+
+Choose training seats or available supply in Recommendations. The policy briefing compares gaps with current capacity. Early warnings require three consecutive positive monthly increases in demand above the change in supply. A curriculum report compares shares. A student PDF includes suggested curriculum topics only.

@@ -75,3 +75,60 @@ test('taxonomy covers all families, unambiguous aliases and acyclic prerequisite
     check(s.name, [])
   }
 })
+import { ask } from '../src/data/intent.ts'
+import { evaluate, chooseModel, series } from '../src/data/market.ts'
+import { jobs, openings, plfs, wdi } from '../src/data/adapters/index.ts'
+import { semantic } from '../src/data/meaning.ts'
+import { remap } from '../src/data/mapping.ts'
+import { warnings } from '../src/brief.ts'
+test('adapters preserve units and provenance', () => {
+  for (const a of [jobs, wdi, plfs, openings])
+    assert(a.kind === 'Real' && a.date && a.licence && a.links.every((k) => k.startsWith('https://')))
+  assert.equal(plfs.rows.mh, 3.3)
+  assert(wdi.rows.every((r) => r.IND > 0 && r.IND < 100))
+  assert(jobs.rows['15-1252.00'].abilities.length)
+})
+test('selection and public horizon evaluation use rolling origins', () => {
+  const data = openings.rows.map((v) => ({ ...v, supply: 0 }))
+  for (let k of [3, 6, 12]) {
+    const result = evaluate(data, k)
+    assert.equal(result.n, 24)
+    assert(
+      [result.mape, result.naive, result.smape, result.baselineSym].every(
+        (v) => v > 0 && Number.isFinite(v),
+      ),
+    )
+  }
+  assert.equal(chooseModel(series(generateDemo())), 'Holt-Winters')
+  assert.equal(evaluate(data.slice(0, 12), 12), null)
+})
+test('query recognises location, sector and intent without retaining text', () => {
+  const a = ask(
+    'PrivateTestOne Which skills are growing fastest in Karnataka for manufacturing?',
+    generateDemo(),
+  )
+  assert.deepEqual(a.filters, ['Karnataka', 'Manufacturing'])
+  assert(a.list.length && a.list.every((s) => s.trend > 0))
+  assert(!JSON.stringify(a).includes('PrivateTestOne'))
+})
+test('sentence vectors return only ranked labels', () => {
+  const result = semantic('PrivateTestOne. Machine learning and predictive models', [
+    'SQL',
+    'Machine Learning',
+  ])
+  assert.equal(result.skills[0].name, 'Machine Learning')
+  assert(!JSON.stringify(result).includes('PrivateTestOne'))
+})
+test('mapped CSV must still pass row and header validation', () => {
+  const csv = 'period,state,sector,job,topic,needed,trained\n2025-01,R,I,O,S,10,4'
+  const fields = 'month,region,industry,occupation,skill,demand,supply'.split(',')
+  assert.equal(parseCsv(remap(csv, fields))[0].demand, 10)
+  assert.throws(() => parseCsv(remap(csv, [...fields.slice(0, 6), 'demand'])))
+  assert.throws(() => remap(csv + ',extra', fields))
+})
+test('warnings need three uninterrupted increases above supply', () => {
+  const history = [1, 2, 3, 4].map((i) => ({ month: '2026-0' + i, demand: 10 * i, supply: i }))
+  assert.equal(warnings([{ history }]).length, 1)
+  history[3].month = '2026-06'
+  assert.equal(warnings([{ history }]).length, 0)
+})

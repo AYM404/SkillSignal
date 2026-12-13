@@ -10,13 +10,15 @@ Students need a next step. Colleges need to see curriculum gaps. Planners need t
 
 ## Try it
 
-Open the web app above or download SkillSignal.html from Releases. Extract any ZIP first. Double-click the file in a current desktop browser. On Windows choose Open with Edge. On macOS use `open SkillSignal.html`. On Linux use `xdg-open SkillSignal.html`.
+Open the web app above or download SkillSignal.html from the hosted download above or from Releases once a GitHub tag is published. Extract any ZIP first. Double-click the file in a current desktop browser. On Windows choose Open with Edge. On macOS use `open SkillSignal.html`. On Linux use `xdg-open SkillSignal.html`.
 
 - Explore demand and supply by market. ![Overview](docs/overview.png)
 - Plan a private route from skills to a role. ![Career GPS](docs/personal.png)
 - Examine forecast uncertainty and errors. ![Forecast](docs/forecast.png)
 - Compare regions. ![Regions](docs/regions.png)
 - Check programme alignment with aggregate counts. ![Institutions](docs/institution.png)
+
+[Release report](REPORT.md) · [Pitch and demo](docs/pitch.md) · [Architecture](ARCHITECTURE.md) · [Security](SECURITY.md) · [Roadmap](ROADMAP.md)
 
 ## How it works
 
@@ -41,7 +43,7 @@ npm run dev
 
 Run `npm test` and `npm run build` to create dist and SkillSignal.html. Run `npm run test:browser` with Edge or set BROWSER_CHANNEL to chrome. Use npm.cmd in Windows PowerShell if necessary.
 
-Push main or master to publish Pages. Select GitHub Actions in Pages settings if required. A v-prefixed tag publishes the HTML and ZIP. The scheduled build refreshes public inputs monthly. Run `npm run refresh` and rebuild to update a local copy.
+Push main or master to publish Pages. Select GitHub Actions in Pages settings if required. A v-prefixed tag publishes the HTML and ZIP. The scheduled Pages build refreshes public inputs monthly. The independent Sites deployment is a dated snapshot. Run `npm run refresh` and rebuild to update a local copy.
 
 ## Honest limitations
 

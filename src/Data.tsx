@@ -273,10 +273,10 @@ export function Methodology({
         <section className="card prose">
           <h2>पूर्वानुमान की मान्यताएँ</h2>
           <p>
-            लगातार 24–36 महीने मिलने पर 12 महीने के चक्र वाला होल्ट-विंटर्स मॉडल लगता है। छायांकित सीमा अवशिष्ट त्रुटि
-            और अवधि के आधार पर एक असत्यापित अनुमान है। मॉडल प्रशिक्षण चार्ट से पहले शुरू हो सकता है। कम या अनियमित
-            डेटा में कम से कम तीन महीने मिलने पर रेखीय रुझान और औसत की 95% विश्वास सीमा दिखाई जाती है। गिनती शून्य से
-            नीचे नहीं जाती।
+            लगातार 24–36 महीनों पर होल्ट-विंटर्स और मंद प्रवृत्ति की तुलना करके कम त्रुटि वाला मॉडल चुना जाता है।
+            छायांकित सीमा अवशिष्ट त्रुटि और अवधि के आधार पर एक असत्यापित अनुमान है। मॉडल प्रशिक्षण चार्ट से पहले शुरू हो
+            सकता है। कम या अनियमित डेटा में कम से कम तीन महीने मिलने पर रेखीय रुझान और औसत की 95% विश्वास सीमा
+            दिखाई जाती है। गिनती शून्य से नीचे नहीं जाती।
           </p>
           <p>
             पिछले आँकड़ों की जाँच में हर महीने नया मॉडल बनता है। शून्य वास्तविक माँग छोड़ी जाती है। मौसमी बदलाव, नीतियाँ
@@ -343,13 +343,14 @@ export function Methodology({
       <section className="card prose">
         <h2>Forecast assumptions</h2>
         <p>
-          With 24–36 uninterrupted months the app uses additive Holt-Winters with a 12-month cycle. Its
-          illustrative band uses 1.96 times the residual RMS with a growing horizon adjustment. It is
-          uncalibrated. Training can extend beyond the visible chart. Backtests refit each month,
-          skipping zero actuals. For shorter or irregular series with at least three monthly
-          observations, a least-squares line fitted to demand against elapsed months projects the next 6
-          or 12 months. The linear model’s 95% confidence range estimates the mean trend using residual
-          variation and a Student’s t critical value. Counts are rounded and clipped at zero.
+          With 24–36 uninterrupted months we compare Holt-Winters with a 12-month cycle against a damped
+          trend using one-step absolute errors. The lower-error model wins. Its illustrative band uses
+          1.96 times the residual RMS with a growing horizon adjustment. It is uncalibrated. Training can
+          extend beyond the visible chart. Backtests refit each month, skipping zero actuals. For shorter
+          or irregular series with at least three monthly observations, a least-squares line fitted to
+          demand against elapsed months projects the next 6 or 12 months. The linear model’s 95%
+          confidence range estimates the mean trend using residual variation and a Student’s t critical
+          value. Counts are rounded and clipped at zero.
         </p>
         <p>
           The linear model assumes a continuing linear trend with independent, normally distributed

@@ -7,7 +7,9 @@ export function ask(text: string, rows: RecordRow[]) {
     const labels = [...new Set(rows.map((r) => r[key]).filter((v): v is string => !!v))].sort(
       (a, b) => b.length - a.length,
     )
-    const match = labels.find((s) => q.includes(' ' + s.toLowerCase() + ' '))
+    const match = labels.find((s) =>
+      q.includes(' ' + s.toLowerCase().replace(/[^\p{L}\p{N}+#]+/gu, ' ') + ' '),
+    )
     if (match) {
       subset = subset.filter((r) => r[key] === match)
       filters.push(match)
@@ -19,7 +21,7 @@ export function ask(text: string, rows: RecordRow[]) {
       ? 'Supply'
       : /declin|fall/.test(q)
         ? 'Decline'
-        : /grow|ris|fast/.test(q)
+        : /grow|rising|fast/.test(q)
           ? 'Growth'
           : /demand|top/.test(q)
             ? 'Demand'

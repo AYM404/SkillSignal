@@ -49,14 +49,19 @@ Only overlapping labels enter either denominator. For each skill, subtract the c
 
 With 24–36 consecutive months, additive Holt-Winters estimates a level, trend and twelve month-of-year effects. Initial annual means estimate a monthly trend. Fixed level, trend and seasonal smoothing factors are 0.35, 0.12 and 0.25. An illustrative band uses ±1.96 × residual RMS × √(1 + 0.35 × (horizon − 1)). It is a heuristic and has no validated 95% coverage. Short or irregular histories of at least three points use least squares against elapsed months and an approximate Student t interval for the mean. The small-sample table uses a conservative multiplier beyond 12 observations. Values are rounded and clipped to zero.
 
-The rolling evaluation fits only earlier observations for each of up to twelve one-step tests. MAPE is the mean absolute percentage error relative to nonzero actuals. Zero actuals and nonadjacent months are skipped. The naïve forecast repeats the previous observation.
+For a continuous series of at least 24 months, compare seasonal smoothing with a damped trend using up to 12 past one-step absolute errors. Ties or no holdout favour Holt-Winters. Damping is 0.9 with level and slope updates of 0.45 and 0.12. Its error band uses the same horizon multiplier. This process selects a model independently at each evaluation origin. Selection targets short-term error, which may sacrifice longer-range performance.
 
-| India demo, all sectors, 36 months | One-month MAPE |
-| --- | ---: |
-| Additive Holt-Winters | 1.93% |
-| Previous observation | 9.38% |
+### Public benchmark
 
-These 12 test months share the generator’s seasonal pattern. This comparison cannot establish accuracy for real markets or six- and twelve-month horizons. Real deployments need harmonised, regularly updated labour and training datasets, deduplication, bias checks, multiple forecast horizons and validation under structural changes. No employment outcome is guaranteed.
+US BLS JOLTS total nonfarm openings, thousands, seasonally adjusted, via FRED JTSJOL through October 2026. Use the most recent 24 eligible origins at each horizon with trailing windows up to 36 months. Skip zero targets and wrong elapsed horizons. The baseline repeats the last observation. MAPE averages 100 × absolute error / actual. sMAPE averages 200 × absolute error / (absolute actual + absolute estimate).
+
+| Months ahead | Model MAPE | Baseline MAPE | Model sMAPE | Baseline sMAPE |
+| --- | --- | --- | --- | --- |
+| 3 | 3.42% | 3.51% | 3.45% | 3.52% |
+| 6 | 4.63% | 3.86% | 4.72% | 3.87% |
+| 12 | 6.09% | 7.16% | 6.13% | 6.86% |
+
+The baseline wins at six months. Errors use revised historical data, with overlapping evaluation windows. These results cannot establish local skill forecast accuracy. For the selected market, shorter windows use the linear fallback where necessary. The app recalculates after a refresh. The table describes the distributed snapshot.
 
 ## Occupational matching
 
@@ -64,7 +69,7 @@ Text normalisation, word boundaries and a limited synonym dictionary identify po
 
 ## Career GPS and limitations
 
-For a selected role or job, order missing market skills by demand. Without a target, use up to three missing skills. A depth-first traversal adds prerequisites before each goal once, skipping selected skills. Completing a step counts as a self-reported match. The prerequisite links are editorial suggestions. Each of the 24 demo skills has a linked free study resource or reference and a practice task. External providers may change terms or charge separately for certificates. Unknown uploaded skills use a practice prompt.
+For a selected role or job, order missing market skills by demand. Without a target, use up to three missing skills. A depth-first traversal adds prerequisites before each goal once, skipping selected skills. Completing a step counts as a self-reported match. The prerequisite links are editorial suggestions. Each of the 120 demo skills has a linked free study resource or reference and a practice task. External providers may change terms or charge separately for certificates. Unknown uploaded skills use a practice prompt.
 
 Job analysis checks comma-, semicolon-, bullet- and line-separated segments for recognised market labels or O*NET terms. It skips segment counting above 150 segments or 500 market labels. Unmatched segments may contain no requirements, and matched segments may still hide additional ones. Missing market data never proves a candidate meets a requirement. English OCR can misread scans. The US occupational vocabulary and selected Indian references cannot represent every country or profession.
 

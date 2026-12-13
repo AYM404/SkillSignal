@@ -1,5 +1,15 @@
 # Changes
 
+## 4.0.0 · 13 December 2026
+
+- Published the static site and kept the standalone app. Added setup diagnostics, release ZIP and a two-version CI matrix.
+- Added Priya’s interactive walkthrough, three audience modes, source details, keyboard help, model and data cards.
+- Expanded to 120 catalogued skills, a searchable family picker, prerequisite paths, next actions and 90-day plans.
+- Added optional local English sentence vectors, deterministic market queries, Indian indicators, additional WDI data and US occupational context.
+- Added damped trend selection and multi-horizon tests on a named public openings series.
+- Added CSV mapping, heatmaps, programme and policy PDFs, supply and seat scenarios, early warnings and four draft interface translations.
+- Added axe and automated checks for reports, model evaluation, privacy and responsive behaviour.
+
 ## 3.0.0
 
 - Added Career GPS with prerequisites, study materials, exercises and opt-in encrypted progress files.

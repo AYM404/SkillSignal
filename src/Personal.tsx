@@ -43,6 +43,7 @@ export function Personal({
     skills: { name: string; score: number }[]
     occupations: { name: string; score: number }[]
   } | null>(null)
+  const [recognised, record] = useState<string[]>([])
   const [failed, fail] = useState(false)
   const [kind, setKind] = useState('resume')
   const [status, setStatus] = useState('')
@@ -65,6 +66,7 @@ export function Personal({
     setMine([])
     setJob(null)
     setTerms([])
+    record([])
     setStatus('')
     setBusy(false)
     setReview(false)
@@ -126,6 +128,7 @@ export function Personal({
         setJob(result.detected)
         setReview(true)
       } else {
+        record(result.detected)
         setMine(result.detected)
         setTerms(result.terms)
         setReview(true)
@@ -388,6 +391,15 @@ export function Personal({
                   'नाम, पर्याय और आपके चयन का उपयोग हुआ है। उल्लेख प्रमाण नहीं है।',
                 )}
               </p>
+              {mine.length > 0 && (
+                <p>
+                  {tr('Dictionary or alias · direct text evidence', 'शब्दकोश या पर्याय')} ·{' '}
+                  {mine.filter((k) => recognised.includes(k)).join(', ') || '—'}
+                  <br />
+                  {tr('Manual or restored', 'चयनित या बहाल')} ·{' '}
+                  {mine.filter((k) => !recognised.includes(k)).join(', ') || '—'}
+                </p>
+              )}
               {failed && (
                 <p>
                   {tr('Using dictionary only. The local model is unavailable.', 'केवल शब्दकोश उपलब्ध है।')}
