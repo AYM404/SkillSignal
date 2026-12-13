@@ -84,3 +84,9 @@ summary {
     flex-wrap: wrap;
   }
 }
+[data-theme='light'] aside nav h2 {
+  color: #576279;
+}
+[data-theme='dark'] aside nav h2 {
+  color: #c7ced9;
+}
