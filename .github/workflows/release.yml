@@ -15,7 +15,8 @@ jobs:
       - run: npm ci
       - run: npm test
       - run: npm run build
+      - run: zip SkillSignal-Offline.zip SkillSignal.html
       - name: Publish standalone HTML
-        run: gh release create "$GITHUB_REF_NAME" SkillSignal.html --verify-tag --generate-notes
+        run: gh release create "$GITHUB_REF_NAME" SkillSignal.html SkillSignal-Offline.zip --verify-tag --generate-notes
         env:
           GH_TOKEN: ${{ github.token }}

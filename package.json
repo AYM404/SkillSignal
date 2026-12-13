@@ -1,7 +1,7 @@
 {
   "name": "skillsignal",
   "private": true,
-  "version": "3.0.0",
+  "version": "4.0.0",
   "type": "module",
   "scripts": {
     "dev": "vite",
@@ -10,24 +10,20 @@
     "test": "node --import tsx --test test/market.test.mjs test/personal.test.mjs test/v3.test.mjs",
     "test:browser": "node --import tsx test/browser.mjs",
     "refresh": "node scripts/refresh.mjs",
-    "video": "node scripts/video.mjs"
+    "video": "node scripts/video.mjs",
+    "doctor": "node scripts/doctor.mjs"
   },
   "dependencies": {
-    "@ffmpeg-installer/ffmpeg": "^1.1.0",
     "@fontsource-variable/inter": "^5.2.5",
     "@svg-maps/india": "^2.0.0",
-    "@svg-maps/usa": "^2.0.0",
     "@tesseract.js-data/eng": "^1.0.0",
     "fflate": "^0.8.4",
     "lucide-react": "^0.544.0",
     "papaparse": "^5.5.3",
     "pdfjs-dist": "^5.4.624",
-    "pngjs": "^7.0.0",
     "react": "^19.1.1",
     "react-dom": "^19.1.1",
-    "tesseract.js-core": "^6.1.2",
-    "tsx": "^4.23.16",
-    "vite-plugin-singlefile": "^2.3.0"
+    "tesseract.js-core": "^6.1.2"
   },
   "devDependencies": {
     "@types/papaparse": "^5.3.16",
@@ -37,7 +33,13 @@
     "playwright-core": "^1.66.0",
     "prettier": "^3.10.2",
     "typescript": "~5.9.2",
-    "vite": "^7.1.7"
+    "vite": "^7.1.7",
+    "tsx": "^4.23.16",
+    "@ffmpeg-installer/ffmpeg": "^1.1.0",
+    "pngjs": "^7.0.0",
+    "vite-plugin-singlefile": "^2.3.0",
+    "@svg-maps/usa": "^2.0.0",
+    "axe-core": "^4.10.3"
   },
   "license": "MIT",
   "engines": {
