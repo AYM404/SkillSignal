@@ -1,3 +1,4 @@
+import { Ask } from './Insights'
 import { India, Register } from './Evidence'
 import { Tour } from './Tour'
 import { Modal } from './ui'
@@ -647,6 +648,9 @@ export function App() {
                 </button>
               )}
             </section>
+          )}
+          {(page === 'skills' || page === 'overview') && (
+            <Ask key={country + JSON.stringify(filters) + isDemo} rows={rows} />
           )}
           {page === 'world' ? (
             <World country={country} />

@@ -1,6 +1,8 @@
+import { Scores } from './Insights'
+import { chooseModel } from './data/market'
 import { useSetting } from './settings'
 import { Heatmap } from './World'
-import { seasonalReady, backtest, percent } from './data/market'
+import { seasonalReady } from './data/market'
 import { tr, t } from './language'
 
 import { ArrowRight, Check, Search, X } from 'lucide-react'
@@ -148,7 +150,7 @@ export function Projections({
   const auto = train === 'on'
   const input = auto && seasonalReady(training) ? training : history
   const seasonal = seasonalReady(input)
-  const check = backtest(input)
+  const method = chooseModel(input)
   const future = forecast(input, horizon)
   const latest = history.at(-1)!
   const end = future.at(-1)
@@ -206,21 +208,21 @@ export function Projections({
               </div>
             </div>
             <div className="method-strip">
-              <b>{seasonal ? 'Holt-Winters' : tr('Linear fallback', 'रेखीय विकल्प')}</b> · {input.length}{' '}
-              {tr('months', 'महीने')} · MAPE {percent(check?.model ?? null)} /{' '}
-              {percent(check?.naive ?? null)} {tr('naïve', 'पिछला माह')} · {tr('Illustrative', 'उदाहरण')}
+              <b>{method}</b> · {input.length} {tr('months · heuristic range', 'महीने · अनुमानित सीमा')}
             </div>
             <Legend future />
             <TrendChart
               points={[...history.map(({ month, demand }) => ({ month, demand })), ...future]}
             />
             <p className="footnote">
-              {seasonal
-                ? tr('Additive Holt-Winters · 12-month seasonality', 'होल्ट-विंटर्स · 12 महीने का चक्र')
-                : tr(
-                    'Linear trend · insufficient seasonal coverage or shorter window',
-                    'रेखीय रुझान · मौसमी आँकड़े अपर्याप्त',
-                  )}{' '}
+              {method === 'Damped trend'
+                ? tr('Damped trend', 'मंद प्रवृत्ति')
+                : seasonal
+                  ? tr('Additive Holt-Winters · 12-month seasonality', 'होल्ट-विंटर्स · 12 महीने का चक्र')
+                  : tr(
+                      'Linear trend · insufficient seasonal coverage or shorter window',
+                      'रेखीय रुझान · मौसमी आँकड़े अपर्याप्त',
+                    )}{' '}
               · {input.length}{' '}
               {tr(
                 'training months. Illustrative only. Actual outcomes may fall outside this band.',
@@ -237,54 +239,7 @@ export function Projections({
           </Empty>
         )}
       </section>
-      {end && !check && (
-        <p className="card prose">
-          {tr(
-            'MAPE unavailable · need another observed month with positive demand to compare against the previous month.',
-            'MAPE उपलब्ध नहीं है। तुलना के लिए एक और महीने की सकारात्मक माँग चाहिए।',
-          )}
-        </p>
-      )}
-      {end && check && (
-        <section className="card prose">
-          <h2>
-            {tr(
-              'Rolling backtest · mean absolute percentage error',
-              'पिछले महीनों की जाँच · औसत निरपेक्ष प्रतिशत त्रुटि',
-            )}
-          </h2>
-          <p>
-            {check.n}{' '}
-            {tr(
-              'one-month forecasts · Lower is better · Zero actuals skipped',
-              'एक माह के पूर्वानुमान · कम त्रुटि बेहतर · शून्य मान हटाए गए',
-            )}
-          </p>
-          {(
-            [
-              ['Model', check.model],
-              ['Previous month', check.naive],
-            ] as const
-          ).map(([label, v]) => (
-            <div key={label} className="score">
-              <span>{t(label)}</span>
-              <div className="track">
-                <div
-                  className={label === 'Model' ? 'demand' : 'supply'}
-                  style={{ width: (100 * v) / Math.max(0.01, check.model, check.naive) + '%' }}
-                />
-              </div>
-              <b>{percent(v)}</b>
-            </div>
-          ))}
-          <p>
-            {tr(
-              'Each test fits only earlier months. These errors do not measure 6 or 12 month accuracy.',
-              'प्रत्येक परीक्षण केवल पहले के महीनों पर आधारित है। यह 6 या 12 महीनों की सटीकता नहीं दर्शाता।',
-            )}
-          </p>
-        </section>
-      )}
+      <Scores input={input} />
       {end && (
         <section className="card table-card">
           <div className="card-head">

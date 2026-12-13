@@ -101,7 +101,7 @@ try {
   await page.getByText('Local cohort', { exact: true }).waitFor()
   await capture('institution')
   await link('Recommendations').click()
-  await page.locator('summary').nth(1).click()
+  await page.locator('.learning summary').nth(1).click()
   await link('Data & methodology').click()
   await page.getByText('Forecast assumptions').waitFor()
   await button('Upload CSV').click()

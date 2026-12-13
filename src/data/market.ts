@@ -107,7 +107,8 @@ const critical = [0, 12.706, 4.303, 3.182, 2.776, 2.571, 2.447, 2.365, 2.306, 2.
 export function forecast(history: Period[], horizon: 6 | 12) {
   const n = history.length
   if (n < 3) return []
-  if (seasonalReady(history)) return winters(history, horizon)
+  if (seasonalReady(history))
+    return chooseModel(history) === 'Damped trend' ? damped(history, horizon) : winters(history, horizon)
   const x = history.map((p) => monthDistance(history[0].month, p.month))
   const meanX = x.reduce((s, v) => s + v, 0) / n
   const meanY = history.reduce((s, p) => s + p.demand, 0) / n
@@ -171,4 +172,58 @@ export function backtest(h: Period[]) {
   }
   const avg = (i: number) => scores.reduce((sum, r) => sum + r[i], 0) / scores.length
   return scores.length ? { n: scores.length, model: avg(0), naive: avg(1) } : null
+}
+function damped(h: Period[], k: number) {
+  let level = h[0].demand,
+    slope = 0,
+    sse = 0
+  for (const p of h.slice(1)) {
+    const y = level + 0.9 * slope,
+      err = p.demand - y
+    sse += err ** 2
+    level = y + 0.45 * err
+    slope = 0.9 * slope + 0.12 * err
+  }
+  return Array.from({ length: k }, (_, i) => {
+    const d = level + 9 * (1 - 0.9 ** (i + 1)) * slope,
+      w = 1.96 * Math.sqrt((sse / (h.length - 1)) * (1 + 0.35 * i)),
+      c = (v: number) => Math.max(0, Math.round(v))
+    return { month: shiftMonth(h.at(-1)!.month, i + 1), demand: c(d), low: c(d - w), high: c(d + w) }
+  })
+}
+export function chooseModel(h: Period[]) {
+  if (!seasonalReady(h)) return 'Linear fallback'
+  let a = 0,
+    b = 0
+  for (let i = Math.max(24, h.length - 12); i < h.length; i++) {
+    const prefix = h.slice(0, i)
+    a += Math.abs(winters(prefix, 6)[0].demand - h[i].demand)
+    b += Math.abs(damped(prefix, 1)[0].demand - h[i].demand)
+  }
+  return b < a ? 'Damped trend' : 'Holt-Winters'
+}
+export function evaluate(h: Period[], k: 3 | 6 | 12) {
+  let n = 0,
+    mape = 0,
+    smape = 0,
+    naive = 0,
+    baselineSym = 0
+  for (let i = Math.max(3, h.length - k - 23); i <= h.length - k; i++) {
+    const input = h.slice(Math.max(0, i - 36), i),
+      last = input.at(-1)!,
+      target = h[i + k - 1],
+      y = target.demand
+    if (!y || monthDistance(last.month, target.month) !== k) continue
+    const guess = forecast(input, 12)[k - 1].demand
+    const err = (v: number) => (100 * Math.abs(v - y)) / y
+    const sym = (v: number) => (200 * Math.abs(v - y)) / (v + y)
+    n++
+    mape += err(guess)
+    smape += sym(guess)
+    naive += err(last.demand)
+    baselineSym += sym(last.demand)
+  }
+  return n
+    ? { n, mape: mape / n, smape: smape / n, naive: naive / n, baselineSym: baselineSym / n }
+    : null
 }

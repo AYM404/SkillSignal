@@ -1,3 +1,4 @@
+import { Context } from './Insights'
 import { useSetting } from './settings'
 import { Progress } from './Progress'
 import { Roadmap } from './Route'
@@ -34,6 +35,12 @@ export function Personal({
   const [mine, setMine] = useState<string[]>([])
   const [terms, setTerms] = useState<string[]>([])
   const [job, setJob] = useState<string[] | null>(null)
+  const [meaning, enable] = useState(false)
+  const [ideas, suggest] = useState<{
+    skills: { name: string; score: number }[]
+    occupations: { name: string; score: number }[]
+  } | null>(null)
+  const [failed, fail] = useState(false)
   const [kind, setKind] = useState('resume')
   const [status, setStatus] = useState('')
   const [busy, setBusy] = useState(false)
@@ -42,6 +49,9 @@ export function Personal({
     controller.current?.abort()
     setRole('')
     reset((k) => k + 1)
+    suggest(null)
+    fail(false)
+    enable(false)
     setDone([])
     setMentions([])
     setUnknown(null)
@@ -73,6 +83,8 @@ export function Personal({
       setReview(false)
     } else setJob(null)
     setBusy(true)
+    suggest(null)
+    fail(false)
     setStatus('')
     try {
       const text = file
@@ -93,6 +105,16 @@ export function Personal({
         return
       }
       const result = analyseText(text, names)
+      if (meaning) {
+        try {
+          const model = await import('./data/meaning')
+          if (id !== version.current) return
+          suggest(model.semantic(text, names))
+        } catch {
+          if (id !== version.current) return
+          fail(true)
+        }
+      }
       if (kind === 'job') {
         setUnknown(result.unknown)
         setMentions(result.mentions)
@@ -194,6 +216,18 @@ export function Personal({
               </button>
             ))}
           </div>
+          <label className="opt">
+            <input
+              type="checkbox"
+              disabled={busy}
+              checked={meaning}
+              onChange={(e) => {
+                enable(e.target.checked)
+                suggest(null)
+              }}
+            />
+            {tr('Suggest related skills locally · English', 'स्थानीय कौशल सुझाव · अंग्रेज़ी')}
+          </label>
           <textarea
             ref={input}
             maxLength={80000}
@@ -267,7 +301,13 @@ export function Personal({
           {job && (
             <p>
               {tr('Recognised job skills', 'पहचाने गए कौशल')} · {job.join(', ') || tr('None', 'कोई नहीं')}{' '}
-              <button className="text-btn" onClick={() => setJob(null)}>
+              <button
+                className="text-btn"
+                onClick={() => {
+                  setJob(null)
+                  suggest(null)
+                }}
+              >
                 {tr('Remove job', 'नौकरी हटाएँ')}
               </button>
             </p>
@@ -294,6 +334,40 @@ export function Personal({
               </button>
             ))}
           </div>
+          {review && (
+            <details open={!!ideas}>
+              <summary>{tr('Why these matches?', 'ये मिलान क्यों?')}</summary>
+              <p>
+                {tr(
+                  'Selected labels come from direct terms, aliases or your review. O*NET ranks term overlap using TF-IDF. A mention is not proof.',
+                  'नाम, पर्याय और आपके चयन का उपयोग हुआ है। उल्लेख प्रमाण नहीं है।',
+                )}
+              </p>
+              {failed && (
+                <p>
+                  {tr('Using dictionary only. The local model is unavailable.', 'केवल शब्दकोश उपलब्ध है।')}
+                </p>
+              )}
+              {ideas && (
+                <>
+                  <p>
+                    {tr(
+                      'Last scan · Potion cosine similarity. Review before adding. Scores are not probabilities.',
+                      'अंतिम स्कैन · Potion समानता। स्कोर संभावना नहीं हैं।',
+                    )}
+                  </p>
+                  {[...ideas.skills, ...ideas.occupations].map((a) => (
+                    <p key={a.name}>
+                      {a.name} · {a.score.toFixed(2)}
+                    </p>
+                  ))}
+                  {!ideas.skills.length &&
+                    !ideas.occupations.length &&
+                    tr('No close suggestions', 'कोई सुझाव नहीं')}
+                </>
+              )}
+            </details>
+          )}
           {terms.length > 0 && <p>O*NET terms · {terms.join(', ')}</p>}
         </section>
       </div>
@@ -375,7 +449,7 @@ export function Personal({
               </p>
               {related.map((r) => (
                 <p key={r.code}>
-                  <b>{r.title}</b> · {r.code} · {r.matched.join(', ')}
+                  <b>{r.title}</b> · TF-IDF {r.score.toFixed(2)} · {r.code} · {r.matched.join(', ')}
                 </p>
               ))}
             </>
@@ -494,6 +568,7 @@ export function Planner({ skills, capacity }: { skills: Summary[]; capacity: Map
             number(Math.max(0, added - seats)) +
             tr(' extra seats needed for this scenario', ' अतिरिक्त सीटें चाहिए')}
       </p>
+      <Context skill={skill} />
       {adjacent.length > 0 && (
         <>
           <h3>{tr('Skill transitions', 'कौशल के रास्ते')}</h3>
@@ -503,7 +578,7 @@ export function Planner({ skills, capacity }: { skills: Summary[]; capacity: Map
               'स्कोर = साझा भूमिकाएँ ÷ दोनों कौशलों की कुल अलग भूमिकाएँ। यह समानता है, वास्तविक करियर बदलाव नहीं।',
             )}
           </p>
-          <div className="branches">
+          <div className="branches" role="group" aria-label="Shared role map">
             <b>{skill.name}</b>
             <div>
               {adjacent.map((s) => (

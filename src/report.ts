@@ -4,7 +4,7 @@ import {
   monthLabel,
   number,
   percent,
-  seasonalReady,
+  chooseModel,
   type Period,
   type Summary,
 } from './data/market'
@@ -138,7 +138,7 @@ export function saveReport(
       blue,
     )
     label(
-      (seasonalReady(training) ? 'Holt-Winters' : tr('Linear trend', 'रेखीय रुझान')) +
+      chooseModel(training) +
         ' · ' +
         training.length +
         ' ' +

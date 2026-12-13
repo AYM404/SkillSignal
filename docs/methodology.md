@@ -107,3 +107,5 @@ US BLS · public domain https://www.bls.gov/opub/copyright-information.htm
 December 2000–October 2026 seasonally adjusted total nonfarm openings, thousands, JTSJOL, via Federal Reserve Bank of St Louis https://fred.stlouisfed.org/series/JTSJOL
 
 India map · MapSVG via svg-maps, historical boundaries, retrieved December 2026. Recoloured under CC BY 4.0 https://mapsvg.com/maps/india
+
+[Minishlab Potion-base-2M](https://huggingface.co/minishlab/potion-base-2M), MIT, 13 December 2026. Converted from model.safetensors and tokenizer.json via node scripts/quantize.mjs DIRECTORY. English WordPiece approximation, per-token int8 scaling and normalised mean pooling. Only model weights are cached. Cosines are similarities, never probabilities.
