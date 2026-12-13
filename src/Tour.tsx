@@ -1,12 +1,16 @@
 import { useState, useEffect } from 'react'
 import { Modal } from './ui'
 import { tr } from './language'
-import { generateDemo } from './data/demo'
+import { compactDemo } from './data/demo'
 import { summaries, number, gap } from './data/market'
 import { routeFor } from './data/career'
-const city = generateDemo().filter((r) => r.city === 'Pune' && r.occupation === 'Data Engineer')
-const market = summaries(city, 'skill')
 export function Tour({ close, finish }: { close: () => void; finish: () => void }) {
+  const [market] = useState(() =>
+    summaries(
+      compactDemo().filter((r) => r.city === 'Pune' && r.occupation === 'Data Engineer'),
+      'skill',
+    ),
+  )
   const [step, set] = useState(0)
   const [auto, play] = useState(true)
   const [known, select] = useState(['SQL', 'Python'])

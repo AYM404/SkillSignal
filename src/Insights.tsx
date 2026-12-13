@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useMemo, useState } from 'react'
 import {
   chooseModel,
   evaluate,
@@ -9,7 +9,7 @@ import {
   type RecordRow,
   type Summary,
 } from './data/market'
-import { ask } from './data/intent'
+import { ask, marketIndex } from './data/intent'
 import { openings, jobs, roles } from './data/adapters'
 import { extract } from './data/matching'
 import { tr, t } from './language'
@@ -78,55 +78,92 @@ export function Scores({ input }: { input: Period[] }) {
     </section>
   )
 }
-export function Ask({ rows }: { rows: RecordRow[] }) {
+export function Ask({ rows, data, scope }: { rows: RecordRow[]; data: RecordRow[]; scope: string }) {
   const [result, set] = useState<ReturnType<typeof ask>>()
+  const [question, type] = useState('')
+  const index = useMemo(() => marketIndex(data), [data])
+  function run(value: string) {
+    type(value)
+    set(ask(value, rows, index))
+  }
   return (
     <details className="card prose ask">
       <summary>{tr('Ask the market', 'बाज़ार से पूछें')}</summary>
+      <p>
+        {tr(
+          'Search the current market in English. Try a question below.',
+          'अंग्रेज़ी में खोजें या नीचे एक उदाहरण चुनें।',
+        )}{' '}
+        · {scope}
+      </p>
       <form
         className="row4"
         onSubmit={(e) => {
           e.preventDefault()
-          set(ask(String(new FormData(e.currentTarget).get('ask')), rows))
+          run(question)
         }}
       >
         <input
           className="question"
           required
           name="ask"
+          value={question}
+          onChange={(e) => {
+            type(e.target.value)
+            set(undefined)
+          }}
           aria-label="Market question"
           autoComplete="off"
-          placeholder="Fastest growing skills in Karnataka for Manufacturing?"
+          placeholder="Which skills are growing fastest?"
           maxLength={240}
         />
-        <button className="button">{tr('Run query', 'खोजें')}</button>
+        <button className="button primary" type="submit">
+          {tr('Run query', 'खोजें')}
+        </button>
       </form>
-      <p>
-        {tr(
-          'Local English rules · current filters plus recognised names only. Check the applied filters.',
-          'अंग्रेज़ी नियम · वर्तमान फ़िल्टर और पहचाने नाम। फ़िल्टर जाँचें।',
+      <div className="row4 examples">
+        {[
+          'Fastest growing skills',
+          'Top 5 skill gaps',
+          'Most in demand skills',
+          ...(rows.some((r) => r.region === 'Karnataka' && r.industry === 'Manufacturing')
+            ? ['Top skills in Karnataka for manufacturing']
+            : []),
+        ].map((example) => (
+          <button className="text-btn" key={example} onClick={() => run(example)}>
+            {example}
+          </button>
+        ))}
+      </div>
+      <div role="status" className="answers">
+        {result && (
+          <>
+            {result.error ? (
+              <p>{result.error}</p>
+            ) : (
+              <>
+                <p>
+                  <b>
+                    {result.intent} by {result.dimension}
+                  </b>{' '}
+                  · {[scope, ...result.filters].join(' · ')}
+                </p>
+                <ol>
+                  {result.list.map((s) => (
+                    <li key={s.name}>
+                      <strong>{s.name}</strong>
+                      <span>Demand {number(s.demand)}</span>
+                      <span>Supply {number(s.supply)}</span>
+                      <span>Gap {number(gap(s))}</span>
+                      <span>Growth {percent(s.trend)}</span>
+                    </li>
+                  ))}
+                </ol>
+              </>
+            )}
+          </>
         )}
-      </p>
-      {result && (
-        <>
-          <b>{[result.intent, ...result.filters].join(' · ')}</b>
-          {result.list.map((s) => (
-            <p key={s.name}>
-              {s.name} ·{' '}
-              {result.intent === 'Gap'
-                ? number(gap(s))
-                : result.intent === 'Supply'
-                  ? number(s.supply)
-                  : result.intent === 'Demand'
-                    ? number(s.demand)
-                    : percent(s.trend)}
-            </p>
-          ))}
-          {!result.list.length && (
-            <p>{tr('Try demand, supply, growth, decline or gap.', 'माँग, आपूर्ति या अंतर अंग्रेज़ी में लिखें।')}</p>
-          )}
-        </>
-      )}
+      </div>
     </details>
   )
 }

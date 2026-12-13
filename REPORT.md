@@ -1,8 +1,15 @@
-# SkillSignal 4.0.0 · Delivery report
+# SkillSignal 4.1.0 · Delivery report
 
-[Open the live app](https://skillsignal-india-2026.jollyattic32.chatgpt.site) · [Demo script](docs/pitch.md) · [Evidence](docs/methodology.md) · [Security](SECURITY.md)
+[Open the live app](https://aym404.github.io/SkillSignal/) · [Demo script](docs/pitch.md) · [Evidence](docs/methodology.md) · [Security](SECURITY.md)
 
-Deployment succeeded on 13 December 2026. The Sites audience is public. A separate request without sign-in cookies returned HTTP 200 for both the page and JavaScript bundle. This deployment is independent of GitHub Pages. The project has local commits and no configured GitHub remote.
+The public deployment target is GitHub Pages. The standalone HTML works separately without a connection.
+
+## Regional and reliability checks
+
+- The illustrative India dataset covers all 28 states and 8 union territories. Select groups or individual regions. The national indicators in Global data remain separate.
+- Ask the market ranks measures across supported labels, explains unmatched constraints and accepts multiple locations. It uses local rules.
+- The 36-month demo contains 210,240 records stored in 5,840 compact series. The full CSV round trip is tested. Edge on this development machine reported 7.89 MiB of retained overview JavaScript heap before and 5.87 MiB after the change with forced garbage collection. This excludes browser overhead, external buffers and peak memory. Recheck with `node scripts/measure.mjs` after a build.
+- The automated browser checks cover all nine views, uploaded data, questions, mobile layouts, keyboard map selection, local documents, exports and offline use. They cannot guarantee availability on every network.
 
 ## Delivery checklist
 
@@ -40,5 +47,5 @@ Deployment succeeded on 13 December 2026. The Sites audience is public. A separa
 5. In Forecast compare all three horizons. In Global data change economy and occupation. Check the source register and benchmark. Try a market question such as “Which skills are growing fastest in Karnataka for manufacturing?”
 6. No external data downloads are required. For your own official records, use Upload CSV and the [dictionary](docs/methodology.md#local-csv). Keep files local. Review the mapping, then apply. Reload to discard. To update the bundled reference, use npm run refresh with internet and rebuild. Public endpoints may rate-limit requests. If an assertion fails, investigate before replacing the snapshot. Verify the NOTICE dates and benchmark after any refresh.
 7. From source run npm ci, npm run doctor, npm test, npm run build and npm run test:browser. Use Edge or set BROWSER_CHANNEL to chrome. Open SkillSignal.html with networking disabled. Put it and the demo video on a USB drive.
-8. For GitHub, create an empty repository, connect it as origin, push main and select Pages → GitHub Actions if necessary. Push a v4.0.0 tag to generate release assets. Check the Pages URL and Releases before advertising those links. The Sites URL above already works independently.
+8. Open the live link in a private window. After edits, verify the Publish SkillSignal workflow on main.
 9. Play docs/SkillSignal-demo.mp4 or regenerate with npm run video. Rehearse [the three-minute pitch](docs/pitch.md). No live network is needed for the demonstration.

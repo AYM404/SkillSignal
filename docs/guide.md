@@ -15,7 +15,7 @@
 - **Overview** compares observed skill counts. The time control sets the display window. Use keyboard arrows on the chart to inspect individual months.
 - **Skill explorer** searches skills and roles. Sort by gap or growth. Each row can open a forecast.
 - **Forecast** offers six or twelve months. Uncheck extended training to fit just the displayed history. Review test error and the limitations before making decisions.
-- **Regions** starts with three high-demand regions. Select Show all to reset. The India map is independent of the comparison shortlist. Its fill follows the main filters.
+- **Regions** starts with three high-demand regions. Select Show all to reset. In India, select any combination of the 28 states and 8 union territories using the map or the name buttons. The comparison table and CSV use that selection. Colours follow the main filters. Use Show all after a single-region filter. Uploaded data only covers the regions it contains.
 - **Recommendations** models how many additional matches a training scenario would require. Explore transitions via shared occupations. Simulated supply may exceed capacity.
 - **Institutions** shows an illustrative group by default. For your own comparison use the cohort template. Supply only aggregate skill counts with at least five per skill, never student rows or identifiers. A larger demand share suggests a curriculum topic to investigate. Clear the cohort or leave the view to remove it.
 - **Global data** shows published national estimates separately from demo markets. Change the economy to compare contexts.
@@ -33,7 +33,7 @@ Choose Student, College or Policymaker above the page title. The menu changes or
 
 Use Start 60-second demo to follow Priya. Pause to change sample skills. The final button opens a fresh private path in Pune. No example is inserted into your personal skill history.
 
-Use Ask the market with a supported sector, region and intent. Check the echoed labels. Unrecognised words are ignored. Switch on local suggestions before scanning English text. Suggestions use up to 60 segments in the first 12,000 characters. They require manual review.
+Use Ask the market with a supported sector, region and intent. Check the echoed labels. Try “Compare Python demand in Karnataka and Maharashtra”, “Top 3 skills in Bengaluru” or “Which skills are growing fastest in Karnataka for manufacturing?” Use the filters to set the time range and country. The parser supports market labels and common English phrasing. Check the scope and simplify the wording if a term is unsupported. Switch on local suggestions before scanning English text. Suggestions use up to 60 segments in the first 12,000 characters. They require manual review.
 
 Upload CSV can map seven to ten existing aggregate columns to the template. Remove extra columns before import. Validate and review the first record. Use Institutions for the separate two-column cohort file.
 

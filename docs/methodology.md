@@ -17,7 +17,7 @@ One UTF-8 row represents one monthly aggregate. Start with Upload CSV → Downlo
 | city | Optional locality within region |
 | capacity | Optional number of training seats in that month |
 
-Use unique keys across month and all location, industry, occupation and skill labels. Labels are 1–80 characters without control characters or formula prefixes. Counts are nonnegative whole numbers up to nine digits. Quote commas. Keep files under 25 MB and 200,000 rows. No individual records.
+Use unique keys across month and all location, industry, occupation and skill labels. Labels are 1–80 characters without control characters or formula prefixes. Counts are nonnegative whole numbers up to nine digits. Quote commas. Keep files under 25 MB and 250,000 rows. No individual records.
 
 ```csv
 month,region,industry,occupation,skill,demand,supply,country,city,capacity
@@ -79,7 +79,7 @@ Job analysis checks comma-, semicolon-, bullet- and line-separated segments for 
 - Adapted [O*NET 30.3 software examples](https://www.onetcenter.org/dictionary/30.3/text/software_skills.html) and occupation titles from the US Department of Labor, Employment and Training Administration under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). The filter retains both hot and in-demand flags, producing 459 profiles. No endorsement is implied.
 - [PLFS](https://www.pib.gov.in/Pressreleaseshare.aspx?PRID=2057970) and [NCS](https://www.pib.gov.in/PressReleasePage.aspx?PRID=2088563) are manually cited snapshots. NCS mobilisation is cumulative. PLFS usual-status unemployment and ILO estimates use different populations and methods.
 - Programming illustrates a limited link to [ESCO](https://esco.ec.europa.eu/en/classification/occupation), [India NCO 2015](https://dge.gov.in/dge/sites/default/files/2023-07/National_Classification_of_Occupations_Vol_I-2015.pdf) and the [SSC/Q0508 curriculum](https://www.nqr.gov.in/sites/default/files/SSCQ0508%20Junior%20Software%20Developer%20%20.pdf). Career GPS also links selected skills to related NCO occupations and families. These links are illustrative. No equivalency or certification is inferred. Full ESCO, NSQF and NCO crosswalks are outside this snapshot.
-- The recoloured India map adapts [MapSVG](https://mapsvg.com/maps/india) via Victor Cazanave’s svg-maps under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). It has historical administrative boundaries and serves as an illustrative comparison only.
+- India covers 28 states and 8 union territories. Each demo region has at least one example city. All regional skill volumes are synthetic. Missing CSV regions stay grey. Rebuild the adapted map with `node scripts/india.mjs` from the pinned source listed below.
 
 ## Reference snapshot register
 
@@ -111,6 +111,6 @@ US BLS · public domain https://www.bls.gov/opub/copyright-information.htm
 
 December 2000–October 2026 seasonally adjusted total nonfarm openings, thousands, JTSJOL, via Federal Reserve Bank of St Louis https://fred.stlouisfed.org/series/JTSJOL
 
-India map · MapSVG via svg-maps, historical boundaries, retrieved December 2026. Recoloured under CC BY 4.0 https://mapsvg.com/maps/india
+India map · © OpenStreetMap contributors https://www.openstreetmap.org/copyright via https://github.com/Vardhan-Systems/vardhan-maps/tree/37c987d00ec536643a894270357e2185097aa48e retrieved 13 December 2026. Projected and rounded paths in public/data/india.json remain under ODbL 1.0 https://opendatacommons.org/licenses/odbl/1-0/ . Approximate boundaries for illustration only.
 
 [Minishlab Potion-base-2M](https://huggingface.co/minishlab/potion-base-2M), MIT, 13 December 2026. Converted from model.safetensors and tokenizer.json via node scripts/quantize.mjs DIRECTORY. English WordPiece approximation, per-token int8 scaling and normalised mean pooling. Only model weights are cached. Cosines are similarities, never probabilities.

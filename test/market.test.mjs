@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { generateDemo } from '../src/data/demo.ts'
+import { generateDemo, compactDemo, territories } from '../src/data/demo.ts'
 import { parseCsv, toCsv } from '../src/data/csv.ts'
 import {
   change,
@@ -18,9 +18,9 @@ const demo = generateDemo()
 const header = 'month,region,industry,occupation,skill,demand,supply'
 const valid = '2026-11,"Delhi, NCR",Technology,Developer,Python,200,190'
 
-test('demo covers 36 months, eight regions, eight industries and 120 skills', () => {
+test('demo covers 36 months, all 36 Indian regions, eight industries and 120 skills', () => {
   assert.equal(series(demo).length, 36)
-  assert.equal(unique(demo, 'region').length, 8)
+  assert.equal(unique(demo, 'region').length, 36)
   assert.equal(unique(demo, 'industry').length, 8)
   assert.equal(unique(demo, 'skill').length, 120)
   assert.deepEqual(parseCsv(toCsv(demo)), demo)
@@ -87,4 +87,49 @@ test('least squares respects elapsed months and requires at least three observat
   assert.equal(year.length, 12)
   assert(year.every((p) => p.low >= 0 && p.low < p.demand && p.high > p.demand))
   assert(year[11].high - year[11].low > year[0].high - year[0].low)
+})
+import { ask } from '../src/data/intent.ts'
+import { readFileSync } from 'node:fs'
+const compact = compactDemo()
+test('each Indian region has a unique map path and comparable monthly series', () => {
+  const map = JSON.parse(readFileSync('public/data/india.json', 'utf8'))
+  assert.deepEqual(map.locations.map((r) => r.name).sort(), unique(compact, 'region'))
+  assert.equal(new Set(map.locations.map((r) => r.id)).size, 36)
+  assert.equal(map.locations.filter((r) => territories.has(r.name)).length, 8)
+  for (const row of map.locations) {
+    assert.match(row.path, /^M.+Z$/)
+    const result = ask('Demand in ' + row.name, compact)
+    assert.deepEqual(result.filters, [row.name])
+    assert(result.list.length, row.name)
+  }
+  assert.deepEqual(series(compact), series(demo))
+  for (const months of [3, 6, 12, 36]) {
+    const f = { ...defaults, months, region: 'Ladakh' }
+    const out = selectRows(compact, f)
+    assert.deepEqual(summaries(out, 'skill'), summaries(selectRows(demo, f), 'skill'))
+    assert.deepEqual(series(parseCsv(toCsv(out))), series(out))
+  }
+  assert.deepEqual(selectRows([], defaults), [])
+})
+test('market questions handle variants, grouping, comparisons, unavailable data and CSV labels', () => {
+  const rows = selectRows(compact, defaults)
+  const compare = ask('Compare Python demand in Karnataka and Maharashtra', rows)
+  assert.equal(compare.dimension, 'region')
+  assert.deepEqual(compare.list.map((r) => r.name).sort(), ['Karnataka', 'Maharashtra'])
+  assert.equal(ask('top 3 skills in Bangalore', rows).list.length, 3)
+  assert.deepEqual(ask('SQL in Tamil Nadu', rows).filters, ['Tamil Nadu', 'SQL'])
+  assert.deepEqual(ask('Python demand in Uttar Pradesh', rows).filters, ['Uttar Pradesh', 'Python'])
+  assert.equal(ask('Which state has the most demand for Python?', rows).dimension, 'region')
+  assert.equal(ask('Top 5 skill gaps', rows).intent, 'Gap')
+  assert.equal(ask('fastest growing skills', rows).intent, 'Growth')
+  assert.equal(ask('all states by demand', rows).list.length, 36)
+  assert.equal(ask('Top skills in Atlantis', rows).list.length, 0)
+  assert.equal(ask('Python', parseCsv([header, valid].join('\n'))).list[0].demand, 200)
+  assert(ask('SQL', parseCsv([header, valid].join('\n'))).error)
+  assert(
+    ask(
+      'Top skills in Goa',
+      rows.filter((r) => r.region === 'Bihar'),
+    ).error,
+  )
 })

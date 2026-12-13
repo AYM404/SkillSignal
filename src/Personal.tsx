@@ -5,7 +5,7 @@ import { Progress } from './Progress'
 import { Roadmap } from './Route'
 import { analyseText, adjacency } from './data/career'
 import { Route as PathIcon } from 'lucide-react'
-import { useRef, useState, useEffect } from 'react'
+import { useRef, useState, useEffect, useMemo } from 'react'
 import { Check, FileText, ShieldCheck, Trash2 } from 'lucide-react'
 import { nearest } from './data/matching'
 import { number, gap, summaries, type RecordRow, type Summary } from './data/market'
@@ -27,7 +27,10 @@ export function Personal({
   const [family, pickFamily] = useState('')
   const [needle, searchNames] = useState('')
   const [role, setRole] = useState(initialRole)
-  const skills = summaries(role ? rows.filter((r) => r.occupation === role) : rows, 'skill')
+  const skills = useMemo(
+    () => summaries(role ? rows.filter((r) => r.occupation === role) : rows, 'skill'),
+    [rows, role],
+  )
   const [done, setDone] = useState<string[]>([])
   const [unknown, setUnknown] = useState<number | null>(null)
   const [mentions, setMentions] = useState<string[]>([])

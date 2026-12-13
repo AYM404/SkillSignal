@@ -88,7 +88,7 @@ export function UploadDialog({
       <label className="file-input">
         <FileSpreadsheet size={25} />
         <strong>{tr('Choose a CSV file', 'CSV फ़ाइल चुनें')}</strong>
-        <span>{tr('Up to 25 MB · 200,000 rows', 'अधिकतम 25 MB · 2,00,000 पंक्तियाँ')}</span>
+        <span>{tr('Up to 25 MB · 250,000 rows', 'अधिकतम 25 MB · 2,50,000 पंक्तियाँ')}</span>
         <input
           type="file"
           aria-label="Choose a CSV file"
@@ -248,8 +248,9 @@ export function Methodology({
               : 'स्थानीय CSV का स्रोत, तारीख और गुणवत्ता असत्यापित हैं। फ़ाइल हटाने के लिए पेज फिर लोड करें।'}
           </p>
           <p>
-            {number(data.length)} रिकॉर्ड · {unique(data, 'region').length} क्षेत्र ·{' '}
-            {unique(data, 'skill').length} कौशल · {monthLabel(months[0])} – {monthLabel(months.at(-1)!)}
+            {number(data.length * (data[0]?.samples ? 36 : 1))} रिकॉर्ड · {unique(data, 'region').length}{' '}
+            क्षेत्र · {unique(data, 'skill').length} कौशल · {monthLabel(months[0])} –{' '}
+            {monthLabel(months.at(-1)!)}
           </p>
           <Template demo={demo} />
           {data !== demo && (
@@ -303,8 +304,9 @@ export function Methodology({
             : 'The current source is your local CSV. Its origin, collection date and quality have not been verified. Refresh the page to clear the file.'}
         </p>
         <p>
-          {number(data.length)} records · {unique(data, 'region').length} regions ·{' '}
-          {unique(data, 'skill').length} skills · {monthLabel(months[0])} – {monthLabel(months.at(-1)!)}
+          {number(data.length * (data[0]?.samples ? 36 : 1))} records · {unique(data, 'region').length}{' '}
+          regions · {unique(data, 'skill').length} skills · {monthLabel(months[0])} –{' '}
+          {monthLabel(months.at(-1)!)}
         </p>
         <div className="actions">
           <Template demo={demo} />

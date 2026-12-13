@@ -12,5 +12,5 @@ https://www.onetcenter.org/dl_files/database/db_30_3_text.zip
 US BLS · public domain https://www.bls.gov/opub/copyright-information.htm
 2025–35 employment projections at parent SOC level https://www.bls.gov/emp/tables/occupational-projections-and-characteristics.htm
 December 2000–October 2026 seasonally adjusted total nonfarm openings, thousands, JTSJOL, via Federal Reserve Bank of St Louis https://fred.stlouisfed.org/series/JTSJOL
-India map · MapSVG via svg-maps, historical boundaries, retrieved December 2026. Recoloured under CC BY 4.0 https://mapsvg.com/maps/india
+India map · © OpenStreetMap contributors https://www.openstreetmap.org/copyright via https://github.com/Vardhan-Systems/vardhan-maps/tree/37c987d00ec536643a894270357e2185097aa48e retrieved 13 December 2026. Projected and rounded paths in public/data/india.json remain under ODbL 1.0 https://opendatacommons.org/licenses/odbl/1-0/ . Approximate boundaries for illustration only.
 Potion-base-2M · Minishlab · MIT · retrieved 13 December 2026 · https://huggingface.co/minishlab/potion-base-2M · quantised to signed 8-bit per token. MIT terms below.

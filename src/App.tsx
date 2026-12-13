@@ -33,7 +33,7 @@ import {
   Upload,
   X,
 } from 'lucide-react'
-import { generateDemo, places } from './data/demo'
+import { compactDemo, places } from './data/demo'
 import {
   defaults,
   seasonalReady,
@@ -56,7 +56,7 @@ const shared = new URLSearchParams(location.search)
 const startCountry = Object.hasOwn(places, shared.get('country') ?? '')
   ? shared.get('country')!
   : 'India'
-const demo = generateDemo(startCountry)
+const demo = compactDemo(startCountry)
 const initial = { ...defaults }
 for (const key of ['region', 'city', 'industry', 'occupation'] as const) {
   const value = shared.get(key)
@@ -299,7 +299,7 @@ export function App() {
         ? uploaded.filter((r) => !r.country || r.country === country)
         : country === startCountry
           ? demo
-          : generateDemo(country),
+          : compactDemo(country),
     [uploaded, country],
   )
   const [dark, setDark] = useState(false)
@@ -331,8 +331,10 @@ export function App() {
 
   const [filters, setFilters] = useState(initial)
   const [query, setQuery] = useState(shared.get('search')?.slice(0, 100) ?? '')
-  const [skill, setSkill] = useState(
-    selectRows(demo, initial).some((r) => r.skill === shared.get('skill')) ? shared.get('skill')! : '',
+  const [skill, setSkill] = useState(() =>
+    shared.has('skill') && selectRows(demo, initial).some((r) => r.skill === shared.get('skill'))
+      ? shared.get('skill')!
+      : '',
   )
   const [selected, setSelection] = useState<string[] | null>(
     shared.has('compare')
@@ -340,6 +342,13 @@ export function App() {
       : null,
   )
   const rows = useMemo(() => selectRows(data, filters), [data, filters])
+  const personalRows = useMemo(
+    () =>
+      page === 'personal' && filters.occupation
+        ? selectRows(data, { ...filters, occupation: '' })
+        : rows,
+    [data, filters, page, rows],
+  )
   const skills = useMemo(() => summaries(rows, 'skill'), [rows])
   const regions = useMemo(() => summaries(rows, 'region'), [rows])
   const selection = selected ?? regions.slice(0, 3).map((r) => r.name)
@@ -442,7 +451,8 @@ export function App() {
     setFilters(next)
     setSelection(null)
     if (next === defaults) setQuery('')
-    if (!selectRows(data, next).some((r) => r.skill === skill) || next === defaults) setSkill('')
+    if (skill && (next === defaults || !selectRows(data, next).some((r) => r.skill === skill)))
+      setSkill('')
   }
   function apply(records: RecordRow[] | null) {
     setData(records)
@@ -720,10 +730,27 @@ export function App() {
             </section>
           )}
           {(page === 'skills' || page === 'overview') && (
-            <Ask key={country + JSON.stringify(filters) + isDemo} rows={rows} />
+            <Ask
+              key={country + JSON.stringify(filters) + isDemo}
+              rows={rows}
+              data={data}
+              scope={scope}
+            />
           )}
           {page === 'world' ? (
-            <World country={country} />
+            <World
+              country={country}
+              compareIndia={
+                isDemo
+                  ? () => {
+                      chooseCountry('India')
+                      update(defaults)
+                      setSelection([])
+                      location.hash = 'regions'
+                    }
+                  : undefined
+              }
+            />
           ) : page === 'data' ? (
             <>
               <Cards />
@@ -753,7 +780,7 @@ export function App() {
                   names={unique(data, 'skill')}
                   roles={unique(data, 'occupation')}
                   initialRole={filters.occupation}
-                  rows={selectRows(data, { ...filters, occupation: '' })}
+                  rows={personalRows}
                 />
               ) : !rows.length ? (
                 <div className="card">
@@ -817,7 +844,7 @@ export function App() {
                     regions={regions}
                     selected={selection}
                     setSelected={setSelection}
-                    single={!!filters.region}
+                    single={!!filters.region || !!filters.city}
                     showAll={() => {
                       update({ ...filters, region: '', city: '' })
                       setSelection([])

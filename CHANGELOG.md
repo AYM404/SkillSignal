@@ -1,5 +1,12 @@
 # Changes
 
+## 4.1.0 · 13 December 2026
+
+- Added full Indian regional comparisons with an attributed map and keyboard controls.
+- Reworked local market queries with label aliases, example questions, rankings and clear filter errors.
+- Stored demo histories in compact series, streamed them into CSV batches and raised the import limit to 250,000 records within 25 MB.
+- Updated Pages publishing, startup recovery, offline update behaviour, screenshots and regression tests.
+
 ## 4.0.0 · 13 December 2026
 
 - Published the static site and kept the standalone app. Added setup diagnostics, release ZIP and a two-version CI matrix.

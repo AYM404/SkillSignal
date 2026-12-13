@@ -1,7 +1,7 @@
 {
   "name": "skillsignal",
   "private": true,
-  "version": "4.0.0",
+  "version": "4.1.0",
   "type": "module",
   "scripts": {
     "dev": "vite",
@@ -15,7 +15,6 @@
   },
   "dependencies": {
     "@fontsource-variable/inter": "^5.2.5",
-    "@svg-maps/india": "^2.0.0",
     "@tesseract.js-data/eng": "^1.0.0",
     "fflate": "^0.8.4",
     "lucide-react": "^0.544.0",
@@ -38,7 +37,6 @@
     "@ffmpeg-installer/ffmpeg": "^1.1.0",
     "pngjs": "^7.0.0",
     "vite-plugin-singlefile": "^2.3.0",
-    "@svg-maps/usa": "^2.0.0",
     "axe-core": "^4.10.3"
   },
   "license": "MIT",

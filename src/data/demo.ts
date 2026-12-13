@@ -1,5 +1,5 @@
 import { catalog } from './catalog.ts'
-import type { RecordRow } from './market.ts'
+import { expanded, demoMonths, type RecordRow } from './market.ts'
 
 // Each skill has an end-of-period volume weight, annual growth and supply ratio.
 const skills: [string, number, number, number][] = [
@@ -69,6 +69,34 @@ export const places: Record<string, string[][]> = {
     ['Gujarat', 'Ahmedabad'],
     ['West Bengal', 'Kolkata'],
     ['Kerala', 'Kochi'],
+    ['Andaman and Nicobar Islands', 'Sri Vijaya Puram'],
+    ['Andhra Pradesh', 'Visakhapatnam'],
+    ['Arunachal Pradesh', 'Itanagar'],
+    ['Assam', 'Guwahati'],
+    ['Bihar', 'Patna'],
+    ['Chandigarh', 'Chandigarh'],
+    ['Chhattisgarh', 'Raipur'],
+    ['Dadra and Nagar Haveli and Daman and Diu', 'Daman'],
+    ['Goa', 'Panaji'],
+    ['Haryana', 'Gurugram'],
+    ['Himachal Pradesh', 'Shimla'],
+    ['Jammu and Kashmir', 'Srinagar'],
+    ['Jharkhand', 'Ranchi'],
+    ['Ladakh', 'Leh'],
+    ['Lakshadweep', 'Kavaratti'],
+    ['Madhya Pradesh', 'Indore'],
+    ['Manipur', 'Imphal'],
+    ['Meghalaya', 'Shillong'],
+    ['Mizoram', 'Aizawl'],
+    ['Nagaland', 'Kohima'],
+    ['Odisha', 'Bhubaneswar'],
+    ['Puducherry', 'Puducherry'],
+    ['Punjab', 'Ludhiana'],
+    ['Rajasthan', 'Jaipur'],
+    ['Sikkim', 'Gangtok'],
+    ['Tripura', 'Agartala'],
+    ['Uttar Pradesh', 'Lucknow'],
+    ['Uttarakhand', 'Dehradun'],
   ],
   'United States': [
     ['California', 'San Francisco'],
@@ -113,6 +141,16 @@ export const places: Record<string, string[][]> = {
     ['Aichi', 'Nagoya'],
   ],
 }
+export const territories = new Set([
+  'Andaman and Nicobar Islands',
+  'Chandigarh',
+  'Dadra and Nagar Haveli and Daman and Diu',
+  'Delhi',
+  'Jammu and Kashmir',
+  'Ladakh',
+  'Lakshadweep',
+  'Puducherry',
+])
 const weights: [string, number][] = [
   ['Karnataka', 1.5],
   ['Maharashtra', 1.39],
@@ -128,14 +166,28 @@ const weights: [string, number][] = [
 const demandCycle = [1, 1.072, 1.004, 1.098, 1.023, 1.084, 1.158, 1.059, 1.14, 1.078, 1.122, 1.19]
 const supplyCycle = [1, 1.066, 1.003, 1.074, 1.025, 1.095, 1.134, 1.055, 1.123, 1.105, 1.13, 1.17]
 
-export function generateDemo(country = 'India') {
+const extra: Record<string, string> = {
+  Maharashtra: 'Pune',
+  California: 'Los Angeles',
+  England: 'Manchester',
+  Ontario: 'Ottawa',
+  Bavaria: 'Nuremberg',
+  Victoria: 'Geelong',
+  'São Paulo': 'Campinas',
+  Kerala: 'Thiruvananthapuram',
+  Gujarat: 'Surat',
+  'Tamil Nadu': 'Coimbatore',
+  Osaka: 'Sakai',
+}
+
+export function compactDemo(country = 'India') {
   const rows: RecordRow[] = []
   for (let m = -24; m < 12; m++) {
-    const month = new Date(Date.UTC(2025, 11 + m, 1)).toISOString().slice(0, 7)
+    let cursor = 0
     const t = ((m + 24) % 12) / 11
     places[country].forEach(([region, city], r) => {
       const weight =
-        weights[r][1] *
+        (weights[r]?.[1] ?? (territories.has(region) ? 0.11 : 0.19 + ((r * 37) % 81) / 100)) *
         (country === 'India' ? 1 : 0.42 + Math.abs(Math.cos(country.charCodeAt(0) + r)) * 0.64)
       sectors.forEach(([industry, occupation, ids], i) => {
         ids.forEach((id) => {
@@ -150,61 +202,53 @@ export function generateDemo(country = 'India') {
           const demand =
             ((scale * (1 + t * growth)) / (1 + growth)) *
             (demandCycle[(m + 24) % 12] / 1.19 + 0.082 * seasonal) *
-            (1 + (1 - t) * (r - 3.5) * 0.018)
+            (1 + (1 - t) * ((r % 8) - 3.5) * 0.018)
           const supply =
             scale *
             ratio *
             (0.81 + 0.19 * t) *
             (supplyCycle[(m + 24) % 12] / 1.17 - 0.03 * seasonal) *
-            (1 + 0.11 * Math.sin(r * 2 + i) + (r - 3.5) * 0.024)
-          rows.push({
-            month,
-            country,
-            city,
-            capacity: Math.round(scale * (0.06 + 0.03 * Math.cos(id + r))),
-            region,
-            industry,
-            occupation,
-            skill,
-            demand: Math.round(demand),
-            supply: Math.round(supply),
-          })
+            (1 + 0.11 * Math.sin(r * 2 + i) + ((r % 8) - 3.5) * 0.024)
+          const put = (place: string, d: number, s: number, c: number) => {
+            const i = cursor++
+            const row = (rows[i] ??= {
+              month: demoMonths.at(-1)!,
+              country,
+              city: place,
+              region,
+              industry,
+              occupation,
+              skill,
+              demand: 0,
+              supply: 0,
+              samples: new Uint16Array(demoMonths.length * 3),
+            })
+            const j = (m + 24) * 3
+            row.samples![j] = row.demand = d
+            row.samples![j + 1] = row.supply = s
+            row.samples![j + 2] = row.capacity = c
+          }
+          const d = Math.round(demand),
+            s = Math.round(supply),
+            c = Math.round(scale * (0.06 + 0.03 * Math.cos(id + r)))
+          const other = extra[region]
+          if (!other) put(city, d, s, c)
+          else {
+            const share = 0.22 + 0.07 * Math.sin(skill.length),
+              d2 = Math.round(d * share),
+              s2 = Math.round(s * share),
+              c2 = Math.round(c * share)
+            put(city, d - d2, s - s2, c - c2)
+            put(other, d2, s2, c2)
+          }
         })
       })
     })
   }
-  const extra: Record<string, string> = {
-    Maharashtra: 'Pune',
-    California: 'Los Angeles',
-    England: 'Manchester',
-    Ontario: 'Ottawa',
-    Bavaria: 'Nuremberg',
-    Victoria: 'Geelong',
-    'São Paulo': 'Campinas',
-    Kerala: 'Thiruvananthapuram',
-    Gujarat: 'Surat',
-    'Tamil Nadu': 'Coimbatore',
-    Osaka: 'Sakai',
-  }
-  return rows.flatMap((row) => {
-    const city = extra[row.region]
-    if (!city) return [row]
-    const ratio = 0.22 + 0.07 * Math.sin(row.skill.length)
-    const secondary = {
-      ...row,
-      city,
-      demand: Math.round(row.demand * ratio),
-      supply: Math.round(row.supply * ratio),
-      capacity: Math.round(row.capacity! * ratio),
-    }
-    return [
-      {
-        ...row,
-        demand: row.demand - secondary.demand,
-        supply: row.supply - secondary.supply,
-        capacity: row.capacity! - secondary.capacity,
-      },
-      secondary,
-    ]
-  })
+
+  return rows
+}
+
+export function generateDemo(country = 'India') {
+  return Array.from(expanded(compactDemo(country)))
 }

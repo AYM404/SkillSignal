@@ -273,3 +273,76 @@ summary {
     min-height: 38px;
   }
 }
+.region-groups {
+  margin-top: 14px;
+  font-size: 13px;
+}
+.region-picks {
+  max-height: none;
+}
+.region-picks .button,
+.region-table td:first-child,
+.map-pane h3 {
+  white-space: normal;
+  overflow-wrap: anywhere;
+  max-width: 100%;
+  height: auto;
+}
+.region-picks .button {
+  min-height: 36px;
+  padding-block: 7px;
+}
+.map-pane svg {
+  width: 100%;
+  height: auto;
+  max-height: 380px;
+}
+.map-pane a {
+  color: var(--link);
+}
+.map-pane path:focus-visible {
+  stroke: var(--ink);
+  stroke-width: 7;
+}
+@media (max-width: 680px) {
+  .region-picks {
+    max-height: 300px;
+  }
+  .region-picks .button {
+    min-height: 42px;
+  }
+}
+.answers ol {
+  padding: 0;
+  margin-bottom: 0;
+  max-height: 370px;
+  overflow: auto;
+}
+.answers li {
+  display: grid;
+  grid-template-columns: minmax(140px, 1.5fr) repeat(4, minmax(0, 1fr));
+  align-items: center;
+  gap: 8px;
+  border-top: 1px solid var(--border);
+  padding: 12px 0;
+  overflow-wrap: anywhere;
+  font-size: 13px;
+}
+.ask .examples {
+  gap: 6px 18px;
+  margin: 8px 0;
+}
+.ask .examples button {
+  text-align: left;
+  white-space: normal;
+  height: auto;
+  min-height: 32px;
+}
+@media (max-width: 1000px) {
+  .answers li {
+    grid-template-columns: 1fr 1fr;
+  }
+  .answers li strong {
+    grid-column: 1/-1;
+  }
+}

@@ -1,5 +1,8 @@
 export type Period = { month: string; demand: number; supply: number }
 export type RecordRow = Period & {
+  // Demo only. Interleaved monthly counts share one set of labels.
+  samples?: Uint16Array
+  span?: number
   country?: string
   city?: string
   capacity?: number
@@ -31,11 +34,36 @@ export const percent = (n: number | null) =>
 export const change = (a: number, b: number) => (a > 0 ? (100 * (b - a)) / a : null)
 export const coverage = (p: Period) => (p.demand ? (100 * p.supply) / p.demand : null)
 export const gap = (p: Period) => p.demand - p.supply
+export const demoMonths = Array.from({ length: 36 }, (_, i) => shiftMonth('2023-12', i))
+function monthsOf(row: RecordRow) {
+  return demoMonths.slice(-(row.span ?? demoMonths.length))
+}
+export function* expanded(rows: RecordRow[]): Generator<RecordRow> {
+  for (const row of rows) {
+    if (!row.samples) {
+      yield row
+      continue
+    }
+    const { samples, span, ...labels } = row
+    for (let i = demoMonths.length - (span ?? demoMonths.length); i < demoMonths.length; i++) {
+      yield {
+        ...labels,
+        month: demoMonths[i],
+        demand: samples[i * 3],
+        supply: samples[i * 3 + 1],
+        capacity: samples[i * 3 + 2],
+      }
+    }
+  }
+}
 export const unique = (
   rows: RecordRow[],
   key: 'month' | 'region' | 'industry' | 'occupation' | 'skill',
-) => [...new Set(rows.map((r) => r[key]))].sort()
-export const dateOf = (month: string) => new Date(month + '-01T00:00:00Z')
+) =>
+  key === 'month' && rows[0]?.samples ? monthsOf(rows[0]) : [...new Set(rows.map((r) => r[key]))].sort()
+export function dateOf(month: string) {
+  return new Date(month + '-01T00:00:00Z')
+}
 export const monthLabel = (month: string, year = true) =>
   dateOf(month).toLocaleString(
     typeof document === 'undefined' ? 'en-GB' : document.documentElement.dataset.locale,
@@ -52,9 +80,10 @@ export function shiftMonth(month: string, n: number) {
 }
 
 export function selectRows(rows: RecordRow[], filters: Filters) {
+  if (!rows.length) return []
   const last = unique(rows, 'month').at(-1)!
   const start = shiftMonth(last, 1 - filters.months)
-  return rows.filter(
+  const matched = rows.filter(
     (row) =>
       row.month >= start &&
       (!filters.city || filters.city === row.city) &&
@@ -62,9 +91,22 @@ export function selectRows(rows: RecordRow[], filters: Filters) {
       (!filters.industry || filters.industry === row.industry) &&
       (!filters.occupation || filters.occupation === row.occupation),
   )
+  if (!matched[0]?.samples) return matched
+  const span = Math.min(filters.months, matched[0].span ?? demoMonths.length)
+  return matched.map((row) => Object.assign({}, row, { span }))
 }
 
 export function series(rows: RecordRow[]) {
+  if (rows[0]?.samples) {
+    const totals = monthsOf(rows[0]).map((month) => ({ month, demand: 0, supply: 0 }))
+    const start = 3 * (demoMonths.length - totals.length)
+    for (const { samples } of rows)
+      for (let i = 0, j = start; i < totals.length; i++, j += 3) {
+        totals[i].demand += samples![j]
+        totals[i].supply += samples![j + 1]
+      }
+    return totals
+  }
   const months = new Map<string, Period>()
   for (const { month, demand, supply } of rows) {
     const value = months.get(month) ?? { month, demand: 0, supply: 0 }
@@ -75,12 +117,16 @@ export function series(rows: RecordRow[]) {
   return [...months.values()].sort((a, b) => a.month.localeCompare(b.month))
 }
 
-export function summaries(rows: RecordRow[], key: 'skill' | 'region') {
+export function summaries(
+  rows: RecordRow[],
+  key: 'skill' | 'region' | 'industry' | 'occupation' | 'city',
+) {
   const groups = new Map<string, RecordRow[]>()
   rows.forEach((row) => {
-    const group = groups.get(row[key]) ?? []
+    if (!row[key]) return
+    const group = groups.get(row[key]!) ?? []
     group.push(row)
-    groups.set(row[key], group)
+    groups.set(row[key]!, group)
   })
   return [...groups]
     .map(([name, group]) => {

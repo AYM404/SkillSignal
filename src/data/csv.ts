@@ -1,5 +1,5 @@
 import Papa from 'papaparse'
-import type { RecordRow } from './market.ts'
+import { expanded, type RecordRow } from './market.ts'
 
 export const headers = ['month', 'region', 'industry', 'occupation', 'skill', 'demand', 'supply']
 export const maxBytes = 25 * 1024 * 1024
@@ -22,7 +22,7 @@ export function parseCsv(input: string): RecordRow[] {
   )
     throw new Error('Incorrect header. Required columns: ' + headers.join(', ') + '.')
   if (!data.length) throw new Error('There are no data rows. Add at least one monthly record.')
-  if (data.length > 200000) throw new Error('Upload up to 200,000 records at a time.')
+  if (data.length > 250000) throw new Error('Upload up to 250,000 records at a time.')
   const seen = new Set<string>()
   return data.map((line, index) => {
     const fail = (reason: string) => new Error('Record ' + (index + 1) + ' — ' + reason)
@@ -79,15 +79,31 @@ export function parseCsv(input: string): RecordRow[] {
   })
 }
 
+function csvChunks(rows: RecordRow[]) {
+  const columns = [...headers, ...['country', 'city', 'capacity'].filter((k) => rows[0] && k in rows[0])]
+  const parts: string[] = []
+  let batch: RecordRow[] = []
+  function flush() {
+    const chunk = Papa.unparse(batch, { columns, header: !parts.length, escapeFormulae: true })
+    if (parts.length) parts.push('\r\n')
+    parts.push(chunk)
+    batch = []
+  }
+  for (const row of expanded(rows)) {
+    batch.push(row)
+    if (batch.length === 4096) flush()
+  }
+  if (batch.length || !parts.length) flush()
+  return parts
+}
 export function toCsv(rows: RecordRow[]) {
-  return Papa.unparse(rows, {
-    columns: [...headers, ...['country', 'city', 'capacity'].filter((k) => rows[0] && k in rows[0])],
-    escapeFormulae: true,
-  })
+  return csvChunks(rows).join('')
 }
 
 export function download(rows: RecordRow[], filename: string) {
-  const url = URL.createObjectURL(new Blob(['\uFEFF', toCsv(rows)], { type: 'text/csv;charset=utf-8' }))
+  const url = URL.createObjectURL(
+    new Blob(['\uFEFF', ...csvChunks(rows)], { type: 'text/csv;charset=utf-8' }),
+  )
   const link = document.createElement('a')
   link.href = url
   link.download = filename + '.csv'

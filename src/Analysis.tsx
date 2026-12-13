@@ -1,7 +1,9 @@
 import { Scores } from './Insights'
 import { chooseModel } from './data/market'
 import { useSetting } from './settings'
-import { Heatmap } from './World'
+import { lazy, Suspense } from 'react'
+import { territories, places } from './data/demo'
+const IndiaMap = lazy(() => import('./IndiaMap'))
 import { seasonalReady } from './data/market'
 import { tr, t } from './language'
 
@@ -290,8 +292,21 @@ export function Regions({
   single: boolean
 }) {
   const chosen = selected.length ? regions.filter((r) => selected.includes(r.name)) : regions
+  const full =
+    country === 'India' &&
+    regions.length === 36 &&
+    places.India.every(([name]) => regions.some((r) => r.name === name))
+  const toggle = (name: string) =>
+    setSelected(selected.includes(name) ? selected.filter((v) => v !== name) : [...selected, name])
+  const group = (ut: boolean) =>
+    setSelected(regions.filter((r) => territories.has(r.name) === ut).map((r) => r.name))
   return (
     <>
+      {country === 'India' && (
+        <Suspense fallback={<p role="status">{tr('Loading map…', 'मानचित्र लोड हो रहा है…')}</p>}>
+          <IndiaMap {...{ regions, selected, toggle }} />
+        </Suspense>
+      )}
       <section className="card pick-card">
         <div className="card-head">
           <h2>{t('Compare regions')}</h2>
@@ -299,6 +314,21 @@ export function Regions({
             <button className="text-btn" onClick={showAll}>
               {t('Show all')}
             </button>
+          )}
+        </div>
+        <div className="row4 region-groups">
+          <span role="status">
+            {tr('Comparing', 'तुलना')} {chosen.length} / {regions.length}
+          </span>
+          {full && (
+            <>
+              <button className="text-btn" onClick={() => group(false)}>
+                {tr('All 28 states', 'सभी 28 राज्य')}
+              </button>
+              <button className="text-btn" onClick={() => group(true)}>
+                {tr('8 union territories', '8 केंद्र शासित प्रदेश')}
+              </button>
+            </>
           )}
         </div>
         {single ? (
@@ -309,27 +339,27 @@ export function Regions({
             )}
           </p>
         ) : (
-          <div className="picks">
-            {regions.map((r) => {
-              const active = selected.includes(r.name)
-              return (
-                <button
-                  className="button"
-                  key={r.name}
-                  aria-pressed={active}
-                  onClick={() =>
-                    setSelected(active ? selected.filter((v) => v !== r.name) : [...selected, r.name])
-                  }
-                >
-                  {active && <Check size={14} />}
-                  {r.name}
-                </button>
-              )
-            })}
+          <div className="picks region-picks">
+            {[...regions]
+              .sort((a, b) => a.name.localeCompare(b.name))
+              .map((r) => {
+                const active = selected.includes(r.name)
+                return (
+                  <button
+                    className="button"
+                    key={r.name}
+                    aria-pressed={active}
+                    onClick={() => toggle(r.name)}
+                  >
+                    {active && <Check size={14} />}
+                    {r.name}
+                  </button>
+                )
+              })}
           </div>
         )}
       </section>
-      {country === 'India' && <Heatmap regions={regions} />}
+
       <RegionalTable regions={chosen} />
     </>
   )

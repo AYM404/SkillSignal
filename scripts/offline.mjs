@@ -37,7 +37,7 @@ const rights =
   '\n' +
   'English tessdata from Tesseract OCR · Apache-2.0 https://github.com/tesseract-ocr/tessdata_fast\n' +
   licenses.join('\n\n') +
-  '\nMapSVG / Victor Cazanave, India, recoloured. CC BY 4.0 https://mapsvg.com/maps/india\nO*NET 30.3 US Department of Labor / ETA, filtered software examples. https://www.onetcenter.org/database.html CC BY 4.0 https://creativecommons.org/licenses/by/4.0/\nWorld Bank WDI / ILO, SL.UEM.TOTL.ZS. See Global data.'
+  '\nO*NET 30.3 US Department of Labor / ETA, filtered software examples. https://www.onetcenter.org/database.html CC BY 4.0 https://creativecommons.org/licenses/by/4.0/\nWorld Bank WDI / ILO, SL.UEM.TOTL.ZS. See Global data.'
 await writeFile('dist/NOTICE.txt', rights)
 const csp =
   "<meta http-equiv=\"Content-Security-Policy\" content=\"default-src 'none'; script-src 'wasm-unsafe-eval' 'unsafe-inline' blob:; style-src 'unsafe-inline'; img-src data: blob:; font-src data:; worker-src blob:; connect-src 'none'; form-action 'none'; base-uri 'none'\">"
@@ -74,6 +74,7 @@ await writeFile(
   }),
 )
 await mkdir('dist/data', { recursive: true })
+await copyFile('public/data/india.json', 'dist/data/india.json')
 await copyFile('public/data/reference.json', 'dist/data/reference.json')
 await copyFile('SkillSignal.html', 'portable/index.html')
 await copyFile('SkillSignal.html', 'dist/SkillSignal.html')
@@ -94,7 +95,7 @@ await writeFile(
   `
 const prefix='skillsignal-'+self.registration.scope+'-', key=prefix+'${hash}'
 const files=${JSON.stringify(assets)}.map(f=>new URL(f,self.registration.scope).href)
-self.addEventListener('install',e=>e.waitUntil(caches.open(key).then(c=>c.addAll(files)).then(()=>self.skipWaiting())))
+self.addEventListener('install',e=>e.waitUntil(caches.open(key).then(c=>c.addAll(files))))
 self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(keys=>Promise.all(keys.filter(k=>k.startsWith(prefix)&&k!==key).map(k=>caches.delete(k)))).then(()=>self.clients.claim())))
 self.addEventListener('fetch',e=>{
  if(e.request.method!=='GET')return
