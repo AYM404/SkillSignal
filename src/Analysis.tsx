@@ -1,3 +1,4 @@
+import {Cadres} from './Cadres'
 import { Scores } from './Insights'
 import { chooseModel } from './data/market'
 import { useSetting } from './settings'
@@ -247,6 +248,7 @@ export function Projections({
           </Empty>
         )}
       </section>
+      <Cadres/>
       <Scores input={input} />
       {end && (
         <section className="card table-card">

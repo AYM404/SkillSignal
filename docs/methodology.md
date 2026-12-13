@@ -122,3 +122,19 @@ The [BLS public API](https://www.bls.gov/developers/) provides [JTS0000000000000
 Multiply source values in thousands by 1,000. Validate the series ID, months and values, reject gaps or stale responses, and prepend older observations from [FRED JTSJOL](https://fred.stlouisfed.org/series/JTSJOL). The chart displays the last year and the next 6 or 12 months, using up to 36 months for model selection. Forecasts use the same candidate models and heuristic bands as the skill planner. Backtests use up to 24 historical origins at each horizon. They use revised series, so they do not reproduce the information available at original publication. Counts measure openings, not hires or individual skill demand. Do not apply the forecast to Indian regions or individual careers.
 
 Importing a structured document converts its table into delimited rows in the browser before applying the same checks as CSV. Only use aggregate files. Verify the preview and row count against the original.
+
+## India staffing snapshots
+
+India · public administration · Indian Administrative Service (IAS)
+
+Ministry of Personnel, Public Grievances & Pensions via Press Information Bureau, Government of India. Retrieved 13 December 2026. IAS authorised strength and officers in position on 1 January in 23 comparable single-state cadres. Joint and reorganised cadres excluded. Data transcribed from ministry tables by matching cadre names and IAS columns, with spaces normalised. No observations interpolated. Authorised strength includes reserves. Unfilled posts measure a staffing gap and do not count recruitment advertisements, hires, or skills.
+
+2021 observation, published 23 March 2022 · https://www.pib.gov.in/Pressreleaseshare.aspx?PRID=1808722&lang=2&reg=48
+
+2024 observation, Annexure A, published 12 December 2024 · https://www.pib.gov.in/PressReleaseIframePage.aspx?PRID=2083818&lang=2&reg=48
+
+2025 observation, Annexure A, published 25 March 2026 · https://www.pib.gov.in/PressReleaseIframePage.aspx?PRID=2244918&lang=2&reg=48
+
+PIB reproduction terms https://www.pib.gov.in/content/3604_2_CopyrightPolicy.aspx?lang=2&reg=6 allow accurate reproduction with prominent attribution, excluding third-party material and misleading or derogatory use. This applies to the ministry releases above. No third-party exhibits included.
+
+The Forecast view reads public/data/ias.json separately from the selected skill market. Subtract in-position officers from authorised posts and compare 2024 with 2025. The January 2027 forecast is a two-year persistence example using the 2025 count. That count was published in March 2026. There is no observed target yet. Missing years preclude monthly analysis.
