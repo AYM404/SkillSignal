@@ -1,6 +1,8 @@
 import core from './core-languages.json' with { type: 'json' }
 export const tr = (en: string, hi: string) => (document.documentElement.lang.startsWith('hi') ? hi : en)
 const hindi: Record<string, string> = {
+  'Job openings': 'नौकरी की रिक्तियाँ',
+  'Job openings forecast': 'रिक्तियों का पूर्वानुमान',
   Student: 'विद्यार्थी',
   College: 'कॉलेज',
   Policymaker: 'नीति निर्माता',

@@ -8,7 +8,7 @@ try {
   await page.goto(server.resolvedUrls.local[0])
   for (const id of ['overview', 'regions', 'personal', 'forecast', 'overview']) {
     await page.goto(server.resolvedUrls.local[0] + '#' + id)
-    await page.locator('main h1').waitFor()
+    await page.locator('h1').waitFor()
     await page.waitForTimeout(600)
     await client.send('HeapProfiler.collectGarbage')
     const heap = await client.send('Runtime.getHeapUsage')

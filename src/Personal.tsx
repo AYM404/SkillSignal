@@ -150,8 +150,8 @@ export function Personal({
       if (id === version.current)
         setStatus(
           tr(
-            'Cannot read this file. Try a clearer PNG or JPEG, an unlocked PDF (up to 15 pages), DOCX or TXT up to 5 MB, or paste text.',
-            'फ़ाइल नहीं पढ़ी जा सकी। 5 MB तक की स्पष्ट PNG, JPEG, अनलॉक PDF (15 पृष्ठ तक), DOCX या TXT चुनें या पाठ चिपकाएँ।',
+            'Cannot read this file. Try a clearer PNG or JPEG, an unlocked PDF (up to 15 pages), DOC/DOCX or TXT up to 5 MB, or paste text.',
+            'फ़ाइल नहीं पढ़ी जा सकी। 5 MB तक की स्पष्ट PNG, JPEG, अनलॉक PDF (15 पृष्ठ तक), DOC/DOCX या TXT चुनें या पाठ चिपकाएँ।',
           ),
         )
     } finally {
@@ -271,12 +271,12 @@ export function Personal({
           <div className="actions">
             <label className="button file-choice">
               <FileText size={15} />
-              PDF · DOCX · TXT · JPG · PNG
+              PDF · DOC/DOCX · TXT · JPG · PNG
               <input
                 aria-label={tr('Open local document', 'स्थानीय दस्तावेज़ खोलें')}
                 type="file"
                 disabled={busy}
-                accept=".pdf,.txt,.docx,.jpg,.jpeg,.png"
+                accept=".pdf,.txt,.doc,.docx,.jpg,.jpeg,.png"
                 onChange={(e) => {
                   const f = e.target.files?.[0]
                   e.target.value = ''

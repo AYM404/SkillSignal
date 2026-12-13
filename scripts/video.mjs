@@ -12,7 +12,11 @@ try {
   await p.goto(pathToFileURL('SkillSignal.html').href)
   p.setDefaultTimeout(5500)
   const button = (name) => p.getByRole('button', { name, exact: true })
-  const open = (name) => p.getByRole('link', { name, exact: true }).first().click()
+  const open = async (name) => {
+    const link = p.getByRole('link', { name, exact: true }).first()
+    if (!(await link.isVisible())) await button('Open menu').click()
+    await link.click()
+  }
   const pick = (name, value) => p.getByRole('combobox', { name, exact: true }).selectOption(value)
   let i = 0
   async function frame(caption, focus = '', scroll = 0) {
@@ -27,20 +31,20 @@ try {
         })
         const el = focus && document.querySelector(focus)
         if (el) {
-          el.style.outline = '3px solid #786cff'
+          el.style.outline = '3px solid #037e77'
           el.dataset.glow = '1'
         }
         const bar = document.createElement('div')
         bar.id = 'subtitle'
         bar.style.cssText =
-          'position:fixed;bottom:0;left:0;right:0;background:#12152b;color:white;padding:0 50px;height:94px;font:500 21px system-ui;display:flex;align-items:center;gap:40px;z-index:100'
+          'position:fixed;bottom:0;left:0;right:0;background:#113637;color:white;padding:0 50px;height:94px;font:500 21px system-ui;display:flex;align-items:center;gap:40px;z-index:100'
         const step = document.createElement('b')
-        step.style.cssText = 'color:#bbb6ff;white-space:nowrap;font-size:18px'
+        step.style.cssText = 'color:#b0fff0;white-space:nowrap;font-size:18px'
         step.textContent = 'SkillSignal    /    ' + String(i + 1).padStart(2, '0')
         bar.append(step, caption)
         const line = document.createElement('span')
         line.style.cssText =
-          'position:absolute;top:0;left:0;height:4px;background:#8b82ff;width:' + (i + 1) * 5 + '%'
+          'position:absolute;top:0;left:0;height:4px;background:#71e4cf;width:' + (i + 1) * 5 + '%'
         bar.append(line)
         document.body.append(bar)
       },
@@ -49,8 +53,8 @@ try {
     await p.screenshot({ path: '.playwright/walkthrough/' + i++ + '.png' })
   }
   await frame(
-    'Start with published Indian indicators. The monthly skill and seat examples below are synthetic.',
-    '.india',
+    'Explore illustrative monthly skill counts or import an aggregate Excel, CSV, Word or PDF table.',
+    '.metrics',
   )
   await pick('Region', 'Maharashtra')
   await pick('City', 'Pune')
@@ -113,10 +117,11 @@ try {
     'Compare 6 and 12 months. The shaded range is illustrative. Real outcomes can differ.',
     '.forecast-summary',
   )
+  await open('Job openings')
   await frame(
-    'Compare the public US job-openings benchmark with a last-value baseline over three horizons.',
-    '.forecast + section',
-    620,
+    'Forecast U.S. openings from public BLS data. Refresh on the website or use the saved series offline.',
+    '.job-feed',
+    190,
   )
   await open('Regions')
   await frame(

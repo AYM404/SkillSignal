@@ -24,6 +24,7 @@ const notices = [
   'pdfjs-dist',
   '@fontsource-variable/inter',
   'fflate',
+  '@e965/xlsx',
   'papaparse',
 ]
 const licenses = [
@@ -54,7 +55,7 @@ for (const size of [192, 512]) {
         b = y / size,
         col = Math.floor((a - 0.19) / 0.23)
       const bar = col >= 0 && col < 3 && (a - 0.19) % 0.23 < 0.16 && b > 0.52 - col * 0.145 && b < 0.8
-      image.data.set(bar ? [255, 255, 255, 255] : [84, 70, 238, 255], 4 * (y * size + x))
+      image.data.set(bar ? [255, 255, 255, 255] : [9, 107, 105, 255], 4 * (y * size + x))
     }
   const src = 'icon-' + size + '.png'
   await writeFile('dist/' + src, PNG.sync.write(image))
@@ -68,7 +69,7 @@ await writeFile(
     start_url: './',
     scope: './',
     display: 'standalone',
-    theme_color: '#5446ee',
+    theme_color: '#096b69',
     background_color: '#ffffff',
     icons,
   }),

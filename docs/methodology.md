@@ -114,3 +114,11 @@ December 2000–October 2026 seasonally adjusted total nonfarm openings, thousan
 India map · © OpenStreetMap contributors https://www.openstreetmap.org/copyright via https://github.com/Vardhan-Systems/vardhan-maps/tree/37c987d00ec536643a894270357e2185097aa48e retrieved 13 December 2026. Projected and rounded paths in public/data/india.json remain under ODbL 1.0 https://opendatacommons.org/licenses/odbl/1-0/ . Approximate boundaries for illustration only.
 
 [Minishlab Potion-base-2M](https://huggingface.co/minishlab/potion-base-2M), MIT, 13 December 2026. Converted from model.safetensors and tokenizer.json via node scripts/quantize.mjs DIRECTORY. English WordPiece approximation, per-token int8 scaling and normalised mean pooling. Only model weights are cached. Cosines are similarities, never probabilities.
+
+## U.S. job openings forecast
+
+The [BLS public API](https://www.bls.gov/developers/) provides [JTS000000000000000JOL](https://api.bls.gov/publicAPI/v1/timeseries/data/JTS000000000000000JOL), a national, seasonally adjusted monthly estimate of total nonfarm job openings. The 13 December 2026 snapshot ends in October 2026. The latest observation may be preliminary. [BLS public domain policy](https://www.bls.gov/opub/copyright-information.htm) applies.
+
+Multiply source values in thousands by 1,000. Validate the series ID, months and values, reject gaps or stale responses, and prepend older observations from [FRED JTSJOL](https://fred.stlouisfed.org/series/JTSJOL). The chart displays the last year and the next 6 or 12 months, using up to 36 months for model selection. Forecasts use the same candidate models and heuristic bands as the skill planner. Backtests use up to 24 historical origins at each horizon. They use revised series, so they do not reproduce the information available at original publication. Counts measure openings, not hires or individual skill demand. Do not apply the forecast to Indian regions or individual careers.
+
+Importing a structured document converts its table into delimited rows in the browser before applying the same checks as CSV. Only use aggregate files. Verify the preview and row count against the original.

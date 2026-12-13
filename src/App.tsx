@@ -1,3 +1,4 @@
+import { Openings } from './Openings'
 import { Actions, Heat } from './Actions'
 import { Ask } from './Insights'
 import { India, Register, Cards } from './Evidence'
@@ -27,7 +28,7 @@ import {
   Map,
   MapPin,
   Menu,
-  PanelLeft,
+  Play,
   RotateCcw,
   TrendingUp,
   Upload,
@@ -109,6 +110,12 @@ const pages = {
     'Institution dashboard',
     'Compare aggregate student skill counts with local demand.',
   ],
+  openings: [
+    'Job openings',
+    BriefcaseBusiness,
+    'Job openings forecast',
+    'Explore the latest published U.S. job openings and a 6 or 12-month outlook.',
+  ],
   world: [
     'Global data',
     Globe2,
@@ -167,6 +174,7 @@ function Sidebar({
         ).map((k) => link(k as Page))}
         <h2>{tr('Resources', 'संसाधन')}</h2>
         {link(mode === 'Student' ? 'institutions' : 'personal')}
+        {link('openings')}
         {link('world')}
         {link('data')}
         <button onClick={help}>
@@ -284,7 +292,7 @@ function FilterBar({
 
 export function App() {
   const [page, setPage] = useState(route)
-  const [collapsed, setCollapsed] = useState(false)
+
   const [modal, setModal] = useState<'upload' | 'help' | 'tour' | 'source' | null>(null)
   const drawer = useRef<HTMLDialogElement>(null)
   const [uploaded, setData] = useState<RecordRow[] | null>(null)
@@ -313,20 +321,23 @@ export function App() {
   const hi = language === 'hi'
   const [copied, setCopied] = useState('')
   document.documentElement.lang = language
-  document.documentElement.dataset.locale = hi
-    ? 'hi-IN'
-    : ((
-        {
-          India: 'en-IN',
-          Germany: 'de-DE',
-          Brazil: 'pt-BR',
-          Canada: 'en-CA',
-          'United Kingdom': 'en-GB',
-          Japan: 'ja-JP',
-          Kenya: 'en-KE',
-          Australia: 'en-AU',
-        } as Record<string, string>
-      )[country] ?? 'en-US')
+  document.documentElement.dataset.locale =
+    page === 'openings' && !hi
+      ? 'en-US'
+      : hi
+        ? 'hi-IN'
+        : ((
+            {
+              India: 'en-IN',
+              Germany: 'de-DE',
+              Brazil: 'pt-BR',
+              Canada: 'en-CA',
+              'United Kingdom': 'en-GB',
+              Japan: 'ja-JP',
+              Kenya: 'en-KE',
+              Australia: 'en-AU',
+            } as Record<string, string>
+          )[country] ?? 'en-US')
   document.documentElement.dataset.theme = dark ? 'dark' : 'light'
 
   const [filters, setFilters] = useState(initial)
@@ -378,8 +389,9 @@ export function App() {
             : rows
   const history = series(visible)
   const [name, , title, subtitle] = pages[page]
+  const published = page === 'world' || page === 'openings'
   const publicView =
-    isDemo && page !== 'personal' && page !== 'world' && page !== 'data' && page !== 'institutions'
+    isDemo && page !== 'personal' && !published && page !== 'data' && page !== 'institutions'
   async function share() {
     const url = new URL(location.href)
     url.search = ''
@@ -417,7 +429,7 @@ export function App() {
   }, [])
 
   const close = () => setModal(null)
-  const [welcome, greet] = useState(true)
+
   useEffect(() => {
     const key = (e: KeyboardEvent) => {
       if (
@@ -471,7 +483,7 @@ export function App() {
   const quality = [
     isDemo
       ? tr('Demo · illustrative', 'डेमो · उदाहरण')
-      : tr('Local CSV · unverified', 'स्थानीय CSV · असत्यापित'),
+      : tr('Local table · unverified', 'स्थानीय तालिका · असत्यापित'),
     monthLabel(latest),
     history.length + '/' + filters.months + tr(' months', ' महीने'),
     tr('Confidence unverified', 'विश्वसनीयता असत्यापित'),
@@ -521,7 +533,7 @@ export function App() {
     )
   }
   return (
-    <div className={'app' + (collapsed ? ' collapsed' : '')}>
+    <div className="app flow">
       <a
         href="#content"
         className="skip"
@@ -532,9 +544,7 @@ export function App() {
       >
         Skip to content
       </a>
-      <div className="desktop-side">
-        <Sidebar mode={mode} page={page} close={() => {}} help={showHelp} />
-      </div>
+
       <dialog
         className="drawer"
         aria-label={tr('Navigation', 'नेविगेशन')}
@@ -546,80 +556,120 @@ export function App() {
         <Sidebar mode={mode} page={page} close={() => drawer.current?.close()} help={showHelp} />
       </dialog>
       <div className="workspace">
-        <header>
-          <div className="crumbs">
+        <div className={'mast ' + (page === 'overview' ? 'home' : 'compact-mast')}>
+          <header>
+            <a className="wordmark" href="#overview">
+              <img src={'data:image/svg+xml,' + encodeURIComponent(logo)} alt="" />
+              SkillSignal
+            </a>
+            <nav className="topnav" aria-label={tr('Main navigation', 'मुख्य मेन्यू')}>
+              {(mode === 'Student'
+                ? ['overview', 'personal', 'skills', 'forecast', 'regions']
+                : mode === 'College'
+                  ? ['overview', 'institutions', 'skills', 'forecast', 'regions']
+                  : ['overview', 'regions', 'forecast', 'recommendations', 'institutions']
+              ).map((k) => (
+                <a href={'#' + k} key={k} aria-current={k === page ? 'page' : undefined}>
+                  {t(pages[k as Page][0])}
+                </a>
+              ))}
+            </nav>
             <button
-              className="icon-btn desktop"
-              aria-label={tr('Toggle sidebar', 'साइडबार खोलें या बंद करें')}
-              aria-expanded={!collapsed}
-              onClick={() => setCollapsed(!collapsed)}
-            >
-              <PanelLeft size={18} />
-            </button>
-            <button
-              className="icon-btn mobile"
+              className="all-pages"
               aria-label={tr('Open menu', 'मेन्यू खोलें')}
               onClick={() => drawer.current?.showModal()}
             >
-              <Menu size={20} />
+              <span>{tr('More', 'अन्य')}</span>
+              <Menu size={17} />
             </button>
-            <span className="divider" />
-            <span className="desktop">{t('Workspace')}</span>
-            <ChevronRight className="desktop" size={14} />
-            <strong className="desktop">{t(name)}</strong>
-            <strong className="mobile">SkillSignal</strong>
-          </div>
-          <div className="actions top-actions">
-            <button
-              aria-label="Switch language"
-              title="हिन्दी / English"
-              className="icon-btn"
-              onClick={() => setLanguage(hi ? 'en' : 'hi')}
-            >
-              <Languages size={17} />
-            </button>
-            <button
-              aria-label={tr('Toggle dark mode', 'डार्क मोड बदलें')}
-              className="icon-btn"
-              onClick={() => setDark(!dark)}
-            >
-              {dark ? <Sun size={17} /> : <Moon size={17} />}
-            </button>
-            <button className="badge source-chip" onClick={() => setModal('source')}>
-              <i />
-              {page === 'world'
-                ? tr('Public snapshot', 'सार्वजनिक डेटा')
-                : isDemo
-                  ? t('Demo data')
-                  : tr('Your data', 'आपका डेटा')}
-            </button>
-            {page !== 'personal' && page !== 'world' && (
-              <>
-                <span className="divider" />
-                <button
-                  className="button"
-                  aria-label={tr(t('Upload CSV'), 'CSV आयात')}
-                  title={tr('Upload CSV', 'CSV आयात')}
-                  onClick={() => setModal('upload')}
-                >
-                  <Upload size={15} />
-                  <span>{tr('Upload CSV', 'CSV आयात')}</span>
+            <div className="actions top-actions">
+              <button
+                aria-label="Switch language"
+                title="हिन्दी / English"
+                className="icon-btn"
+                onClick={() => setLanguage(hi ? 'en' : 'hi')}
+              >
+                <Languages size={17} />
+              </button>
+              <button
+                aria-label={tr('Toggle dark mode', 'डार्क मोड बदलें')}
+                className="icon-btn"
+                onClick={() => setDark(!dark)}
+              >
+                {dark ? <Sun size={17} /> : <Moon size={17} />}
+              </button>
+              {page !== 'personal' && !published && (
+                <>
+                  <span className="divider" />
+                  <button
+                    className="button"
+                    aria-label={tr('Import data', 'डेटा आयात')}
+                    title={tr('Import data', 'डेटा आयात')}
+                    onClick={() => setModal('upload')}
+                  >
+                    <Upload size={15} />
+                    <span>{tr('Import data', 'डेटा आयात')}</span>
+                  </button>
+                </>
+              )}
+            </div>
+          </header>
+          <div className="page-heading">
+            <div>
+              <h1 id="view-title">{t(title)}</h1>
+              <p>
+                {tr(
+                  page === 'overview'
+                    ? 'Explore skill demand, talent supply and emerging gaps' +
+                        (country ? ' in ' + country : '') +
+                        '.'
+                    : subtitle,
+                  {
+                    overview: 'चुने हुए बाज़ार में कौशल की माँग और आपूर्ति देखें।',
+                    personal: 'स्थानीय बाज़ार या नौकरी से अपने कौशल की निजी तुलना करें।',
+                    skills: 'कौशल, माँग और संबंधित भूमिकाएँ खोजें।',
+                    forecast: 'आने वाले महीनों की अनुमानित माँग देखें।',
+                    regions: 'क्षेत्रीय माँग और आपूर्ति की तुलना करें।',
+                    recommendations: 'कौशल अंतर के अनुसार सीखने के रास्ते देखें।',
+                    institutions: 'सामूहिक कौशल गिनती की तुलना क्षेत्रीय माँग से करें।',
+                    openings: 'अमेरिका की रिक्तियाँ और आगामी 6 या 12 महीनों का पूर्वानुमान।',
+                    world: 'प्रकाशित वैश्विक आँकड़े देखें।',
+                    data: 'स्रोत, गणना और सीमाएँ समझें।',
+                  }[page],
+                )}
+              </p>
+            </div>
+
+            <div className="hero-ctas">
+              {page === 'overview' && isDemo && mode === 'Student' && (
+                <button className="tour-trigger" onClick={() => setModal('tour')}>
+                  <Play size={15} fill="currentColor" />
+                  {tr('Start 60-second demo', '60 सेकंड का डेमो')}
                 </button>
-                <button
-                  className="button primary"
-                  aria-label={tr(t('Export CSV'), 'CSV निर्यात')}
-                  title={tr('Export matching monthly records', 'चयनित मासिक रिकॉर्ड डाउनलोड करें')}
-                  disabled={!visible.length}
-                  onClick={() => download(visible, isDemo ? 'skillsignal-demo' : 'skillsignal-filtered')}
+              )}{' '}
+              {page === 'overview' && (
+                <a
+                  className="path-link"
+                  href={
+                    mode === 'Student'
+                      ? '#personal'
+                      : mode === 'College'
+                        ? '#institutions'
+                        : '#recommendations'
+                  }
                 >
-                  <Download size={15} />
-                  <span>{tr('Export CSV', 'CSV निर्यात')}</span>
-                </button>
-              </>
-            )}
+                  {mode === 'Student'
+                    ? tr('Plan my next step', 'अगला कदम')
+                    : mode === 'College'
+                      ? t('Institutions')
+                      : t('Recommendations')}
+                  <ChevronRight size={16} />
+                </a>
+              )}
+            </div>
           </div>
-        </header>
-        <main id="content" tabIndex={-1}>
+        </div>
+        <main aria-labelledby="view-title" id="content" tabIndex={-1}>
           <div className="row4 modes">
             <Select
               label="Audience"
@@ -636,50 +686,20 @@ export function App() {
               ])}
               onChange={setLanguage}
             />
-            {page === 'overview' && (
-              <a
-                className="text-btn"
-                href={
-                  mode === 'Student'
-                    ? '#personal'
-                    : mode === 'College'
-                      ? '#institutions'
-                      : '#recommendations'
-                }
-              >
-                {mode === 'Student'
-                  ? tr('Plan my next step', 'अगला कदम')
-                  : mode === 'College'
-                    ? t('Institutions')
-                    : t('Recommendations')}
-              </a>
-            )}
-          </div>
-          <div className="page-heading">
-            <div>
-              <h1>{t(title)}</h1>
-              <p>
-                {tr(
-                  page === 'overview'
-                    ? 'Track skill demand, talent supply, and emerging gaps' +
-                        (country ? ' in ' + country : '') +
-                        '.'
-                    : subtitle,
-                  {
-                    overview: 'चुने हुए बाज़ार में कौशल की माँग और आपूर्ति देखें।',
-                    personal: 'स्थानीय बाज़ार या नौकरी से अपने कौशल की निजी तुलना करें।',
-                    skills: 'कौशल, माँग और संबंधित भूमिकाएँ खोजें।',
-                    forecast: 'आने वाले महीनों की अनुमानित माँग देखें।',
-                    regions: 'क्षेत्रीय माँग और आपूर्ति की तुलना करें।',
-                    recommendations: 'कौशल अंतर के अनुसार सीखने के रास्ते देखें।',
-                    institutions: 'सामूहिक कौशल गिनती की तुलना क्षेत्रीय माँग से करें।',
-                    world: 'प्रकाशित वैश्विक आँकड़े देखें।',
-                    data: 'स्रोत, गणना और सीमाएँ समझें।',
-                  }[page],
-                )}
-              </p>
-            </div>
-            {page !== 'world' && (
+
+            <button
+              className={'badge source-chip' + (published ? ' public' : '')}
+              onClick={() => setModal('source')}
+            >
+              <i />
+              {published
+                ? tr('Public snapshot', 'सार्वजनिक डेटा')
+                : isDemo
+                  ? t('Demo data')
+                  : tr('Your data', 'आपका डेटा')}
+            </button>
+
+            {!published && (
               <span className="updated">
                 {publicView && location.protocol !== 'file:' && (
                   <button
@@ -706,31 +726,23 @@ export function App() {
                 <span className="quality-tip">{monthLabel(latest)}</span>
               </span>
             )}
-          </div>
-          {page === 'overview' && isDemo && country === 'India' && <India />}
-          {page === 'overview' && isDemo && mode === 'Student' && (
-            <section className="welcome card">
-              <div>
-                <b>{tr('From local demand to your next skill', 'माँग से अगला कौशल चुनें')}</b>
-                {welcome && (
-                  <p>
-                    {tr(
-                      'See how a student in Pune chooses a role and how her college can plan training.',
-                      'देखें पुणे की छात्रा और उसका कॉलेज कैसे प्रशिक्षण चुनते हैं।',
-                    )}
-                  </p>
-                )}
-              </div>
-              <button className="button primary" onClick={() => setModal('tour')}>
-                {tr('Start 60-second demo', '60 सेकंड का डेमो')}
-              </button>
-              {welcome && (
-                <button className="text-btn" onClick={() => greet(false)}>
-                  {tr('Skip', 'छोड़ें')}
+
+            {page !== 'personal' && !published && (
+              <>
+                {' '}
+                <button
+                  className="button primary"
+                  aria-label={tr(t('Export CSV'), 'CSV निर्यात')}
+                  title={tr('Export matching monthly records', 'चयनित मासिक रिकॉर्ड डाउनलोड करें')}
+                  disabled={!visible.length}
+                  onClick={() => download(visible, isDemo ? 'skillsignal-demo' : 'skillsignal-filtered')}
+                >
+                  <Download size={15} />
+                  <span>{tr('Export CSV', 'CSV निर्यात')}</span>
                 </button>
-              )}
-            </section>
-          )}
+              </>
+            )}
+          </div>
           {(page === 'skills' || page === 'overview') && (
             <Ask
               key={country + JSON.stringify(filters) + isDemo}
@@ -739,7 +751,9 @@ export function App() {
               scope={scope}
             />
           )}
-          {page === 'world' ? (
+          {page === 'openings' ? (
+            <Openings />
+          ) : page === 'world' ? (
             <World
               country={country}
               compareIndia={
@@ -815,6 +829,7 @@ export function App() {
                       location.hash = 'regions'
                     }}
                   />
+                  {isDemo && country === 'India' && <India />}
                   {mode === 'Student' && <Actions {...{ skills, scope, quality, capacity, mode }} />}
                 </>
               ) : page === 'skills' ? (
@@ -869,11 +884,10 @@ export function App() {
         <Tour
           close={() => {
             close()
-            greet(false)
           }}
           finish={() => {
             close()
-            greet(false)
+
             chooseCountry('India')
             update({ ...defaults, region: 'Maharashtra', city: 'Pune', occupation: 'Data Engineer' })
             location.hash = 'personal'
@@ -883,7 +897,7 @@ export function App() {
       {modal === 'source' && (
         <Modal title={tr('About these figures', 'डेटा का स्रोत')} close={close}>
           <p>
-            {page === 'world'
+            {published
               ? tr(
                   'Published historical snapshots. Each series has its own date.',
                   'ऐतिहासिक आँकड़े। हर शृंखला की अपनी तारीख है।',
@@ -891,7 +905,7 @@ export function App() {
               : quality}
           </p>
           <p>
-            {page !== 'world' &&
+            {!published &&
               (isDemo
                 ? tr(
                     'Generated examples for practice. These counts do not represent surveyed jobs.',

@@ -1,10 +1,21 @@
-# SkillSignal 4.1.0 · Delivery report
+# SkillSignal 4.2.0 · Delivery report
 
 [Open the live app](https://aym404.github.io/SkillSignal/) · [Demo script](docs/pitch.md) · [Evidence](docs/methodology.md) · [Security](SECURITY.md)
 
 The app is published on [GitHub Pages](https://aym404.github.io/SkillSignal/). A fresh browser loaded all nine views, ran a query and opened the [36-region comparison](https://aym404.github.io/SkillSignal/?compare=#regions). The comparison also reloaded offline after the cache was ready. The standalone HTML works separately without a connection.
 
-## Regional and reliability checks
+## Changes in 4.2
+
+- Added Excel, PDF and Word imports for market and institutional tables. Tables need consistent headers and cells. See [supported formats](docs/guide.md#importing-a-table).
+- Added a dedicated [job openings forecast](https://aym404.github.io/SkillSignal/#openings) with a manual BLS refresh on the web and a saved release offline. It covers national U.S. nonfarm openings. Indian demand remains illustrative unless you supply records.
+- Introduced a landscape header, responsive navigation, mint controls, dark theme updates and shorter paths to data tools. More opens the complete navigation drawer.
+- To verify, import a first-sheet workbook and check Preview. Open Forecast, follow the U.S. link, refresh, change the horizon and download a PDF. Check the offline file in airplane mode.
+
+## Release verification
+
+The 27 unit tests passed locally. Headless browser checks in Edge covered all ten routes, mobile overflow, theme contrast on Overview, all 36 region controls and offline navigation. Structured XLSX, XLS, DOCX, DOC and PDF fixtures passed in the hosted preview and the standalone file. A workbook with invalid contents was rejected. The BLS connection was checked directly and an invalid response was simulated to test the fallback. These checks do not cover every file layout or physical device.
+
+## Regional and reliability checks (4.1 baseline)
 
 - The illustrative India dataset covers all 28 states and 8 union territories. Select groups or individual regions. The national indicators in Global data remain separate.
 - Ask the market ranks measures across supported labels, explains unmatched constraints and accepts multiple locations. It uses local rules.
@@ -13,7 +24,7 @@ The app is published on [GitHub Pages](https://aym404.github.io/SkillSignal/). A
 
 ## Delivery checklist
 
-- [x] Packaging. Node setup check, development-only packages, CI, Pages, release HTML and ZIP. The portable file is about 13.9 MB. Build warnings for local OCR, PDF and model chunks are expected.
+- [x] Packaging. Node setup check, development-only packages, CI, Pages, release HTML and ZIP. The portable file is about 14.5 MB. Build warnings for local OCR, PDF and model chunks are expected.
 - [x] First use. Skippable six-step Priya walkthrough, source chip, keyboard help, desktop and mobile navigation, automated axe checks on the light and dark overview.
 - [x] Evidence. Published Indian snapshots, national ILO estimates via WDI, O*NET attributes and BLS projections, public time-series benchmark and mapped aggregate CSV preview.
 - [x] Matching. Direct terms and aliases, TF-IDF occupation matches and opt-in English Potion embeddings. No model download or API key is needed after the offline file is saved.
@@ -25,7 +36,7 @@ The app is published on [GitHub Pages](https://aym404.github.io/SkillSignal/). A
 
 **Published snapshots** include PLFS participation and unemployment for India, Maharashtra unemployment, NCS vacancies mobilised during a historical period, WDI unemployment and participation, US occupational profiles and US openings. These describe different populations. Dates and licences are in [NOTICE](NOTICE).
 
-**Synthetic** monthly skill counts, training capacity, geographic trends, Priya and the default institutional cohort are examples. **Your data** is a user-supplied aggregate CSV with unverified provenance. No survey unemployment rate is converted to a skill count. The student comparison does not alter market totals.
+**Synthetic** monthly skill counts, training capacity, geographic trends, Priya and the default institutional cohort are examples. **Your data** is a user-supplied aggregate table with unverified provenance. No survey unemployment rate is converted to a skill count. The student comparison does not alter market totals.
 
 [Forecast checks](docs/methodology.md#public-benchmark) use US BLS JOLTS through October 2026. The model had lower MAPE than the last-value baseline at three and twelve months. The baseline performed better at six months. Intervals are heuristic. Current US automation context and changes in demand cannot predict job loss.
 

@@ -158,6 +158,12 @@ export function Projections({
   const end = future.at(-1)
   return (
     <>
+      <section className="card feed-link row4">
+        <strong>{tr('Forecast with published data', 'प्रकाशित डेटा पर पूर्वानुमान')}</strong>
+        <a className="text-btn" href="#openings">
+          {tr('U.S. job openings · BLS API', 'अमेरिकी रिक्तियाँ · BLS API')} <ArrowRight size={16} />
+        </a>
+      </section>
       <section className="card forecast">
         <div className="card-head tools">
           <Select

@@ -26,6 +26,9 @@ jobs:
       - name: Refresh published data
         run: npm run refresh
         if: github.event_name == 'schedule'
+      - name: Update the public job openings snapshot
+        run: npm run refresh:jobs
+        continue-on-error: true
       - run: npm test
       - run: npm run build
       - uses: actions/upload-pages-artifact@v3

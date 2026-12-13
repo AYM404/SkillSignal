@@ -1,3 +1,4 @@
+import { tableFile, acceptTables } from './data/table'
 import Papa from 'papaparse'
 import { fields } from './data/mapping'
 import { tr } from './language'
@@ -43,7 +44,7 @@ export function UploadDialog({
     setError('')
     setBusy(true)
     try {
-      if (!/\.csv$/i.test(file.name)) throw new Error('Choose a CSV file with a .csv extension.')
+      if (!mapped) file = await tableFile(file)
       if (file.size > maxBytes) throw new Error('This file exceeds 25 MB. Choose a smaller file.')
       if (!mapped) {
         const head =
@@ -78,7 +79,7 @@ export function UploadDialog({
     }
   }
   return (
-    <Modal title={tr('Upload CSV', 'CSV आयात')} close={close}>
+    <Modal title={tr('Import market data', 'बाज़ार डेटा आयात')} close={close}>
       <p>
         {tr(
           'Use monthly aggregate skill counts only. Exclude personal and sensitive data. Refresh to clear the file.',
@@ -87,12 +88,14 @@ export function UploadDialog({
       </p>
       <label className="file-input">
         <FileSpreadsheet size={25} />
-        <strong>{tr('Choose a CSV file', 'CSV फ़ाइल चुनें')}</strong>
-        <span>{tr('Up to 25 MB · 250,000 rows', 'अधिकतम 25 MB · 2,50,000 पंक्तियाँ')}</span>
+        <strong>{tr('Choose a file', 'फ़ाइल चुनें')}</strong>
+        <span>
+          {tr('Excel · PDF · Word (5 MB) · CSV (25 MB)', 'एक्सेल · PDF · वर्ड (5 MB) · CSV (25 MB)')}
+        </span>
         <input
           type="file"
-          aria-label="Choose a CSV file"
-          accept=".csv,text/csv"
+          aria-label="Choose a market data file"
+          accept={acceptTables}
           disabled={busy}
           onChange={(e) => {
             const file = e.target.files?.[0]
@@ -101,7 +104,13 @@ export function UploadDialog({
           }}
         />
       </label>
-      {busy && <progress aria-label="CSV" />}
+      <p>
+        {tr(
+          'Use the first Excel sheet, one Word table or a text PDF with the same header on each page. Use My Skills for résumés.',
+          'पहली एक्सेल शीट, एक वर्ड तालिका या हर पेज पर समान हेडर वाली टेक्स्ट PDF चुनें। बायोडाटा मेरे कौशल में डालें।',
+        )}
+      </p>
+      {busy && <progress aria-label="Reading table" />}
       {original && (
         <details open={!!error}>
           <summary>{tr('Connect your data · map columns', 'कॉलम मिलाएँ')}</summary>
@@ -110,6 +119,7 @@ export function UploadDialog({
               <label key={i}>
                 {c}
                 <select
+                  disabled={busy}
                   value={mapping[i]}
                   onChange={(e) => {
                     setReady(null)
@@ -142,7 +152,9 @@ export function UploadDialog({
       )}
       {ready && (
         <p className="success" role="status">
-          {number(ready.length)} {tr('valid records', 'मान्य रिकॉर्ड')} · {unique(ready, 'month').length}{' '}
+          {number(ready.length)}{' '}
+          {tr(ready.length === 1 ? 'valid record' : 'valid records', 'मान्य रिकॉर्ड')} ·{' '}
+          {unique(ready, 'month').length}{' '}
           {tr(
             'months. Applying replaces the current dataset and resets filters.',
             'महीने। लागू करने पर मौजूदा डेटा बदलेगा और फ़िल्टर रीसेट होंगे।',
@@ -245,7 +257,7 @@ export function Methodology({
           <p>
             {data === demo
               ? 'चुने देश के काल्पनिक मासिक आँकड़े। अंतिम डेमो अपडेट 30 नवंबर 2026। ये सरकारी आँकड़े नहीं हैं।'
-              : 'स्थानीय CSV का स्रोत, तारीख और गुणवत्ता असत्यापित हैं। फ़ाइल हटाने के लिए पेज फिर लोड करें।'}
+              : 'स्थानीय तालिका का स्रोत, तारीख और गुणवत्ता असत्यापित हैं। फ़ाइल हटाने के लिए पेज फिर लोड करें।'}
           </p>
           <p>
             {number(data.length * (data[0]?.samples ? 36 : 1))} रिकॉर्ड · {unique(data, 'region').length}{' '}
@@ -301,7 +313,7 @@ export function Methodology({
         <p>
           {data === demo
             ? 'This prototype generates illustrative monthly records for the selected country. The figures are synthetic and do not represent official surveys, job postings or student records. The demo was last updated on 30 November 2026.'
-            : 'The current source is your local CSV. Its origin, collection date and quality have not been verified. Refresh the page to clear the file.'}
+            : 'The current source is your local table. Its origin, collection date and quality have not been verified. Refresh the page to clear the file.'}
         </p>
         <p>
           {number(data.length * (data[0]?.samples ? 36 : 1))} records · {unique(data, 'region').length}{' '}

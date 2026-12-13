@@ -142,3 +142,31 @@ test('market questions handle variants, grouping, comparisons, unavailable data 
     ).error,
   )
 })
+import { observations, seriesId } from '../src/data/openings.ts'
+import { textTable, pdfTable } from '../src/data/table.ts'
+test('opening feed verifies the series, consecutive months and units', () => {
+  const data = Array.from({ length: 24 }, (_, i) => ({
+    year: String(2024 + Math.floor(i / 12)),
+    period: 'M' + String(1 + (i % 12)).padStart(2, '0'),
+    value: String(4000 + i),
+  }))
+  const payload = { status: 'REQUEST_SUCCEEDED', Results: { series: [{ seriesID: seriesId, data }] } }
+  assert.equal(observations(payload)[0].demand, 4000000)
+  assert.throws(() => observations({ ...payload, status: 'REQUEST_FAILED' }))
+  data[1].period = 'M04'
+  assert.throws(() => observations(payload))
+})
+test('table import validates aligned PDF and delimited rows', () => {
+  assert.equal(textTable('skill|count\nPython|6'), 'skill,count\r\nPython,6')
+  assert.equal(
+    pdfTable([
+      { x: 0, y: 8, text: 'skill' },
+      { x: 62, y: 8, text: 'count' },
+      { x: 0, y: 1, text: 'Python' },
+      { x: 62, y: 1, text: '5' },
+    ]),
+    'skill,count\r\nPython,5',
+  )
+  assert.throws(() => textTable('My private notes'))
+  assert.throws(() => pdfTable([]))
+})

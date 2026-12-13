@@ -1,3 +1,4 @@
+import { tableFile, acceptTables } from './data/table'
 import { brief } from './brief'
 import { Course } from './Route'
 import { useState, useEffect, useRef } from 'react'
@@ -26,6 +27,7 @@ export function Institutions({
     window.addEventListener('pagehide', clear)
     return () => window.removeEventListener('pagehide', clear)
   }, [])
+  const [busy, setBusy] = useState(false)
   const [error, setError] = useState(false)
   const counts = cohort ?? new Map(skills.map((s, i) => [s.name, 12 + ((i * 31 + s.name.length) % 69)]))
   const subset = skills.filter((s) => counts.has(s.name))
@@ -57,24 +59,29 @@ export function Institutions({
         </p>
         <div className="actions">
           <label className="button file-choice">
-            {tr('Choose cohort CSV', 'समूह CSV चुनें')}
+            {tr('Import cohort', 'समूह आयात')}
             <input
-              aria-label={tr('Choose cohort CSV', 'समूह CSV चुनें')}
+              aria-label={tr('Import cohort', 'समूह आयात')}
               type="file"
-              accept=".csv"
+              accept={acceptTables}
+              disabled={busy}
               onChange={async (e) => {
                 const file = e.target.files?.[0]
                 e.target.value = ''
                 if (!file) return
                 const id = ++sequence.current
                 try {
-                  if (file.size > 500000) throw Error()
-                  const text = await file.text()
+                  setBusy(true)
+                  const table = await tableFile(file)
+                  if (table.size > 500000) throw Error()
+                  const text = await table.text()
                   if (id !== sequence.current) return
                   setCohort(parseCohort(text))
                   setError(false)
                 } catch {
                   if (id === sequence.current) setError(true)
+                } finally {
+                  setBusy(false)
                 }
               }}
             />
@@ -95,6 +102,8 @@ export function Institutions({
             </button>
           )}
         </div>
+        <p>CSV · Excel · PDF · Word · skill, count</p>
+        {busy && <progress aria-label="Reading cohort" />}{' '}
         {error && (
           <p className="error" role="alert">
             {tr(
@@ -185,8 +194,8 @@ export function Institutions({
         ) : (
           <p>
             {tr(
-              'No matching skills with demand. Check the CSV labels and filters.',
-              'माँग वाले कौशल नहीं मिले। CSV और फ़िल्टर जाँचें।',
+              'No matching skills with demand. Check the table labels and filters.',
+              'माँग वाले कौशल नहीं मिले। तालिका और फ़िल्टर जाँचें।',
             )}
           </p>
         )}

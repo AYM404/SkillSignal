@@ -28,8 +28,8 @@ export function India() {
       </div>
       <small>
         {tr(
-          'PLFS · age 15+ · usual status · Jul 2023–Jun 2024. NCS · Jan 1–Dec 15, 2024. Separate from the synthetic skill counts below.',
-          'PLFS · 15+ · जुलाई 2023–जून 2024। NCS · 1 जनवरी–15 दिसंबर 2024। नीचे कौशल के काल्पनिक आँकड़े हैं।',
+          'PLFS · age 15+ · usual status · Jul 2023–Jun 2024. NCS · Jan 1–Dec 15, 2024. Separate from the synthetic skill counts above.',
+          'PLFS · 15+ · जुलाई 2023–जून 2024। NCS · 1 जनवरी–15 दिसंबर 2024। ऊपर कौशल के काल्पनिक आँकड़े हैं।',
         )}
       </small>
     </section>

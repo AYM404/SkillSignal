@@ -1,3 +1,4 @@
+import { pdfTable, tableCsv, textTable } from './table'
 async function recognise(canvas: HTMLCanvasElement, signal: AbortSignal) {
   signal.throwIfAborted()
   return (await import('./ocr')).recognise(canvas, signal)
@@ -6,7 +7,12 @@ import { unzipSync, strFromU8 } from 'fflate'
 import { getDocument, GlobalWorkerOptions } from 'pdfjs-dist'
 import workerText from 'pdfjs-dist/build/pdf.worker.min.mjs?raw'
 
-export async function readDocument(file: File, signal: AbortSignal, notice: (s: string) => void) {
+export async function readDocument(
+  file: File,
+  signal: AbortSignal,
+  notice: (s: string) => void,
+  asTable = false,
+) {
   if (file.size > 5 * 1024 * 1024) throw Error('Choose a document smaller than 5 MB.')
   if (/\.txt$/i.test(file.name)) return file.text()
   if (/\.(png|jpe?g)$/i.test(file.name)) {
@@ -23,6 +29,7 @@ export async function readDocument(file: File, signal: AbortSignal, notice: (s: 
     img.close()
     return recognise(canvas, signal)
   }
+  if (/\.doc$/i.test(file.name)) return (await import('./office')).officeText(file)
   const data = new Uint8Array(await file.arrayBuffer())
   if (/\.docx$/i.test(file.name)) {
     const xml = unzipSync(data, {
@@ -33,6 +40,25 @@ export async function readDocument(file: File, signal: AbortSignal, notice: (s: 
     const body = strFromU8(xml)
     if (/<!DOCTYPE/i.test(body)) throw Error('Unsupported XML document.')
     const doc = new DOMParser().parseFromString(body, 'application/xml')
+    if (asTable) {
+      const tables = Array.from(doc.getElementsByTagNameNS('*', 'tbl'))
+      if (tables.length > 1) throw Error('Keep a single table in the Word document.')
+      if (tables.length)
+        return tableCsv(
+          Array.from(tables[0].getElementsByTagNameNS('*', 'tr'), (r) =>
+            Array.from(r.getElementsByTagNameNS('*', 'tc'), (c) =>
+              Array.from(c.getElementsByTagNameNS('*', 't'), (v) => v.textContent ?? '').join(''),
+            ),
+          ),
+        )
+      return textTable(
+        Array.from(doc.getElementsByTagNameNS('*', 'p'), (p) =>
+          Array.from(p.getElementsByTagNameNS('*', '*'))
+            .map((c) => (c.localName === 'tab' ? '\t' : c.localName === 't' ? c.textContent : ''))
+            .join(''),
+        ).join('\n'),
+      )
+    }
     return Array.from(doc.getElementsByTagName('w:p'), (p) =>
       Array.from(p.getElementsByTagName('w:t'), (t) => t.textContent).join(''),
     ).join('\n')
@@ -60,6 +86,17 @@ export async function readDocument(file: File, signal: AbortSignal, notice: (s: 
       const page = await doc.getPage(i)
       const items = await page.getTextContent()
       signal.throwIfAborted()
+      if (asTable) {
+        const csv = pdfTable(
+          items.items.flatMap((it) =>
+            'str' in it ? [{ x: it.transform[4], y: it.transform[5], text: it.str }] : [],
+          ),
+        )
+        if (i > 1 && csv.split('\r\n')[0] !== content.split('\r\n')[0])
+          throw Error('Repeat the same header on each page.')
+        content += i > 1 ? '\r\n' + csv.split('\r\n').slice(1).join('\r\n') : csv
+        continue
+      }
       const part = items.items
         .map((item) => ('str' in item ? item.str + (item.hasEOL ? '\n' : '') : ' '))
         .join(' ')

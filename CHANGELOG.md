@@ -1,5 +1,11 @@
 # Changes
 
+## 4.2.0 · 13 December 2026
+
+- Redesigned the navigation, dashboard and responsive theme around an original landscape asset.
+- Added local XLSX, XLS, DOCX, DOC and text PDF market and cohort imports, with validation and browser fixtures.
+- Added a separate U.S. BLS job openings forecast, on-demand refresh, offline snapshot, PDF and backtests.
+
 ## 4.1.0 · 13 December 2026
 
 - Added full Indian regional comparisons with an attributed map and keyboard controls.

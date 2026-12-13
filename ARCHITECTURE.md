@@ -6,7 +6,9 @@ flowchart TD
   A --> J[Bundled reference snapshots]
   J --> U[Read-only context and US benchmark]
   T[Taxonomy v4] --> G[Synthetic market generator]
-  C[Local aggregate CSV] --> W[Validation worker]
+  API[BLS fixed public series] --> O[Standalone US forecast view]
+  C[Local aggregate files] --> N[Extract table]
+  N --> W[Validation worker]
   W --> M[Selected market]
   G --> M
   M --> F[Filters and time series]

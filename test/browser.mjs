@@ -1,3 +1,4 @@
+import { checkTables, cohortExcel } from './imports.mjs'
 import { pathToFileURL } from 'node:url'
 import { zipSync, strToU8 } from 'fflate'
 import assert from 'node:assert/strict'
@@ -23,7 +24,13 @@ try {
   })
   await page.goto(server.resolvedUrls.local[0])
   const button = (name) => page.getByRole('button', { name, exact: true })
-  const link = (name) => page.getByRole('link', { name, exact: true }).first()
+  const link = (name) => ({
+    click: async () => {
+      const visible = page.getByRole('link', { name, exact: true }).first()
+      if (!(await visible.isVisible())) await button('Open menu').click()
+      await visible.click()
+    },
+  })
   const select = (name, value) => page.getByRole('combobox', { name, exact: true }).selectOption(value)
   const capture = async (name) => {
     await page.evaluate(() => document.fonts.ready)
@@ -62,6 +69,7 @@ try {
   )
   assert.deepEqual(violations, [])
   await button('Toggle dark mode').click()
+  await page.waitForTimeout(250)
   const darkIssues = await page.evaluate(async () =>
     (await window.axe.run(document, { runOnly: ['wcag2a', 'wcag2aa', 'wcag21aa'] })).violations.map(
       (v) => [v.id, v.nodes.slice(0, 3).map((n) => n.target)],
@@ -136,6 +144,20 @@ try {
   await capture('forecast')
   assert.equal(await page.locator('.chart path[stroke="var(--supply)"]').count(), 0)
   assert.equal(await page.locator('tbody tr').count(), 12)
+  await page.locator('.feed-link a').click()
+  await page.locator('.job-feed').waitFor()
+  await button('12 months').click()
+  await pdfCheck('Forecast PDF')
+  await capture('openings')
+  await page.route('https://api.bls.gov/**', (route) =>
+    route.fulfill({
+      json: { status: 'REQUEST_FAILED' },
+      headers: { 'access-control-allow-origin': '*' },
+    }),
+  )
+  await button('Refresh from BLS').click()
+  await page.getByText(/Could not verify a newer series/).waitFor()
+  await page.unroute('https://api.bls.gov/**')
   await link('Regions').click()
   await button('Show all').click()
   await page.locator('.map-pane path').first().waitFor()
@@ -165,19 +187,27 @@ try {
   await button('Telangana').click()
   assert.equal(await page.locator('tbody tr').count(), 2)
   await link('Institutions').click()
-  await page.getByLabel('Choose cohort CSV').setInputFiles({
+  await page.getByLabel('Import cohort').setInputFiles({
     name: 'cohort.csv',
     mimeType: 'text/csv',
     buffer: Buffer.from('skill,count\nPython,35\nSQL,45'),
   })
   await page.getByText('Local cohort', { exact: true }).waitFor()
+  await page
+    .getByLabel('Import cohort')
+    .setInputFiles({ name: 'cohort.xlsx', mimeType: 'application/octet-stream', buffer: cohortExcel() })
+  await page
+    .getByText(/Cohort · 39.4%/)
+    .first()
+    .waitFor()
   await pdfCheck('Curriculum report PDF')
   await capture('institution')
   await link('Recommendations').click()
   await page.locator('.learning summary').nth(1).click()
   await link('Data & methodology').click()
   await page.getByText('Forecast assumptions').waitFor()
-  await button('Upload CSV').click()
+  await button('Import data').click()
+  await checkTables(page, browser)
   const file = (text) =>
     page
       .locator('input[type=file]')
@@ -365,6 +395,9 @@ try {
   await capture('regions')
   await link('Overview').click()
   await askQuestion('Demand in Ladakh', /Demand by skill.*Ladakh/)
+  await button('Import data').click()
+  await checkTables(page, browser)
+  await page.keyboard.press('Escape')
   await link('Recommendations').click()
   await capture('training')
   const before = await page.locator('.forecast-summary strong').last().textContent()
@@ -415,10 +448,11 @@ try {
     'recommendations',
     'institutions',
     'world',
+    'openings',
     'data',
   ]) {
     await page.goto(server.resolvedUrls.local[0] + '?lang=hi#' + view)
-    await page.locator('main h1').waitFor()
+    await page.locator('h1').waitFor()
     await page.waitForTimeout(180)
     assert.equal(await page.evaluate(() => document.documentElement.lang), 'hi')
     if (await page.evaluate(() => document.body.scrollWidth > innerWidth))

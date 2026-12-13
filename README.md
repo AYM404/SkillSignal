@@ -10,6 +10,10 @@ Students need a next step. Colleges need to see curriculum gaps. Planners need t
 
 ## Try it
 
+Open the [U.S. job openings forecast](https://aym404.github.io/SkillSignal/#openings) and choose **Refresh from BLS** to check the latest published month. This uses one public API request without an account or key. The offline edition uses a dated snapshot. [View a forecast screenshot](docs/openings.png).
+
+Use **Import data** with an Excel workbook, Word table, text PDF or CSV. See the [table guide](docs/guide.md#importing-a-table). Keep résumés in My Skills.
+
 On Overview, expand **Ask the market** and enter “Which skills are growing fastest in Karnataka for manufacturing?” Open [Regions](https://aym404.github.io/SkillSignal/?compare=#regions) for the full Indian demo. Choose all 28 states, the 8 union territories, or a custom comparison.
 
 Open the app in a browser or download SkillSignal.html using the links above. Extract any ZIP first. Double-click the file in a current desktop browser. On Windows choose Open with Edge. On macOS use `open SkillSignal.html`. On Linux use `xdg-open SkillSignal.html`.
@@ -27,7 +31,7 @@ Open the app in a browser or download SkillSignal.html using the links above. Ex
 ```mermaid
 graph LR
  Public[Public snapshots] --> App[Browser]
- CSV[Aggregate CSV or demo] --> App
+ CSV[Aggregate tables or demo] --> App
  App --> Reports[Market reports]
  Text[Redacted document] --> Local[Private tab memory]
  Local --> Plan[Career GPS]
@@ -45,7 +49,7 @@ npm run dev
 
 Run `npm test` and `npm run build` to create dist and SkillSignal.html. Run `npm run test:browser` with Edge or set BROWSER_CHANNEL to chrome. Use npm.cmd in Windows PowerShell if necessary.
 
-Push main or master to publish Pages. Select GitHub Actions in Pages settings if required. A v-prefixed tag publishes the HTML and ZIP. The scheduled Pages build refreshes public inputs monthly. Run `npm run refresh` and rebuild to update a local copy.
+Push main or master to publish Pages. Select GitHub Actions in Pages settings if required. A v-prefixed tag publishes the HTML and ZIP. Run `npm run refresh:jobs` for job openings alone. The scheduled Pages build refreshes public inputs monthly. Run `npm run refresh` and rebuild to update a local copy.
 
 ## Honest limitations
 
