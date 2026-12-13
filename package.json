@@ -19,7 +19,7 @@
     "fflate": "^0.8.4",
     "lucide-react": "^0.544.0",
     "papaparse": "^5.5.3",
-    "pdfjs-dist": "^5.4.624",
+    "pdfjs-dist": "^6.5.438",
     "react": "^19.1.1",
     "react-dom": "^19.1.1",
     "tesseract.js-core": "^6.1.2"
