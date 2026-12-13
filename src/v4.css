@@ -346,3 +346,18 @@ summary {
     grid-column: 1/-1;
   }
 }
+.ask.prose .examples,
+.ask.prose .answers,
+.ask.prose .answers ol {
+  margin-inline: 0;
+  padding-inline: 0;
+}
+.ask .answers p {
+  margin-inline: 0;
+}
+.ask .answers {
+  color: var(--ink);
+}
+.ask .answers li {
+  line-height: 1.5;
+}

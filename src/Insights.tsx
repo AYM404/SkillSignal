@@ -80,11 +80,14 @@ export function Scores({ input }: { input: Period[] }) {
 }
 export function Ask({ rows, data, scope }: { rows: RecordRow[]; data: RecordRow[]; scope: string }) {
   const [result, set] = useState<ReturnType<typeof ask>>()
-  const [question, type] = useState('')
-  const index = useMemo(() => marketIndex(data), [data])
+  const [question, setQuestion] = useState('')
+  const getIndex = useMemo(() => {
+    let index: ReturnType<typeof marketIndex> | undefined
+    return () => (index ??= marketIndex(data))
+  }, [data])
   function run(value: string) {
-    type(value)
-    set(ask(value, rows, index))
+    setQuestion(value)
+    set(ask(value, rows, getIndex()))
   }
   return (
     <details className="card prose ask">
@@ -109,7 +112,7 @@ export function Ask({ rows, data, scope }: { rows: RecordRow[]; data: RecordRow[
           name="ask"
           value={question}
           onChange={(e) => {
-            type(e.target.value)
+            setQuestion(e.target.value)
             set(undefined)
           }}
           aria-label="Market question"

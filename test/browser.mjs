@@ -141,6 +141,14 @@ try {
   await page.locator('.map-pane path').first().waitFor()
   assert.equal(await page.locator('.map-pane path[role=button]').count(), 36)
   assert.equal(await page.locator('tbody tr').count(), 36)
+  const names = await page.locator('.region-picks button').allTextContents()
+  assert.equal(names.length, 36)
+  for (const name of names) {
+    await button(name.trim()).click()
+    assert.equal(await page.locator('tbody tr').count(), 1)
+    assert.equal(await button('Compare ' + name.trim()).getAttribute('aria-pressed'), 'true')
+    await button(name.trim()).click()
+  }
   await button('All 28 states').click()
   assert.equal(await page.locator('tbody tr').count(), 28)
   await button('8 union territories').click()

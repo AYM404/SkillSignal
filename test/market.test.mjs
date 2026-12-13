@@ -122,7 +122,16 @@ test('market questions handle variants, grouping, comparisons, unavailable data 
   assert.equal(ask('Which state has the most demand for Python?', rows).dimension, 'region')
   assert.equal(ask('Top 5 skill gaps', rows).intent, 'Gap')
   assert.equal(ask('fastest growing skills', rows).intent, 'Growth')
-  assert.equal(ask('all states by demand', rows).list.length, 36)
+  assert.equal(ask('all states by demand', rows).list.length, 28)
+  assert.equal(ask('all union territories by demand', rows).list.length, 8)
+  assert.equal(ask('compare all regions', rows).list.length, 36)
+  assert.equal(
+    ask('What skills do I need to become a data scientist in Bangalore?', rows).list.length,
+    4,
+  )
+  assert.equal(ask('What are the most in-demand skills in India right now?', rows).list.length, 5)
+  assert.equal(ask('How much demand is there for Python in Tamil Nadu?', rows).list.length, 1)
+  assert.equal(ask('What are the top 5 emerging skills in AI?', rows).list.length, 5)
   assert.equal(ask('Top skills in Atlantis', rows).list.length, 0)
   assert.equal(ask('Python', parseCsv([header, valid].join('\n'))).list[0].demand, 200)
   assert(ask('SQL', parseCsv([header, valid].join('\n'))).error)

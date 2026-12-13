@@ -1,9 +1,11 @@
+import { territories } from './demo.ts'
 import { byName } from './catalog.ts'
 import { summaries, byTrend, gap, type RecordRow } from './market.ts'
 
 const fields = ['country', 'region', 'city', 'industry', 'occupation', 'skill'] as const
 type Field = (typeof fields)[number]
 const aliases: Record<string, string[]> = {
+  'Software Developer': ['software engineer', 'software engineers'],
   'AI Engineer': ['ai engineering'],
   Bengaluru: ['bangalore', 'blr'],
   Mumbai: ['bombay'],
@@ -27,7 +29,7 @@ const aliases: Record<string, string[]> = {
   Healthcare: ['health care'],
   'Cloud Computing': ['cloud'],
   'Machine Learning': ['ml'],
-  'LLM Applications': ['gen ai', 'ai', 'artificial intelligence'],
+  'LLM Applications': ['gen ai'],
   'United States': ['usa', 'us'],
   'United Kingdom': ['uk'],
 }
@@ -47,7 +49,14 @@ export function marketIndex(rows: RecordRow[]) {
     for (const r of rows) if (r[key]) labels.add(r[key]!)
     for (const value of labels) {
       const item = key === 'skill' ? byName.get(value) : undefined
-      for (const term of [value, ...(aliases[value] ?? []), ...(item?.aliases ?? []), item?.hi ?? '']) {
+      const plural = key === 'occupation' ? value + 's' : ''
+      for (const term of [
+        value,
+        plural,
+        ...(aliases[value] ?? []),
+        ...(item?.aliases ?? []),
+        item?.hi ?? '',
+      ]) {
         const label = norm(term)
         if (label && !phrases.has(label)) phrases.set(label, { key, value })
       }
@@ -55,6 +64,20 @@ export function marketIndex(rows: RecordRow[]) {
   }
   return [...phrases].sort(([a], [b]) => b.length - a.length)
 }
+
+// Supported English query grammar. Market labels are recognised first.
+const vocabulary = new Set(
+  `
+what where who why when how which is has have would does do there are can could i you we should tell give show list me please find want see know get current currently right now today present market labour labor job jobs openings
+growth grow growing grows grown rising rise rises increasing increase increased increases decline declines declining falling fall decreasing decrease losing gain gains gaining dropping drop shrinking emerging trend trends trending fast faster fastest
+demand demanded demands supply supplied shortage shortages gap gaps shortfall shortfalls deficit talent needed need needs hiring popular sought after available opportunities skilled skill skills set sets
+industries industry sector sectors state states region regions province provinces territory territories union cities city occupation occupations role roles
+highest largest larger biggest greatest best most more top rank ranked ranking compare comparison every all across vs versus and or of a an the from on by to at with between for in per indiawide data count counts number numbers high rate up down
+much many about learn learning become becoming required requirements work as be being my career strong strongest out looking people professionals employees
+`
+    .trim()
+    .split(/\s+/),
+)
 
 export function ask(text: string, rows: RecordRow[], index = marketIndex(rows)) {
   const q = norm(text.replace(/\bUP\b/g, 'U P').replace(/\bIT\b/g, 'technology'))
@@ -67,7 +90,10 @@ export function ask(text: string, rows: RecordRow[], index = marketIndex(rows)) 
     if (!hits.has(key)) hits.set(key, new Set())
     hits.get(key)!.add(value)
   }
+  const ai = /\b(ai|artificial intelligence)\b/.test(rest)
+  if (ai) rest = rest.replace(/\b(ai|artificial intelligence)\b/g, ' @ ')
   const filters = fields.flatMap((key) => [...(hits.get(key) ?? [])])
+  if (ai) filters.push('Data & AI family')
   const intent = /gap|shortage|shortfall|deficit|अंतर|कमी/.test(rest)
     ? 'Gap'
     : /declin|fall|shrink|drop|decreas|down|घट|गिर/.test(rest)
@@ -76,14 +102,14 @@ export function ask(text: string, rows: RecordRow[], index = marketIndex(rows)) 
         ? 'Growth'
         : /supply|supplied|available|आपूर्ति/.test(rest) && !/demand/.test(rest)
           ? 'Supply'
-          : /demand|top|popular|sought|need|hiring|opportunit|jobs?|skills?|rank|माँग|मांग|कौशल/.test(
+          : /demand|compare|states?|regions?|territories|cities|occupations?|roles?|top|popular|sought|need|hiring|opportunit|jobs?|skills?|rank|माँग|मांग|कौशल/.test(
                 rest,
               ) || filters.length
             ? 'Demand'
             : ''
   const dimension =
     (hits.get('region')?.size ?? 0) > 1 ||
-    (/\b(states?|regions?|territories|provinces?)\b|राज्य/.test(rest) && !hits.has('region'))
+    (/\b(states?|regions?|territor(?:y|ies)|provinces?)\b|राज्य/.test(rest) && !hits.has('region'))
       ? 'region'
       : (hits.get('city')?.size ?? 0) > 1 || (/\b(cities|city)\b/.test(rest) && !hits.has('city'))
         ? 'city'
@@ -94,21 +120,29 @@ export function ask(text: string, rows: RecordRow[], index = marketIndex(rows)) 
               (/\b(sectors?|industries|industry)\b/.test(rest) && !hits.has('industry'))
             ? 'industry'
             : 'skill'
+  const india = rows[0]?.country === 'India'
+  const stateOnly =
+    india && dimension === 'region' && /\bstates?\b/.test(rest) && !/\bterritor(y|ies)\b/.test(rest)
+  const utOnly =
+    india && dimension === 'region' && !/\bstates?\b/.test(rest) && /\bterritor(y|ies)\b/.test(rest)
+  if (stateOnly) filters.push('States only')
+  if (utOnly) filters.push('Union territories only')
   const fail = (error: string) => ({ intent, dimension, filters, list: [], error })
+
   if (!intent) return fail('Ask about demand, supply, growth, decline or a skill gap.')
   // Reject unsupported constraints instead of quietly returning national results.
   const unknown = rest
     .replace(/^[^@]*?\b(which|what|where|how)\b/, ' ')
-    .replace(
-      /\b(what|where|who|why|when|how|which|is|has|have|would|does|do|there|are|can|i|you|tell|us|give|show|list|me|please|find|want|see|know|get|current|currently|now|market|labour|job[s]?|openings|growth|grow\w*|ris\w*|increas\w*|declin\w*|fall\w*|decreas\w*|losing|gain\w*|drop\w*|shrink\w*|emerg\w*|trend\w*|fast\w*|demand\w*|supply|supplied|shortages?|gaps?|shortfalls?|deficit|talent|needed|needs?|hiring|popular|sought|after|available|opportunities|skilled|skills?|sets?|industries|industry|sectors?|states?|regions?|provinces?|territories|union|cities|city|occupations?|roles?|highest|larg\w*|biggest|greatest|best|most|more|top(?: *\d+)?|rank\w*|compare|comparison|every|all|across|vs|versus|and|or|of|a|an|the|from|on|by|to|at|with|between|for|in|per|indiawide|data|count[s]?|numbers?|high|rate|up|down)\b/g,
-      ' ',
-    )
-    .replace(/[@\s]/g, '')
-  if (/[a-z0-9]/i.test(unknown))
+    .replace(/\btop *\d+\b/g, ' ')
+    .split(/\s+/)
+    .some((word) => word && /[a-z0-9]/i.test(word) && !vocabulary.has(word))
+  if (unknown)
     return fail(
       'Unrecognised term. Use names from the filters or Skill explorer. Change country or time using the filters.',
     )
   const subset = rows.filter((r) => {
+    if ((stateOnly && territories.has(r.region)) || (utOnly && !territories.has(r.region))) return false
+    if (ai && byName.get(r.skill)?.family !== 'Data & AI') return false
     for (const [key, values] of hits) if (!values.has(r[key] ?? '')) return false
     return true
   })

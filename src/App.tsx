@@ -351,7 +351,9 @@ export function App() {
   )
   const skills = useMemo(() => summaries(rows, 'skill'), [rows])
   const regions = useMemo(() => summaries(rows, 'region'), [rows])
-  const selection = selected ?? regions.slice(0, 3).map((r) => r.name)
+  const selection =
+    selected?.filter((name) => regions.some((r) => r.name === name)) ??
+    regions.slice(0, 3).map((r) => r.name)
   const capacity = new globalThis.Map<string, number>()
   if (page === 'recommendations' || page === 'overview') {
     const latest = new globalThis.Map(skills.map((s) => [s.name, s.month] as const))

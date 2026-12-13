@@ -2,13 +2,13 @@
 
 [Open the live app](https://aym404.github.io/SkillSignal/) · [Demo script](docs/pitch.md) · [Evidence](docs/methodology.md) · [Security](SECURITY.md)
 
-The public deployment target is GitHub Pages. The standalone HTML works separately without a connection.
+The app is published on [GitHub Pages](https://aym404.github.io/SkillSignal/). A fresh browser loaded all nine views, ran a query and opened the [36-region comparison](https://aym404.github.io/SkillSignal/?compare=#regions). The comparison also reloaded offline after the cache was ready. The standalone HTML works separately without a connection.
 
 ## Regional and reliability checks
 
 - The illustrative India dataset covers all 28 states and 8 union territories. Select groups or individual regions. The national indicators in Global data remain separate.
 - Ask the market ranks measures across supported labels, explains unmatched constraints and accepts multiple locations. It uses local rules.
-- The 36-month demo contains 210,240 records stored in 5,840 compact series. The full CSV round trip is tested. Edge on this development machine reported 7.89 MiB of retained overview JavaScript heap before and 5.87 MiB after the change with forced garbage collection. This excludes browser overhead, external buffers and peak memory. Recheck with `node scripts/measure.mjs` after a build.
+- The 36-month demo contains 210,240 records stored in 5,840 compact series. The full CSV round trip is tested. Edge on this development machine reported 7.89 MiB of retained overview JavaScript heap before and 5.85 MiB after the change with forced garbage collection. This excludes browser overhead, external buffers and peak memory. Recheck with `node scripts/measure.mjs` after a build.
 - The automated browser checks cover all nine views, uploaded data, questions, mobile layouts, keyboard map selection, local documents, exports and offline use. They cannot guarantee availability on every network.
 
 ## Delivery checklist
