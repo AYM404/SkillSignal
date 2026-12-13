@@ -1,3 +1,4 @@
+import { byName } from './data/catalog'
 import { Context } from './Insights'
 import { useSetting } from './settings'
 import { Progress } from './Progress'
@@ -23,6 +24,8 @@ export function Personal({
   roles: string[]
   initialRole: string
 }) {
+  const [family, pickFamily] = useState('')
+  const [needle, searchNames] = useState('')
   const [role, setRole] = useState(initialRole)
   const skills = summaries(role ? rows.filter((r) => r.occupation === role) : rows, 'skill')
   const [done, setDone] = useState<string[]>([])
@@ -47,6 +50,8 @@ export function Personal({
   const [review, setReview] = useState(false)
   function clear() {
     controller.current?.abort()
+    pickFamily('')
+    searchNames('')
     setRole('')
     reset((k) => k + 1)
     suggest(null)
@@ -175,6 +180,17 @@ export function Personal({
           ]}
           onChange={setRole}
         />
+        {role && (
+          <button
+            className="button primary"
+            onClick={() => {
+              setReview(true)
+              requestAnimationFrame(() => document.getElementById('next-action')?.focus())
+            }}
+          >
+            {tr('Start my path', 'योजना शुरू करें')}
+          </button>
+        )}
       </section>
       <div className="personal-grid">
         <section className="card prose">
@@ -321,18 +337,47 @@ export function Personal({
               'कौशल चुनें या हटाएँ। उल्लेख से दक्षता प्रमाणित नहीं होती।',
             )}
           </p>
+          <div className="row4">
+            <input
+              autoComplete="off"
+              className="question"
+              aria-label="Find a skill"
+              placeholder={tr('Find a skill', 'कौशल खोजें')}
+              value={needle}
+              onChange={(e) => searchNames(e.target.value)}
+            />
+            <Select
+              label="Skill family"
+              value={family}
+              onChange={pickFamily}
+              options={[
+                ['', tr('All families', 'सभी समूह')],
+                ...[...new Set(names.map((n) => byName.get(n)?.family ?? 'Other'))]
+                  .sort()
+                  .map<[string, string]>((f) => [f, f]),
+              ]}
+            />
+          </div>
           <div className="picks">
-            {[...new Set([...mine, ...names])].map((name) => (
-              <button
-                key={name}
-                className="button"
-                aria-pressed={mine.includes(name)}
-                onClick={() => toggle(name)}
-              >
-                {mine.includes(name) && <Check size={14} />}
-                {name}
-              </button>
-            ))}
+            {[...new Set([...mine, ...names])]
+              .filter(
+                (n) =>
+                  (!family || family === (byName.get(n)?.family ?? 'Other')) &&
+                  [n, ...(byName.get(n)?.aliases ?? [])].some((v) =>
+                    v.toLowerCase().includes(needle.toLowerCase()),
+                  ),
+              )
+              .map((name) => (
+                <button
+                  key={name}
+                  className="button"
+                  aria-pressed={mine.includes(name)}
+                  onClick={() => toggle(name)}
+                >
+                  {mine.includes(name) && <Check size={14} />}
+                  {name}
+                </button>
+              ))}
           </div>
           {review && (
             <details open={!!ideas}>

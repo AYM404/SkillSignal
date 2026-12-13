@@ -1,19 +1,7 @@
+import { byName } from './catalog.ts'
 import reference from '../../public/data/reference.json' with { type: 'json' }
 const roles = Object.entries(reference.roles)
 const aliases: Record<string, string[]> = {
-  'Generative AI': ['genai', 'generative artificial intelligence', 'llms', 'llm', 'जनरेटिव एआई'],
-  'Cloud Computing': ['aws', 'azure', 'google cloud', 'gcp', 'cloud computing', 'क्लाउड कंप्यूटिंग'],
-  Cybersecurity: ['cyber security', 'information security', 'साइबर सुरक्षा'],
-  'Data Engineering': ['data engineer', 'etl', 'apache spark', 'data pipelines'],
-  'Data Analytics': ['data analysis', 'power bi', 'tableau', 'डेटा विश्लेषण'],
-  'Machine Learning': ['pytorch', 'scikit-learn', 'tensorflow', 'मशीन लर्निंग'],
-  Python: ['python3', 'पाइथन', 'पायथन'],
-  SQL: ['structured query language', 'mysql', 'postgresql', 'एसक्यूएल'],
-  JavaScript: ['js', 'जावास्क्रिप्ट'],
-  DevOps: ['ci/cd', 'kubernetes', 'docker'],
-  'UX Design': ['user experience', 'figma'],
-  CAD: ['autocad', 'computer aided design'],
-  'Digital Marketing': ['search engine optimization', 'seo'],
   'Oracle Java': ['java'],
   'Structured query language SQL': ['sql'],
   'Microsoft Excel': ['excel'],
@@ -38,7 +26,7 @@ const patterns = new Map<string, RegExp>()
 function has(text: string, name: string) {
   let re = patterns.get(name)
   if (!re) {
-    const synonyms = Object.hasOwn(aliases, name) ? aliases[name] : []
+    const synonyms = byName.get(name)?.aliases ?? (Object.hasOwn(aliases, name) ? aliases[name] : [])
     const phrases = [...(name === 'Go' ? [] : [name]), ...synonyms].map((s) =>
       s.replace(/[.*+?^$}{()|[\]\\]/g, '\\$&'),
     )
@@ -50,8 +38,22 @@ function has(text: string, name: string) {
 export function extract(text: string, skills: string[]) {
   const clean = text.normalize('NFKC').replace(/\s+/g, ' ')
   const detected = skills.filter((name) => has(clean, name))
+  for (const [parent, children] of [
+    ['Cloud Computing', ['AWS', 'Azure', 'Google Cloud']],
+    ['DevOps', ['Docker', 'Kubernetes', 'CI/CD']],
+    ['Data Analytics', ['Power BI', 'Tableau']],
+    ['Data Engineering', ['ETL']],
+  ] as const) {
+    if (
+      skills.includes(parent) &&
+      !detected.includes(parent) &&
+      children.some((c) => !skills.includes(c) && has(clean, c))
+    )
+      detected.push(parent)
+  }
+  const found = new Set(detected)
   const terms = tech.filter((name) => has(clean, name))
-  return { detected, terms }
+  return { detected: skills.filter((k) => found.has(k)), terms }
 }
 // Binary TF-IDF cosine retrieval from occupation skill sets. The query contains only known terms.
 export function nearest(terms: string[]) {

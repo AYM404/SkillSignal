@@ -1,8 +1,9 @@
+import { catalog } from './catalog.ts'
 import type { RecordRow } from './market.ts'
 
 // Each skill has an end-of-period volume weight, annual growth and supply ratio.
 const skills: [string, number, number, number][] = [
-  ['Generative AI', 18, 0.521, 0.47],
+  ['LLM Applications', 18, 0.521, 0.47],
   ['Cloud Computing', 15, 0.471, 0.64],
   ['Cybersecurity', 14, 0.437, 0.58],
   ['Data Engineering', 16, 0.403, 0.68],
@@ -47,6 +48,17 @@ const sectors: [string, string, number[]][] = [
   ['Energy', 'Energy Analyst', [18, 17, 7]],
 ]
 
+for (const item of catalog) {
+  if (!item.role || !item.industry) continue
+  const id = skills.length
+  skills.push([item.name, 4 + (id % 6), 0.04 + ((id * 17) % 34) / 100, 0.62 + (id % 12) * 0.04])
+  let group = sectors.find((r) => r[1] === item.role)
+  if (!group) {
+    group = [item.industry, item.role, []]
+    sectors.push(group)
+  }
+  group[2].push(id)
+}
 export const places: Record<string, string[][]> = {
   India: [
     ['Karnataka', 'Bengaluru'],

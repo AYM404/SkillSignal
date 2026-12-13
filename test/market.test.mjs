@@ -18,11 +18,11 @@ const demo = generateDemo()
 const header = 'month,region,industry,occupation,skill,demand,supply'
 const valid = '2026-11,"Delhi, NCR",Technology,Developer,Python,200,190'
 
-test('demo covers 36 months, eight regions, six industries and 24 skills', () => {
+test('demo covers 36 months, eight regions, eight industries and 120 skills', () => {
   assert.equal(series(demo).length, 36)
   assert.equal(unique(demo, 'region').length, 8)
-  assert.equal(unique(demo, 'industry').length, 6)
-  assert.equal(unique(demo, 'skill').length, 24)
+  assert.equal(unique(demo, 'industry').length, 8)
+  assert.equal(unique(demo, 'skill').length, 120)
   assert.deepEqual(parseCsv(toCsv(demo)), demo)
 })
 

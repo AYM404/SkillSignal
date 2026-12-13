@@ -59,7 +59,7 @@ export function semantic(text: string, names: string[]) {
     .slice(0, 5)
   const occupations = index
     .map(({ name, v }) => ({ name, score: dot(full, v) }))
-    .filter((v) => v.score >= 0.32)
+    .filter((v) => v.score >= 0.58)
     .sort((a, b) => b.score - a.score)
     .slice(0, 3)
   return { skills, occupations }

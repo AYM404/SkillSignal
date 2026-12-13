@@ -37,6 +37,8 @@ export function Roadmap({
 }) {
   const desired = skills.filter((s) => !known.includes(s.name)).map((s) => s.name)
   const plan = routeFor(role ? desired : desired.slice(0, 3), known)
+  const next = plan.find((v) => !done.includes(v))
+  const completed = plan.filter((v) => done.includes(v)).length
   if (!skills.length) return null
   const codes = [
     ...new Set(skills.map((s) => (Object.hasOwn(nco, s.name) ? nco[s.name] : '')).filter(Boolean)),
@@ -58,6 +60,25 @@ export function Roadmap({
           'पहले बुनियादी कौशल सीखें। अध्ययन सामग्री निःशुल्क है। प्रमाणपत्र और अतिरिक्त सेवाओं का शुल्क हो सकता है।',
         )}
       </p>
+      <div className="lesson" tabIndex={-1} id="next-action" aria-live="polite">
+        {next ? (
+          <>
+            <b>
+              {tr('Next action', 'अगला कदम')} · {next}
+            </b>
+            <Course name={next} />
+          </>
+        ) : (
+          tr('All planned steps complete', 'योजना पूरी हुई')
+        )}
+        {plan.length > 0 && (
+          <>
+            <progress aria-label="Learning progress" max={plan.length} value={completed} />
+            {Math.round((100 * completed) / plan.length)}% · {plan.length - completed}{' '}
+            {tr('steps remaining', 'चरण बाकी')}
+          </>
+        )}
+      </div>
       {plan.map((name, i) => {
         const skill = skills.find((s) => s.name === name)
         return (
@@ -77,6 +98,11 @@ export function Roadmap({
                   ? number(skill.demand) + ' ' + tr('demand', 'माँग')
                   : tr('Prerequisite', 'पूर्वापेक्षा')}
               </small>
+              <p>
+                {i === 0
+                  ? tr('Foundation · Allow 1–2 hours for practice', 'बुनियाद · अभ्यास के लिए 1–2 घंटे')
+                  : tr('Applied · Allow 2–4 hours for practice', 'अभ्यास · 2–4 घंटे')}
+              </p>
               <Course name={name} />
             </div>
           </div>

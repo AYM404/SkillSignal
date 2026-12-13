@@ -1,0 +1,1788 @@
+{
+  "version": 4,
+  "skills": [
+    {
+      "name": "LLM Applications",
+      "aliases": [
+        "generative ai",
+        "genai",
+        "llms",
+        "llm",
+        "जनरेटिव एआई"
+      ],
+      "family": "Data & AI",
+      "requires": [
+        "Machine Learning"
+      ],
+      "url": "https://github.com/microsoft/generative-ai-for-beginners",
+      "label": "Microsoft · Generative AI for Beginners",
+      "task": "Review grounding and grade sample answers against public sources.",
+      "hi": "सार्वजनिक स्रोतों से उत्तरों की जाँच करें।"
+    },
+    {
+      "name": "Machine Learning",
+      "aliases": [
+        "pytorch",
+        "scikit-learn",
+        "tensorflow",
+        "मशीन लर्निंग"
+      ],
+      "family": "Data & AI",
+      "requires": [
+        "Python",
+        "Data Analytics"
+      ],
+      "url": "https://developers.google.com/machine-learning/crash-course",
+      "label": "Google · Machine Learning Crash Course",
+      "task": "Compare a model with a baseline on unseen rows.",
+      "hi": "नए डेटा पर मॉडल और आधार का अंतर जाँचें।"
+    },
+    {
+      "name": "Python",
+      "aliases": [
+        "python3",
+        "पाइथन",
+        "पायथन"
+      ],
+      "family": "Software",
+      "requires": [],
+      "url": "https://www.nptel.ac.in/courses/106106182",
+      "label": "NPTEL · The Joy of Computing using Python",
+      "task": "Read a CSV and test a summary function.",
+      "hi": "CSV पढ़कर सारांश फ़ंक्शन की जाँच करें।",
+      "nco": "2514 · Application programming",
+      "related": "ESCO 2512.4 / SSC Q0508 / NSQF 3 (illustrative)"
+    },
+    {
+      "name": "Data Engineering",
+      "aliases": [
+        "data engineer",
+        "apache spark",
+        "data pipelines"
+      ],
+      "family": "Data & AI",
+      "requires": [
+        "SQL",
+        "Python"
+      ],
+      "url": "https://github.com/DataTalksClub/data-engineering-zoomcamp",
+      "label": "DataTalksClub · Data Engineering Zoomcamp",
+      "task": "Build a local import pipeline with duplicate checks.",
+      "hi": "डुप्लिकेट जाँच वाली स्थानीय डेटा प्रक्रिया बनाएँ।",
+      "nco": "2522.0100 · Database administrator"
+    },
+    {
+      "name": "SQL",
+      "aliases": [
+        "structured query language",
+        "mysql",
+        "postgresql",
+        "एसक्यूएल"
+      ],
+      "family": "Analytics",
+      "requires": [],
+      "url": "https://www.freecodecamp.org/learn/relational-database/",
+      "label": "freeCodeCamp · Relational Database",
+      "task": "Join two tables and verify totals.",
+      "hi": "दो तालिकाएँ जोड़कर योग जाँचें।",
+      "nco": "2522.0100 · Database administrator"
+    },
+    {
+      "name": "Cloud Computing",
+      "aliases": [
+        "cloud services",
+        "क्लाउड कंप्यूटिंग"
+      ],
+      "family": "Cloud",
+      "requires": [],
+      "url": "https://www.nptel.ac.in/courses/106105167",
+      "label": "NPTEL · Cloud Computing",
+      "task": "Sketch a resilient deployment and explain failure handling.",
+      "hi": "परिनियोजन का आरेख बनाएँ और विफलता का समाधान समझाएँ।",
+      "nco": "2523 · Computer network professionals"
+    },
+    {
+      "name": "DevOps",
+      "aliases": [
+        "dev ops"
+      ],
+      "family": "Cloud",
+      "requires": [
+        "Cloud Computing"
+      ],
+      "url": "https://github.com/skills/introduction-to-github",
+      "label": "GitHub Skills · Introduction to GitHub",
+      "task": "Put a sample app under version control and run its tests.",
+      "hi": "एक नमूना ऐप का संस्करण और परीक्षण सँभालें।",
+      "nco": "2523 · Computer network professionals"
+    },
+    {
+      "name": "Cybersecurity",
+      "aliases": [
+        "cyber security",
+        "information security",
+        "साइबर सुरक्षा"
+      ],
+      "family": "Trust",
+      "requires": [],
+      "url": "https://www.netacad.com/courses/introduction-to-cybersecurity",
+      "label": "Cisco · Introduction to Cybersecurity",
+      "task": "Create an account safety checklist.",
+      "hi": "खाता सुरक्षा की सूची बनाएँ।"
+    },
+    {
+      "name": "JavaScript",
+      "aliases": [
+        "js",
+        "जावास्क्रिप्ट"
+      ],
+      "family": "Software",
+      "requires": [],
+      "url": "https://developer.mozilla.org/en-US/docs/Learn_web_development/Core/Scripting",
+      "label": "MDN · JavaScript",
+      "task": "Build an accessible search form with validation.",
+      "hi": "सुगम खोज फ़ॉर्म बनाएँ और इनपुट जाँचें।",
+      "nco": "2513.0101 · Web developer"
+    },
+    {
+      "name": "Technical Support",
+      "aliases": [
+        "IT support"
+      ],
+      "family": "Service",
+      "requires": [],
+      "url": "https://learn.microsoft.com/en-us/troubleshoot/windows-client/",
+      "label": "Microsoft Learn · Windows troubleshooting",
+      "task": "Draft a help article for a sample display issue.",
+      "hi": "डिस्प्ले समस्या के उदाहरण पर सहायता लेख लिखें।",
+      "nco": "3512 · ICT support"
+    },
+    {
+      "name": "Risk Analysis",
+      "aliases": [
+        "risk assessment"
+      ],
+      "family": "Business",
+      "requires": [
+        "Data Analytics"
+      ],
+      "url": "https://www.open.edu/openlearn/money-business/understanding-and-managing-risk/content-section-0",
+      "label": "OpenLearn · Understanding and managing risk",
+      "task": "Build a risk register for a student project.",
+      "hi": "छात्र परियोजना के लिए जोखिमों की सूची बनाएँ।",
+      "nco": "2413 · Financial analysis"
+    },
+    {
+      "name": "Financial Modelling",
+      "aliases": [
+        "financial modeling"
+      ],
+      "family": "Business",
+      "requires": [
+        "Data Analytics"
+      ],
+      "url": "https://ocw.mit.edu/courses/15-401-finance-theory-i-fall-2008/resources/present-value-relations/",
+      "label": "MIT OpenCourseWare · Finance Theory I",
+      "task": "Model the present value of a fictional project in a spreadsheet.",
+      "hi": "स्प्रेडशीट में काल्पनिक परियोजना का वर्तमान मूल्य निकालें।",
+      "nco": "2413 · Financial analysis"
+    },
+    {
+      "name": "Data Analytics",
+      "aliases": [
+        "data analysis",
+        "डेटा विश्लेषण"
+      ],
+      "family": "Analytics",
+      "requires": [
+        "SQL"
+      ],
+      "url": "https://www.kaggle.com/learn/pandas",
+      "label": "Kaggle · Pandas",
+      "task": "Clean public data and explain three findings.",
+      "hi": "सार्वजनिक डेटा साफ़ करें और तीन निष्कर्ष समझाएँ।"
+    },
+    {
+      "name": "Industrial Automation",
+      "aliases": [
+        "process automation"
+      ],
+      "family": "Engineering",
+      "requires": [
+        "Quality Control"
+      ],
+      "url": "https://nptel.ac.in/courses/108105063",
+      "label": "NPTEL · Industrial Automation and Control",
+      "task": "Explain a feedback loop using a simulated process.",
+      "hi": "सिमुलेशन के ज़रिये फ़ीडबैक चक्र समझाएँ।"
+    },
+    {
+      "name": "CAD",
+      "aliases": [
+        "autocad",
+        "computer aided design"
+      ],
+      "family": "Engineering",
+      "requires": [],
+      "url": "https://wiki.freecad.org/Tutorials",
+      "label": "FreeCAD · Tutorials",
+      "task": "Model and dimension a storage box.",
+      "hi": "भंडारण डिब्बे का मॉडल बनाएँ और माप लिखें।",
+      "nco": "3118 · Drafting"
+    },
+    {
+      "name": "Quality Control",
+      "aliases": [
+        "quality inspection"
+      ],
+      "family": "Trades",
+      "requires": [],
+      "url": "https://www.itl.nist.gov/div898/handbook/toolaids/pff/pmc.pdf",
+      "label": "NIST · Process monitoring handbook",
+      "task": "Plot a control chart for simulated production counts.",
+      "hi": "काल्पनिक उत्पादन के आँकड़ों का नियंत्रण चार्ट बनाएँ।"
+    },
+    {
+      "name": "Supply Chain Planning",
+      "aliases": [
+        "supply chain management"
+      ],
+      "family": "Operations",
+      "requires": [
+        "Inventory Management"
+      ],
+      "url": "https://ocw.mit.edu/courses/15-772j-d-lab-supply-chains-fall-2014/pages/lecture-notes/",
+      "label": "MIT OpenCourseWare · D-Lab Supply Chains",
+      "task": "Map a supply chain and flag its bottlenecks.",
+      "hi": "आपूर्ति शृंखला का नक्शा बनाएँ और बाधाएँ खोजें।"
+    },
+    {
+      "name": "Inventory Management",
+      "aliases": [
+        "stock control"
+      ],
+      "family": "Operations",
+      "requires": [],
+      "url": "https://ocw.mit.edu/courses/15-760a-operations-management-spring-2002/pages/lecture-notes/",
+      "label": "MIT OpenCourseWare · Operations Management",
+      "task": "Estimate reorder points for a mock shop.",
+      "hi": "काल्पनिक दुकान में फिर से ऑर्डर करने का स्तर तय करें।",
+      "nco": "4321.0103 · Inventory management"
+    },
+    {
+      "name": "Digital Marketing",
+      "aliases": [
+        "seo",
+        "search engine optimization"
+      ],
+      "family": "Business",
+      "requires": [],
+      "url": "https://academy.hubspot.com/courses/digital-marketing",
+      "label": "HubSpot Academy · Digital Marketing",
+      "task": "Draft a content calendar and measurement plan.",
+      "hi": "सामग्री कैलेंडर और मूल्यांकन योजना बनाएँ।",
+      "nco": "2431 · Marketing and advertising"
+    },
+    {
+      "name": "UX Design",
+      "aliases": [
+        "user experience",
+        "figma"
+      ],
+      "family": "Software",
+      "requires": [],
+      "url": "https://www.w3.org/WAI/courses/foundations-course/",
+      "label": "W3C · Digital Accessibility Foundations",
+      "task": "Review a page using keyboard navigation.",
+      "hi": "कीबोर्ड से एक पेज की जाँच करें।",
+      "nco": "2513.0201 · User interface development"
+    },
+    {
+      "name": "Health Informatics",
+      "aliases": [
+        "clinical informatics"
+      ],
+      "family": "Healthcare",
+      "requires": [
+        "Data Analytics"
+      ],
+      "url": "https://fhir.hl7.org/fhir/overview.html",
+      "label": "HL7 · FHIR overview",
+      "task": "Diagram a fictional exchange using public examples only.",
+      "hi": "केवल सार्वजनिक उदाहरणों से काल्पनिक डेटा विनिमय का आरेख बनाएँ।",
+      "nco": "3252 · Health records"
+    },
+    {
+      "name": "Medical Coding",
+      "aliases": [
+        "diagnostic coding"
+      ],
+      "family": "Healthcare",
+      "requires": [],
+      "url": "https://www.cdc.gov/nchs/icd/icd-10-cm/",
+      "label": "CDC · ICD-10-CM reference",
+      "task": "Explore the US code hierarchy. Check the system used in your country.",
+      "hi": "अमेरिकी कोड संरचना का अध्ययन करें और अपने देश की प्रणाली जाँचें।",
+      "nco": "3252 · Health records"
+    },
+    {
+      "name": "Solar Installation",
+      "aliases": [
+        "solar pv"
+      ],
+      "family": "Sustainability",
+      "requires": [],
+      "url": "https://www.energy.gov/cmei/systems/solar-photovoltaic-system-design-basics",
+      "label": "US DOE · Solar photovoltaic system design basics",
+      "task": "Label a system diagram. Practical work requires qualified supervision.",
+      "hi": "प्रणाली का नामांकित आरेख बनाएँ। व्यावहारिक काम केवल योग्य निरीक्षण में करें।"
+    },
+    {
+      "name": "Energy Auditing",
+      "aliases": [
+        "energy audit"
+      ],
+      "family": "Sustainability",
+      "requires": [
+        "Data Analytics"
+      ],
+      "url": "https://www.energy.gov/sites/prod/files/guide_to_home_energy_assessments.pdf",
+      "label": "US DOE · Home energy assessments",
+      "task": "Compare sample monthly usage and outline an assessment.",
+      "hi": "मासिक खपत के उदाहरणों की तुलना करके आकलन की रूपरेखा बनाएँ।"
+    },
+    {
+      "name": "Prompt Engineering",
+      "aliases": [
+        "prompt design"
+      ],
+      "family": "Data & AI",
+      "industry": "Technology",
+      "role": "AI Applications Developer",
+      "requires": [
+        "LLM Applications"
+      ],
+      "url": "https://github.com/microsoft/generative-ai-for-beginners",
+      "task": "Prompt Engineering · Build a small example with public data and measure two mistakes.",
+      "hi": "Prompt Engineering · एक काल्पनिक उदाहरण बनाएँ और अपने काम की समीक्षा कराएँ।"
+    },
+    {
+      "name": "RAG",
+      "aliases": [
+        "retrieval augmented generation"
+      ],
+      "family": "Data & AI",
+      "industry": "Technology",
+      "role": "AI Applications Developer",
+      "requires": [
+        "LLM Applications"
+      ],
+      "url": "https://github.com/microsoft/generative-ai-for-beginners",
+      "task": "RAG · Build a small example with public data and measure two mistakes.",
+      "hi": "RAG · एक काल्पनिक उदाहरण बनाएँ और अपने काम की समीक्षा कराएँ।"
+    },
+    {
+      "name": "MLOps",
+      "aliases": [
+        "machine learning operations"
+      ],
+      "family": "Data & AI",
+      "industry": "Technology",
+      "role": "AI Applications Developer",
+      "requires": [
+        "Python"
+      ],
+      "url": "https://developers.google.com/machine-learning/crash-course",
+      "task": "MLOps · Build a small example with public data and measure two mistakes.",
+      "hi": "MLOps · एक काल्पनिक उदाहरण बनाएँ और अपने काम की समीक्षा कराएँ।"
+    },
+    {
+      "name": "Computer Vision",
+      "aliases": [
+        "image recognition"
+      ],
+      "family": "Data & AI",
+      "industry": "Technology",
+      "role": "AI Applications Developer",
+      "requires": [
+        "Python"
+      ],
+      "url": "https://developers.google.com/machine-learning/crash-course",
+      "task": "Computer Vision · Build a small example with public data and measure two mistakes.",
+      "hi": "Computer Vision · एक काल्पनिक उदाहरण बनाएँ और अपने काम की समीक्षा कराएँ।"
+    },
+    {
+      "name": "Natural Language Processing",
+      "aliases": [
+        "NLP"
+      ],
+      "family": "Data & AI",
+      "industry": "Technology",
+      "role": "AI Applications Developer",
+      "requires": [
+        "Python"
+      ],
+      "url": "https://developers.google.com/machine-learning/crash-course",
+      "task": "Natural Language Processing · Build a small example with public data and measure two mistakes.",
+      "hi": "Natural Language Processing · एक काल्पनिक उदाहरण बनाएँ और अपने काम की समीक्षा कराएँ।"
+    },
+    {
+      "name": "Deep Learning",
+      "aliases": [
+        "neural networks"
+      ],
+      "family": "Data & AI",
+      "industry": "Technology",
+      "role": "AI Applications Developer",
+      "requires": [
+        "Python"
+      ],
+      "url": "https://developers.google.com/machine-learning/crash-course",
+      "task": "Deep Learning · Build a small example with public data and measure two mistakes.",
+      "hi": "Deep Learning · एक काल्पनिक उदाहरण बनाएँ और अपने काम की समीक्षा कराएँ।"
+    },
+    {
+      "name": "Model Evaluation",
+      "aliases": [
+        "model validation"
+      ],
+      "family": "Data & AI",
+      "industry": "Technology",
+      "role": "AI Applications Developer",
+      "requires": [
+        "Python"
+      ],
+      "url": "https://developers.google.com/machine-learning/crash-course",
+      "task": "Model Evaluation · Build a small example with public data and measure two mistakes.",
+      "hi": "Model Evaluation · एक काल्पनिक उदाहरण बनाएँ और अपने काम की समीक्षा कराएँ।"
+    },
+    {
+      "name": "Feature Engineering",
+      "aliases": [
+        "feature extraction"
+      ],
+      "family": "Data & AI",
+      "industry": "Technology",
+      "role": "AI Applications Developer",
+      "requires": [
+        "Python"
+      ],
+      "url": "https://developers.google.com/machine-learning/crash-course",
+      "task": "Feature Engineering · Build a small example with public data and measure two mistakes.",
+      "hi": "Feature Engineering · एक काल्पनिक उदाहरण बनाएँ और अपने काम की समीक्षा कराएँ।"
+    },
+    {
+      "name": "Power BI",
+      "aliases": [
+        "powerbi"
+      ],
+      "family": "Analytics",
+      "industry": "Financial Services",
+      "role": "Business Analyst",
+      "requires": [
+        "Excel"
+      ],
+      "url": "https://learn.microsoft.com/en-us/training/powerplatform/power-bi/",
+      "task": "Power BI · Reconcile two summaries and explain discrepancies in a dashboard.",
+      "hi": "Power BI · एक काल्पनिक उदाहरण बनाएँ और अपने काम की समीक्षा कराएँ।"
+    },
+    {
+      "name": "Tableau",
+      "aliases": [
+        "tableau desktop"
+      ],
+      "family": "Analytics",
+      "industry": "Financial Services",
+      "role": "Business Analyst",
+      "requires": [
+        "Excel"
+      ],
+      "url": "https://www.open.edu/openlearn/",
+      "task": "Tableau · Reconcile two summaries and explain discrepancies in a dashboard.",
+      "hi": "Tableau · एक काल्पनिक उदाहरण बनाएँ और अपने काम की समीक्षा कराएँ।"
+    },
+    {
+      "name": "Excel",
+      "aliases": [
+        "Microsoft Excel"
+      ],
+      "family": "Analytics",
+      "industry": "Financial Services",
+      "role": "Business Analyst",
+      "requires": [],
+      "url": "https://www.open.edu/openlearn/",
+      "task": "Excel · Reconcile two summaries and explain discrepancies in a dashboard.",
+      "hi": "Excel · एक काल्पनिक उदाहरण बनाएँ और अपने काम की समीक्षा कराएँ।"
+    },
+    {
+      "name": "Statistics",
+      "aliases": [
+        "statistical analysis"
+      ],
+      "family": "Analytics",
+      "industry": "Financial Services",
+      "role": "Business Analyst",
+      "requires": [
+        "Excel"
+      ],
+      "url": "https://www.open.edu/openlearn/",
+      "task": "Statistics · Reconcile two summaries and explain discrepancies in a dashboard.",
+      "hi": "Statistics · एक काल्पनिक उदाहरण बनाएँ और अपने काम की समीक्षा कराएँ।"
+    },
+    {
+      "name": "Data Visualisation",
+      "aliases": [
+        "data visualization"
+      ],
+      "family": "Analytics",
+      "industry": "Financial Services",
+      "role": "Business Analyst",
+      "requires": [
+        "Excel"
+      ],
+      "url": "https://learn.microsoft.com/en-us/training/powerplatform/power-bi/",
+      "task": "Data Visualisation · Reconcile two summaries and explain discrepancies in a dashboard.",
+      "hi": "Data Visualisation · एक काल्पनिक उदाहरण बनाएँ और अपने काम की समीक्षा कराएँ।"
+    },
+    {
+      "name": "Data Cleaning",
+      "aliases": [
+        "data wrangling"
+      ],
+      "family": "Analytics",
+      "industry": "Financial Services",
+      "role": "Business Analyst",
+      "requires": [
+        "Excel"
+      ],
+      "url": "https://learn.microsoft.com/en-us/training/powerplatform/power-bi/",
+      "task": "Data Cleaning · Reconcile two summaries and explain discrepancies in a dashboard.",
+      "hi": "Data Cleaning · एक काल्पनिक उदाहरण बनाएँ और अपने काम की समीक्षा कराएँ।"
+    },
+    {
+      "name": "Forecasting",
+      "aliases": [
+        "time series analysis"
+      ],
+      "family": "Analytics",
+      "industry": "Financial Services",
+      "role": "Business Analyst",
+      "requires": [
+        "Excel"
+      ],
+      "url": "https://learn.microsoft.com/en-us/training/powerplatform/power-bi/",
+      "task": "Forecasting · Reconcile two summaries and explain discrepancies in a dashboard.",
+      "hi": "Forecasting · एक काल्पनिक उदाहरण बनाएँ और अपने काम की समीक्षा कराएँ।"
+    },
+    {
+      "name": "ETL",
+      "aliases": [
+        "extract transform load"
+      ],
+      "family": "Analytics",
+      "industry": "Financial Services",
+      "role": "Business Analyst",
+      "requires": [
+        "Excel"
+      ],
+      "url": "https://www.open.edu/openlearn/",
+      "task": "ETL · Reconcile two summaries and explain discrepancies in a dashboard.",
+      "hi": "ETL · एक काल्पनिक उदाहरण बनाएँ और अपने काम की समीक्षा कराएँ।"
+    },
+    {
+      "name": "Java",
+      "aliases": [
+        "core java"
+      ],
+      "family": "Software",
+      "industry": "Technology",
+      "role": "Application Developer",
+      "requires": [
+        "Testing and QA"
+      ],
+      "url": "https://dev.java/learn/",
+      "task": "Java · Write one working example and document a failing test.",
+      "hi": "Java · एक काल्पनिक उदाहरण बनाएँ और अपने काम की समीक्षा कराएँ।"
+    },
+    {
+      "name": "C++",
+      "aliases": [
+        "cpp"
+      ],
+      "family": "Software",
+      "industry": "Technology",
+      "role": "Application Developer",
+      "requires": [
+        "Testing and QA"
+      ],
+      "url": "https://www.learncpp.com/",
+      "task": "C++ · Write one working example and document a failing test.",
+      "hi": "C++ · एक काल्पनिक उदाहरण बनाएँ और अपने काम की समीक्षा कराएँ।"
+    },
+    {
+      "name": "React",
+      "aliases": [
+        "reactjs",
+        "react.js"
+      ],
+      "family": "Software",
+      "industry": "Technology",
+      "role": "Application Developer",
+      "requires": [
+        "Testing and QA"
+      ],
+      "url": "https://react.dev/learn",
+      "task": "React · Write one working example and document a failing test.",
+      "hi": "React · एक काल्पनिक उदाहरण बनाएँ और अपने काम की समीक्षा कराएँ।"
+    },
+    {
+      "name": "Node.js",
+      "aliases": [
+        "nodejs"
+      ],
+      "family": "Software",
+      "industry": "Technology",
+      "role": "Application Developer",
+      "requires": [
+        "Testing and QA"
+      ],
+      "url": "https://nodejs.org/en/learn",
+      "task": "Node.js · Write one working example and document a failing test.",
+      "hi": "Node.js · एक काल्पनिक उदाहरण बनाएँ और अपने काम की समीक्षा कराएँ।"
+    },
+    {
+      "name": "API Design",
+      "aliases": [
+        "rest api",
+        "restful services"
+      ],
+      "family": "Software",
+      "industry": "Technology",
+      "role": "Application Developer",
+      "requires": [
+        "Testing and QA"
+      ],
+      "url": "https://developer.mozilla.org/en-US/docs/Learn_web_development",
+      "task": "API Design · Write one working example and document a failing test.",
+      "hi": "API Design · एक काल्पनिक उदाहरण बनाएँ और अपने काम की समीक्षा कराएँ।"
+    },
+    {
+      "name": "Testing and QA",
+      "aliases": [
+        "software testing",
+        "quality assurance"
+      ],
+      "family": "Software",
+      "industry": "Technology",
+      "role": "Application Developer",
+      "requires": [],
+      "url": "https://developer.mozilla.org/en-US/docs/Learn_web_development",
+      "task": "Testing and QA · Write one working example and document a failing test.",
+      "hi": "Testing and QA · एक काल्पनिक उदाहरण बनाएँ और अपने काम की समीक्षा कराएँ।"
+    },
+    {
+      "name": "TypeScript",
+      "aliases": [
+        "typescript programming"
+      ],
+      "family": "Software",
+      "industry": "Technology",
+      "role": "Application Developer",
+      "requires": [
+        "Testing and QA"
+      ],
+      "url": "https://developer.mozilla.org/en-US/docs/Learn_web_development",
+      "task": "TypeScript · Write one working example and document a failing test.",
+      "hi": "TypeScript · एक काल्पनिक उदाहरण बनाएँ और अपने काम की समीक्षा कराएँ।"
+    },
+    {
+      "name": "HTML",
+      "aliases": [
+        "html5"
+      ],
+      "family": "Software",
+      "industry": "Technology",
+      "role": "Application Developer",
+      "requires": [
+        "Testing and QA"
+      ],
+      "url": "https://developer.mozilla.org/en-US/docs/Learn_web_development",
+      "task": "HTML · Write one working example and document a failing test.",
+      "hi": "HTML · एक काल्पनिक उदाहरण बनाएँ और अपने काम की समीक्षा कराएँ।"
+    },
+    {
+      "name": "CSS",
+      "aliases": [
+        "css3"
+      ],
+      "family": "Software",
+      "industry": "Technology",
+      "role": "Application Developer",
+      "requires": [
+        "Testing and QA"
+      ],
+      "url": "https://developer.mozilla.org/en-US/docs/Learn_web_development",
+      "task": "CSS · Write one working example and document a failing test.",
+      "hi": "CSS · एक काल्पनिक उदाहरण बनाएँ और अपने काम की समीक्षा कराएँ।"
+    },
+    {
+      "name": "Git",
+      "aliases": [
+        "version control"
+      ],
+      "family": "Software",
+      "industry": "Technology",
+      "role": "Application Developer",
+      "requires": [
+        "Testing and QA"
+      ],
+      "url": "https://developer.mozilla.org/en-US/docs/Learn_web_development",
+      "task": "Git · Write one working example and document a failing test.",
+      "hi": "Git · एक काल्पनिक उदाहरण बनाएँ और अपने काम की समीक्षा कराएँ।"
+    },
+    {
+      "name": "Android Development",
+      "aliases": [
+        "android apps"
+      ],
+      "family": "Software",
+      "industry": "Technology",
+      "role": "Application Developer",
+      "requires": [
+        "Testing and QA"
+      ],
+      "url": "https://developer.mozilla.org/en-US/docs/Learn_web_development",
+      "task": "Android Development · Write one working example and document a failing test.",
+      "hi": "Android Development · एक काल्पनिक उदाहरण बनाएँ और अपने काम की समीक्षा कराएँ।"
+    },
+    {
+      "name": "Database Design",
+      "aliases": [
+        "database modelling"
+      ],
+      "family": "Software",
+      "industry": "Technology",
+      "role": "Application Developer",
+      "requires": [
+        "Testing and QA"
+      ],
+      "url": "https://developer.mozilla.org/en-US/docs/Learn_web_development",
+      "task": "Database Design · Write one working example and document a failing test.",
+      "hi": "Database Design · एक काल्पनिक उदाहरण बनाएँ और अपने काम की समीक्षा कराएँ।"
+    },
+    {
+      "name": "Kubernetes",
+      "aliases": [
+        "k8s"
+      ],
+      "family": "Cloud",
+      "industry": "Technology",
+      "role": "Platform Engineer",
+      "requires": [
+        "Docker"
+      ],
+      "url": "https://kubernetes.io/docs/tutorials/",
+      "task": "Kubernetes · Diagram an example deployment and identify a reliability tradeoff.",
+      "hi": "Kubernetes · एक काल्पनिक उदाहरण बनाएँ और अपने काम की समीक्षा कराएँ।"
+    },
+    {
+      "name": "Docker",
+      "aliases": [
+        "docker containers"
+      ],
+      "family": "Cloud",
+      "industry": "Technology",
+      "role": "Platform Engineer",
+      "requires": [
+        "Linux"
+      ],
+      "url": "https://kubernetes.io/docs/tutorials/",
+      "task": "Docker · Diagram an example deployment and identify a reliability tradeoff.",
+      "hi": "Docker · एक काल्पनिक उदाहरण बनाएँ और अपने काम की समीक्षा कराएँ।"
+    },
+    {
+      "name": "AWS",
+      "aliases": [
+        "amazon web services"
+      ],
+      "family": "Cloud",
+      "industry": "Technology",
+      "role": "Platform Engineer",
+      "requires": [
+        "Linux"
+      ],
+      "url": "https://www.nptel.ac.in/courses/106105167",
+      "task": "AWS · Diagram an example deployment and identify a reliability tradeoff.",
+      "hi": "AWS · एक काल्पनिक उदाहरण बनाएँ और अपने काम की समीक्षा कराएँ।"
+    },
+    {
+      "name": "Azure",
+      "aliases": [
+        "microsoft azure"
+      ],
+      "family": "Cloud",
+      "industry": "Technology",
+      "role": "Platform Engineer",
+      "requires": [
+        "Linux"
+      ],
+      "url": "https://www.nptel.ac.in/courses/106105167",
+      "task": "Azure · Diagram an example deployment and identify a reliability tradeoff.",
+      "hi": "Azure · एक काल्पनिक उदाहरण बनाएँ और अपने काम की समीक्षा कराएँ।"
+    },
+    {
+      "name": "Google Cloud",
+      "aliases": [
+        "GCP"
+      ],
+      "family": "Cloud",
+      "industry": "Technology",
+      "role": "Platform Engineer",
+      "requires": [
+        "Linux"
+      ],
+      "url": "https://www.nptel.ac.in/courses/106105167",
+      "task": "Google Cloud · Diagram an example deployment and identify a reliability tradeoff.",
+      "hi": "Google Cloud · एक काल्पनिक उदाहरण बनाएँ और अपने काम की समीक्षा कराएँ।"
+    },
+    {
+      "name": "Linux",
+      "aliases": [
+        "linux administration"
+      ],
+      "family": "Cloud",
+      "industry": "Technology",
+      "role": "Platform Engineer",
+      "requires": [],
+      "url": "https://kubernetes.io/docs/tutorials/",
+      "task": "Linux · Diagram an example deployment and identify a reliability tradeoff.",
+      "hi": "Linux · एक काल्पनिक उदाहरण बनाएँ और अपने काम की समीक्षा कराएँ।"
+    },
+    {
+      "name": "Terraform",
+      "aliases": [
+        "infrastructure as code"
+      ],
+      "family": "Cloud",
+      "industry": "Technology",
+      "role": "Platform Engineer",
+      "requires": [
+        "Linux"
+      ],
+      "url": "https://kubernetes.io/docs/tutorials/",
+      "task": "Terraform · Diagram an example deployment and identify a reliability tradeoff.",
+      "hi": "Terraform · एक काल्पनिक उदाहरण बनाएँ और अपने काम की समीक्षा कराएँ।"
+    },
+    {
+      "name": "CI/CD",
+      "aliases": [
+        "continuous integration"
+      ],
+      "family": "Cloud",
+      "industry": "Technology",
+      "role": "Platform Engineer",
+      "requires": [
+        "Linux"
+      ],
+      "url": "https://kubernetes.io/docs/tutorials/",
+      "task": "CI/CD · Diagram an example deployment and identify a reliability tradeoff.",
+      "hi": "CI/CD · एक काल्पनिक उदाहरण बनाएँ और अपने काम की समीक्षा कराएँ।"
+    },
+    {
+      "name": "Cloud Security",
+      "aliases": [
+        "cloud protection"
+      ],
+      "family": "Trust",
+      "industry": "Technology",
+      "role": "Compliance Analyst",
+      "requires": [
+        "Data Privacy"
+      ],
+      "url": "https://www.nist.gov/privacy-framework",
+      "task": "Cloud Security · Classify data fields in a fictional process and justify one safeguard.",
+      "hi": "Cloud Security · एक काल्पनिक उदाहरण बनाएँ और अपने काम की समीक्षा कराएँ।"
+    },
+    {
+      "name": "Data Privacy",
+      "aliases": [
+        "DPDP Act",
+        "data protection"
+      ],
+      "family": "Trust",
+      "industry": "Technology",
+      "role": "Compliance Analyst",
+      "requires": [],
+      "url": "https://www.nist.gov/privacy-framework",
+      "task": "Data Privacy · Classify data fields in a fictional process and justify one safeguard.",
+      "hi": "Data Privacy · एक काल्पनिक उदाहरण बनाएँ और अपने काम की समीक्षा कराएँ।"
+    },
+    {
+      "name": "Risk and Compliance",
+      "aliases": [
+        "GRC",
+        "regulatory compliance"
+      ],
+      "family": "Trust",
+      "industry": "Technology",
+      "role": "Compliance Analyst",
+      "requires": [
+        "Data Privacy"
+      ],
+      "url": "https://www.nist.gov/privacy-framework",
+      "task": "Risk and Compliance · Classify data fields in a fictional process and justify one safeguard.",
+      "hi": "Risk and Compliance · एक काल्पनिक उदाहरण बनाएँ और अपने काम की समीक्षा कराएँ।"
+    },
+    {
+      "name": "Identity Management",
+      "aliases": [
+        "access management"
+      ],
+      "family": "Trust",
+      "industry": "Technology",
+      "role": "Compliance Analyst",
+      "requires": [
+        "Data Privacy"
+      ],
+      "url": "https://www.nist.gov/privacy-framework",
+      "task": "Identity Management · Classify data fields in a fictional process and justify one safeguard.",
+      "hi": "Identity Management · एक काल्पनिक उदाहरण बनाएँ और अपने काम की समीक्षा कराएँ।"
+    },
+    {
+      "name": "Audit Controls",
+      "aliases": [
+        "internal control"
+      ],
+      "family": "Trust",
+      "industry": "Technology",
+      "role": "Compliance Analyst",
+      "requires": [
+        "Data Privacy"
+      ],
+      "url": "https://www.nist.gov/privacy-framework",
+      "task": "Audit Controls · Classify data fields in a fictional process and justify one safeguard.",
+      "hi": "Audit Controls · एक काल्पनिक उदाहरण बनाएँ और अपने काम की समीक्षा कराएँ।"
+    },
+    {
+      "name": "Embedded Systems",
+      "aliases": [
+        "embedded software"
+      ],
+      "family": "Engineering",
+      "industry": "Manufacturing",
+      "role": "Product Engineer",
+      "requires": [
+        "CAD"
+      ],
+      "url": "https://ocw.mit.edu/",
+      "task": "Embedded Systems · Prepare a simulated design review and label inputs and constraints.",
+      "hi": "Embedded Systems · एक काल्पनिक उदाहरण बनाएँ और अपने काम की समीक्षा कराएँ।"
+    },
+    {
+      "name": "IoT",
+      "aliases": [
+        "internet of things"
+      ],
+      "family": "Engineering",
+      "industry": "Manufacturing",
+      "role": "Product Engineer",
+      "requires": [
+        "CAD"
+      ],
+      "url": "https://ocw.mit.edu/",
+      "task": "IoT · Prepare a simulated design review and label inputs and constraints.",
+      "hi": "IoT · एक काल्पनिक उदाहरण बनाएँ और अपने काम की समीक्षा कराएँ।"
+    },
+    {
+      "name": "Robotics",
+      "aliases": [
+        "industrial robots"
+      ],
+      "family": "Engineering",
+      "industry": "Manufacturing",
+      "role": "Product Engineer",
+      "requires": [
+        "CAD"
+      ],
+      "url": "https://ocw.mit.edu/",
+      "task": "Robotics · Prepare a simulated design review and label inputs and constraints.",
+      "hi": "Robotics · एक काल्पनिक उदाहरण बनाएँ और अपने काम की समीक्षा कराएँ।"
+    },
+    {
+      "name": "EV Systems",
+      "aliases": [
+        "electric vehicles"
+      ],
+      "family": "Engineering",
+      "industry": "Manufacturing",
+      "role": "Product Engineer",
+      "requires": [
+        "CAD"
+      ],
+      "url": "https://ocw.mit.edu/",
+      "task": "EV Systems · Prepare a simulated design review and label inputs and constraints.",
+      "hi": "EV Systems · एक काल्पनिक उदाहरण बनाएँ और अपने काम की समीक्षा कराएँ।"
+    },
+    {
+      "name": "Battery Systems",
+      "aliases": [
+        "battery management systems"
+      ],
+      "family": "Engineering",
+      "industry": "Manufacturing",
+      "role": "Product Engineer",
+      "requires": [
+        "CAD"
+      ],
+      "url": "https://ocw.mit.edu/",
+      "task": "Battery Systems · Prepare a simulated design review and label inputs and constraints.",
+      "hi": "Battery Systems · एक काल्पनिक उदाहरण बनाएँ और अपने काम की समीक्षा कराएँ।"
+    },
+    {
+      "name": "Semiconductor Design",
+      "aliases": [
+        "VLSI"
+      ],
+      "family": "Engineering",
+      "industry": "Manufacturing",
+      "role": "Product Engineer",
+      "requires": [
+        "CAD"
+      ],
+      "url": "https://ocw.mit.edu/",
+      "task": "Semiconductor Design · Prepare a simulated design review and label inputs and constraints.",
+      "hi": "Semiconductor Design · एक काल्पनिक उदाहरण बनाएँ और अपने काम की समीक्षा कराएँ।"
+    },
+    {
+      "name": "Drones",
+      "aliases": [
+        "unmanned aerial vehicles"
+      ],
+      "family": "Engineering",
+      "industry": "Manufacturing",
+      "role": "Product Engineer",
+      "requires": [
+        "CAD"
+      ],
+      "url": "https://ocw.mit.edu/",
+      "task": "Drones · Prepare a simulated design review and label inputs and constraints.",
+      "hi": "Drones · एक काल्पनिक उदाहरण बनाएँ और अपने काम की समीक्षा कराएँ।"
+    },
+    {
+      "name": "3D Printing",
+      "aliases": [
+        "additive manufacturing"
+      ],
+      "family": "Engineering",
+      "industry": "Manufacturing",
+      "role": "Product Engineer",
+      "requires": [
+        "CAD"
+      ],
+      "url": "https://ocw.mit.edu/",
+      "task": "3D Printing · Prepare a simulated design review and label inputs and constraints.",
+      "hi": "3D Printing · एक काल्पनिक उदाहरण बनाएँ और अपने काम की समीक्षा कराएँ।"
+    },
+    {
+      "name": "PCB Design",
+      "aliases": [
+        "circuit board design"
+      ],
+      "family": "Engineering",
+      "industry": "Manufacturing",
+      "role": "Product Engineer",
+      "requires": [
+        "CAD"
+      ],
+      "url": "https://ocw.mit.edu/",
+      "task": "PCB Design · Prepare a simulated design review and label inputs and constraints.",
+      "hi": "PCB Design · एक काल्पनिक उदाहरण बनाएँ और अपने काम की समीक्षा कराएँ।"
+    },
+    {
+      "name": "Control Systems",
+      "aliases": [
+        "feedback control"
+      ],
+      "family": "Engineering",
+      "industry": "Manufacturing",
+      "role": "Product Engineer",
+      "requires": [
+        "CAD"
+      ],
+      "url": "https://ocw.mit.edu/",
+      "task": "Control Systems · Prepare a simulated design review and label inputs and constraints.",
+      "hi": "Control Systems · एक काल्पनिक उदाहरण बनाएँ और अपने काम की समीक्षा कराएँ।"
+    },
+    {
+      "name": "Sensor Integration",
+      "aliases": [
+        "sensor interfacing"
+      ],
+      "family": "Engineering",
+      "industry": "Manufacturing",
+      "role": "Product Engineer",
+      "requires": [
+        "CAD"
+      ],
+      "url": "https://ocw.mit.edu/",
+      "task": "Sensor Integration · Prepare a simulated design review and label inputs and constraints.",
+      "hi": "Sensor Integration · एक काल्पनिक उदाहरण बनाएँ और अपने काम की समीक्षा कराएँ।"
+    },
+    {
+      "name": "Electrical Trades",
+      "aliases": [
+        "electrician"
+      ],
+      "family": "Trades",
+      "industry": "Manufacturing",
+      "role": "Workshop Technician",
+      "requires": [
+        "Quality Control"
+      ],
+      "url": "https://bharatskills.gov.in/",
+      "task": "Electrical Trades · Prepare a classroom checklist for a supervised practical assessment.",
+      "hi": "Electrical Trades · एक काल्पनिक उदाहरण बनाएँ और अपने काम की समीक्षा कराएँ।"
+    },
+    {
+      "name": "Welding",
+      "aliases": [
+        "welder"
+      ],
+      "family": "Trades",
+      "industry": "Manufacturing",
+      "role": "Workshop Technician",
+      "requires": [
+        "Quality Control"
+      ],
+      "url": "https://bharatskills.gov.in/",
+      "task": "Welding · Prepare a classroom checklist for a supervised practical assessment.",
+      "hi": "Welding · एक काल्पनिक उदाहरण बनाएँ और अपने काम की समीक्षा कराएँ।"
+    },
+    {
+      "name": "CNC Operation",
+      "aliases": [
+        "CNC machining"
+      ],
+      "family": "Trades",
+      "industry": "Manufacturing",
+      "role": "Workshop Technician",
+      "requires": [
+        "Quality Control"
+      ],
+      "url": "https://bharatskills.gov.in/",
+      "task": "CNC Operation · Prepare a classroom checklist for a supervised practical assessment.",
+      "hi": "CNC Operation · एक काल्पनिक उदाहरण बनाएँ और अपने काम की समीक्षा कराएँ।"
+    },
+    {
+      "name": "Plumbing",
+      "aliases": [
+        "plumber"
+      ],
+      "family": "Trades",
+      "industry": "Manufacturing",
+      "role": "Workshop Technician",
+      "requires": [
+        "Quality Control"
+      ],
+      "url": "https://bharatskills.gov.in/",
+      "task": "Plumbing · Prepare a classroom checklist for a supervised practical assessment.",
+      "hi": "Plumbing · एक काल्पनिक उदाहरण बनाएँ और अपने काम की समीक्षा कराएँ।"
+    },
+    {
+      "name": "Fitting",
+      "aliases": [
+        "mechanical fitter"
+      ],
+      "family": "Trades",
+      "industry": "Manufacturing",
+      "role": "Workshop Technician",
+      "requires": [
+        "Quality Control"
+      ],
+      "url": "https://bharatskills.gov.in/",
+      "task": "Fitting · Prepare a classroom checklist for a supervised practical assessment.",
+      "hi": "Fitting · एक काल्पनिक उदाहरण बनाएँ और अपने काम की समीक्षा कराएँ।"
+    },
+    {
+      "name": "Machine Maintenance",
+      "aliases": [
+        "preventive maintenance"
+      ],
+      "family": "Trades",
+      "industry": "Manufacturing",
+      "role": "Workshop Technician",
+      "requires": [
+        "Quality Control"
+      ],
+      "url": "https://bharatskills.gov.in/",
+      "task": "Machine Maintenance · Prepare a classroom checklist for a supervised practical assessment.",
+      "hi": "Machine Maintenance · एक काल्पनिक उदाहरण बनाएँ और अपने काम की समीक्षा कराएँ।"
+    },
+    {
+      "name": "Metrology",
+      "aliases": [
+        "precision measurement"
+      ],
+      "family": "Trades",
+      "industry": "Manufacturing",
+      "role": "Workshop Technician",
+      "requires": [
+        "Quality Control"
+      ],
+      "url": "https://bharatskills.gov.in/",
+      "task": "Metrology · Prepare a classroom checklist for a supervised practical assessment.",
+      "hi": "Metrology · एक काल्पनिक उदाहरण बनाएँ और अपने काम की समीक्षा कराएँ।"
+    },
+    {
+      "name": "Green Hydrogen",
+      "aliases": [
+        "renewable hydrogen"
+      ],
+      "family": "Sustainability",
+      "industry": "Energy",
+      "role": "Energy Planner",
+      "requires": [
+        "Energy Auditing"
+      ],
+      "url": "https://www.energy.gov/",
+      "task": "Green Hydrogen · Compare two public case studies and summarise efficiency assumptions.",
+      "hi": "Green Hydrogen · एक काल्पनिक उदाहरण बनाएँ और अपने काम की समीक्षा कराएँ।"
+    },
+    {
+      "name": "Wind Energy",
+      "aliases": [
+        "wind power"
+      ],
+      "family": "Sustainability",
+      "industry": "Energy",
+      "role": "Energy Planner",
+      "requires": [
+        "Energy Auditing"
+      ],
+      "url": "https://www.energy.gov/",
+      "task": "Wind Energy · Compare two public case studies and summarise efficiency assumptions.",
+      "hi": "Wind Energy · एक काल्पनिक उदाहरण बनाएँ और अपने काम की समीक्षा कराएँ।"
+    },
+    {
+      "name": "Energy Storage",
+      "aliases": [
+        "stationary storage"
+      ],
+      "family": "Sustainability",
+      "industry": "Energy",
+      "role": "Energy Planner",
+      "requires": [
+        "Energy Auditing"
+      ],
+      "url": "https://www.energy.gov/",
+      "task": "Energy Storage · Compare two public case studies and summarise efficiency assumptions.",
+      "hi": "Energy Storage · एक काल्पनिक उदाहरण बनाएँ और अपने काम की समीक्षा कराएँ।"
+    },
+    {
+      "name": "Carbon Accounting",
+      "aliases": [
+        "carbon footprint"
+      ],
+      "family": "Sustainability",
+      "industry": "Energy",
+      "role": "Energy Planner",
+      "requires": [
+        "Energy Auditing"
+      ],
+      "url": "https://www.energy.gov/",
+      "task": "Carbon Accounting · Compare two public case studies and summarise efficiency assumptions.",
+      "hi": "Carbon Accounting · एक काल्पनिक उदाहरण बनाएँ और अपने काम की समीक्षा कराएँ।"
+    },
+    {
+      "name": "Grid Integration",
+      "aliases": [
+        "smart grids"
+      ],
+      "family": "Sustainability",
+      "industry": "Energy",
+      "role": "Energy Planner",
+      "requires": [
+        "Energy Auditing"
+      ],
+      "url": "https://www.energy.gov/",
+      "task": "Grid Integration · Compare two public case studies and summarise efficiency assumptions.",
+      "hi": "Grid Integration · एक काल्पनिक उदाहरण बनाएँ और अपने काम की समीक्षा कराएँ।"
+    },
+    {
+      "name": "Accounting",
+      "aliases": [
+        "bookkeeping"
+      ],
+      "family": "Business",
+      "industry": "Financial Services",
+      "role": "Accounts Executive",
+      "requires": [],
+      "url": "https://openstax.org/details/books/principles-financial-accounting",
+      "task": "Accounting · Reconcile a fictional monthly ledger and document differences.",
+      "hi": "Accounting · एक काल्पनिक उदाहरण बनाएँ और अपने काम की समीक्षा कराएँ।"
+    },
+    {
+      "name": "GST",
+      "aliases": [
+        "goods and services tax"
+      ],
+      "family": "Business",
+      "industry": "Financial Services",
+      "role": "Accounts Executive",
+      "requires": [
+        "Accounting"
+      ],
+      "url": "https://openstax.org/details/books/principles-financial-accounting",
+      "task": "GST · Reconcile a fictional monthly ledger and document differences.",
+      "hi": "GST · एक काल्पनिक उदाहरण बनाएँ और अपने काम की समीक्षा कराएँ।"
+    },
+    {
+      "name": "Tally",
+      "aliases": [
+        "tallyprime"
+      ],
+      "family": "Business",
+      "industry": "Financial Services",
+      "role": "Accounts Executive",
+      "requires": [
+        "Accounting"
+      ],
+      "url": "https://openstax.org/details/books/principles-financial-accounting",
+      "task": "Tally · Reconcile a fictional monthly ledger and document differences.",
+      "hi": "Tally · एक काल्पनिक उदाहरण बनाएँ और अपने काम की समीक्षा कराएँ।"
+    },
+    {
+      "name": "Cost Accounting",
+      "aliases": [
+        "costing"
+      ],
+      "family": "Business",
+      "industry": "Financial Services",
+      "role": "Accounts Executive",
+      "requires": [
+        "Accounting"
+      ],
+      "url": "https://openstax.org/details/books/principles-financial-accounting",
+      "task": "Cost Accounting · Reconcile a fictional monthly ledger and document differences.",
+      "hi": "Cost Accounting · एक काल्पनिक उदाहरण बनाएँ और अपने काम की समीक्षा कराएँ।"
+    },
+    {
+      "name": "Budgeting",
+      "aliases": [
+        "budget planning"
+      ],
+      "family": "Business",
+      "industry": "Financial Services",
+      "role": "Accounts Executive",
+      "requires": [
+        "Accounting"
+      ],
+      "url": "https://openstax.org/details/books/principles-financial-accounting",
+      "task": "Budgeting · Reconcile a fictional monthly ledger and document differences.",
+      "hi": "Budgeting · एक काल्पनिक उदाहरण बनाएँ और अपने काम की समीक्षा कराएँ।"
+    },
+    {
+      "name": "Nursing",
+      "aliases": [
+        "nursing care"
+      ],
+      "family": "Healthcare",
+      "industry": "Healthcare",
+      "role": "Health Services Coordinator",
+      "requires": [
+        "Patient Communication"
+      ],
+      "url": "https://openstax.org/subjects/nursing",
+      "task": "Nursing · Outline a fictional intake workflow for a supervised classroom review.",
+      "hi": "Nursing · एक काल्पनिक उदाहरण बनाएँ और अपने काम की समीक्षा कराएँ।"
+    },
+    {
+      "name": "Telehealth",
+      "aliases": [
+        "telemedicine"
+      ],
+      "family": "Healthcare",
+      "industry": "Healthcare",
+      "role": "Health Services Coordinator",
+      "requires": [
+        "Patient Communication"
+      ],
+      "url": "https://openstax.org/subjects/nursing",
+      "task": "Telehealth · Outline a fictional intake workflow for a supervised classroom review.",
+      "hi": "Telehealth · एक काल्पनिक उदाहरण बनाएँ और अपने काम की समीक्षा कराएँ।"
+    },
+    {
+      "name": "Patient Communication",
+      "aliases": [
+        "patient engagement"
+      ],
+      "family": "Healthcare",
+      "industry": "Healthcare",
+      "role": "Health Services Coordinator",
+      "requires": [],
+      "url": "https://openstax.org/subjects/nursing",
+      "task": "Patient Communication · Outline a fictional intake workflow for a supervised classroom review.",
+      "hi": "Patient Communication · एक काल्पनिक उदाहरण बनाएँ और अपने काम की समीक्षा कराएँ।"
+    },
+    {
+      "name": "Public Health",
+      "aliases": [
+        "community health"
+      ],
+      "family": "Healthcare",
+      "industry": "Healthcare",
+      "role": "Health Services Coordinator",
+      "requires": [
+        "Patient Communication"
+      ],
+      "url": "https://openstax.org/subjects/nursing",
+      "task": "Public Health · Outline a fictional intake workflow for a supervised classroom review.",
+      "hi": "Public Health · एक काल्पनिक उदाहरण बनाएँ और अपने काम की समीक्षा कराएँ।"
+    },
+    {
+      "name": "Hospital Administration",
+      "aliases": [
+        "hospital management"
+      ],
+      "family": "Healthcare",
+      "industry": "Healthcare",
+      "role": "Health Services Coordinator",
+      "requires": [
+        "Patient Communication"
+      ],
+      "url": "https://openstax.org/subjects/nursing",
+      "task": "Hospital Administration · Outline a fictional intake workflow for a supervised classroom review.",
+      "hi": "Hospital Administration · एक काल्पनिक उदाहरण बनाएँ और अपने काम की समीक्षा कराएँ।"
+    },
+    {
+      "name": "Agri-Tech",
+      "aliases": [
+        "agritech",
+        "precision agriculture"
+      ],
+      "family": "Agriculture",
+      "industry": "Agriculture",
+      "role": "Farm Services Coordinator",
+      "requires": [
+        "Data Analytics"
+      ],
+      "url": "https://elearning.fao.org/",
+      "task": "Agri-Tech · Compare two fictional farms using a small planning worksheet.",
+      "hi": "Agri-Tech · एक काल्पनिक उदाहरण बनाएँ और अपने काम की समीक्षा कराएँ।"
+    },
+    {
+      "name": "Irrigation Planning",
+      "aliases": [
+        "water management"
+      ],
+      "family": "Agriculture",
+      "industry": "Agriculture",
+      "role": "Farm Services Coordinator",
+      "requires": [
+        "Data Analytics"
+      ],
+      "url": "https://elearning.fao.org/",
+      "task": "Irrigation Planning · Compare two fictional farms using a small planning worksheet.",
+      "hi": "Irrigation Planning · एक काल्पनिक उदाहरण बनाएँ और अपने काम की समीक्षा कराएँ।"
+    },
+    {
+      "name": "Crop Planning",
+      "aliases": [
+        "crop scheduling"
+      ],
+      "family": "Agriculture",
+      "industry": "Agriculture",
+      "role": "Farm Services Coordinator",
+      "requires": [
+        "Data Analytics"
+      ],
+      "url": "https://elearning.fao.org/",
+      "task": "Crop Planning · Compare two fictional farms using a small planning worksheet.",
+      "hi": "Crop Planning · एक काल्पनिक उदाहरण बनाएँ और अपने काम की समीक्षा कराएँ।"
+    },
+    {
+      "name": "Food Processing",
+      "aliases": [
+        "food production"
+      ],
+      "family": "Agriculture",
+      "industry": "Agriculture",
+      "role": "Farm Services Coordinator",
+      "requires": [
+        "Data Analytics"
+      ],
+      "url": "https://elearning.fao.org/",
+      "task": "Food Processing · Compare two fictional farms using a small planning worksheet.",
+      "hi": "Food Processing · एक काल्पनिक उदाहरण बनाएँ और अपने काम की समीक्षा कराएँ।"
+    },
+    {
+      "name": "Soil Science",
+      "aliases": [
+        "soil analysis"
+      ],
+      "family": "Agriculture",
+      "industry": "Agriculture",
+      "role": "Farm Services Coordinator",
+      "requires": [
+        "Data Analytics"
+      ],
+      "url": "https://elearning.fao.org/",
+      "task": "Soil Science · Compare two fictional farms using a small planning worksheet.",
+      "hi": "Soil Science · एक काल्पनिक उदाहरण बनाएँ और अपने काम की समीक्षा कराएँ।"
+    },
+    {
+      "name": "Tourism",
+      "aliases": [
+        "tour guiding"
+      ],
+      "family": "Service",
+      "industry": "Tourism & Hospitality",
+      "role": "Guest Services Associate",
+      "requires": [
+        "Communication"
+      ],
+      "url": "https://www.open.edu/openlearn/",
+      "task": "Tourism · Role-play a customer request and improve the written response.",
+      "hi": "Tourism · एक काल्पनिक उदाहरण बनाएँ और अपने काम की समीक्षा कराएँ।"
+    },
+    {
+      "name": "Hospitality",
+      "aliases": [
+        "hotel management"
+      ],
+      "family": "Service",
+      "industry": "Tourism & Hospitality",
+      "role": "Guest Services Associate",
+      "requires": [
+        "Communication"
+      ],
+      "url": "https://www.open.edu/openlearn/",
+      "task": "Hospitality · Role-play a customer request and improve the written response.",
+      "hi": "Hospitality · एक काल्पनिक उदाहरण बनाएँ और अपने काम की समीक्षा कराएँ।"
+    },
+    {
+      "name": "Front Office",
+      "aliases": [
+        "reception services"
+      ],
+      "family": "Service",
+      "industry": "Tourism & Hospitality",
+      "role": "Guest Services Associate",
+      "requires": [
+        "Communication"
+      ],
+      "url": "https://www.open.edu/openlearn/",
+      "task": "Front Office · Role-play a customer request and improve the written response.",
+      "hi": "Front Office · एक काल्पनिक उदाहरण बनाएँ और अपने काम की समीक्षा कराएँ।"
+    },
+    {
+      "name": "Food Service",
+      "aliases": [
+        "food and beverage service"
+      ],
+      "family": "Service",
+      "industry": "Tourism & Hospitality",
+      "role": "Guest Services Associate",
+      "requires": [
+        "Communication"
+      ],
+      "url": "https://www.open.edu/openlearn/",
+      "task": "Food Service · Role-play a customer request and improve the written response.",
+      "hi": "Food Service · एक काल्पनिक उदाहरण बनाएँ और अपने काम की समीक्षा कराएँ।"
+    },
+    {
+      "name": "Travel Planning",
+      "aliases": [
+        "itinerary planning"
+      ],
+      "family": "Service",
+      "industry": "Tourism & Hospitality",
+      "role": "Guest Services Associate",
+      "requires": [
+        "Communication"
+      ],
+      "url": "https://www.open.edu/openlearn/",
+      "task": "Travel Planning · Role-play a customer request and improve the written response.",
+      "hi": "Travel Planning · एक काल्पनिक उदाहरण बनाएँ और अपने काम की समीक्षा कराएँ।"
+    },
+    {
+      "name": "Retail Sales",
+      "aliases": [
+        "retail selling"
+      ],
+      "family": "Operations",
+      "industry": "Retail & Logistics",
+      "role": "Logistics Coordinator",
+      "requires": [
+        "Inventory Management"
+      ],
+      "url": "https://ocw.mit.edu/courses/15-772j-d-lab-supply-chains-fall-2014/pages/lecture-notes/",
+      "task": "Retail Sales · Track three orders through a mock fulfilment system.",
+      "hi": "Retail Sales · एक काल्पनिक उदाहरण बनाएँ और अपने काम की समीक्षा कराएँ।"
+    },
+    {
+      "name": "Logistics",
+      "aliases": [
+        "freight management"
+      ],
+      "family": "Operations",
+      "industry": "Retail & Logistics",
+      "role": "Logistics Coordinator",
+      "requires": [
+        "Inventory Management"
+      ],
+      "url": "https://ocw.mit.edu/courses/15-772j-d-lab-supply-chains-fall-2014/pages/lecture-notes/",
+      "task": "Logistics · Track three orders through a mock fulfilment system.",
+      "hi": "Logistics · एक काल्पनिक उदाहरण बनाएँ और अपने काम की समीक्षा कराएँ।"
+    },
+    {
+      "name": "Warehousing",
+      "aliases": [
+        "warehouse management"
+      ],
+      "family": "Operations",
+      "industry": "Retail & Logistics",
+      "role": "Logistics Coordinator",
+      "requires": [
+        "Inventory Management"
+      ],
+      "url": "https://ocw.mit.edu/courses/15-772j-d-lab-supply-chains-fall-2014/pages/lecture-notes/",
+      "task": "Warehousing · Track three orders through a mock fulfilment system.",
+      "hi": "Warehousing · एक काल्पनिक उदाहरण बनाएँ और अपने काम की समीक्षा कराएँ।"
+    },
+    {
+      "name": "Procurement",
+      "aliases": [
+        "purchasing"
+      ],
+      "family": "Operations",
+      "industry": "Retail & Logistics",
+      "role": "Logistics Coordinator",
+      "requires": [
+        "Inventory Management"
+      ],
+      "url": "https://ocw.mit.edu/courses/15-772j-d-lab-supply-chains-fall-2014/pages/lecture-notes/",
+      "task": "Procurement · Track three orders through a mock fulfilment system.",
+      "hi": "Procurement · एक काल्पनिक उदाहरण बनाएँ और अपने काम की समीक्षा कराएँ।"
+    },
+    {
+      "name": "E-commerce",
+      "aliases": [
+        "online retail"
+      ],
+      "family": "Operations",
+      "industry": "Retail & Logistics",
+      "role": "Logistics Coordinator",
+      "requires": [
+        "Inventory Management"
+      ],
+      "url": "https://ocw.mit.edu/courses/15-772j-d-lab-supply-chains-fall-2014/pages/lecture-notes/",
+      "task": "E-commerce · Track three orders through a mock fulfilment system.",
+      "hi": "E-commerce · एक काल्पनिक उदाहरण बनाएँ और अपने काम की समीक्षा कराएँ।"
+    },
+    {
+      "name": "Communication",
+      "aliases": [
+        "communication skills"
+      ],
+      "family": "People",
+      "industry": "Retail & Logistics",
+      "role": "Team Lead",
+      "requires": [],
+      "url": "https://www.open.edu/openlearn/",
+      "task": "Communication · Run a ten-minute peer exercise and request specific feedback.",
+      "hi": "Communication · एक काल्पनिक उदाहरण बनाएँ और अपने काम की समीक्षा कराएँ।"
+    },
+    {
+      "name": "Spoken English",
+      "aliases": [
+        "english speaking"
+      ],
+      "family": "People",
+      "industry": "Retail & Logistics",
+      "role": "Team Lead",
+      "requires": [
+        "Communication"
+      ],
+      "url": "https://www.open.edu/openlearn/",
+      "task": "Spoken English · Run a ten-minute peer exercise and request specific feedback.",
+      "hi": "Spoken English · एक काल्पनिक उदाहरण बनाएँ और अपने काम की समीक्षा कराएँ।"
+    },
+    {
+      "name": "Project Management",
+      "aliases": [
+        "project planning"
+      ],
+      "family": "People",
+      "industry": "Retail & Logistics",
+      "role": "Team Lead",
+      "requires": [
+        "Communication"
+      ],
+      "url": "https://www.open.edu/openlearn/",
+      "task": "Project Management · Run a ten-minute peer exercise and request specific feedback.",
+      "hi": "Project Management · एक काल्पनिक उदाहरण बनाएँ और अपने काम की समीक्षा कराएँ।"
+    },
+    {
+      "name": "Teamwork",
+      "aliases": [
+        "team collaboration",
+        "team work"
+      ],
+      "family": "People",
+      "industry": "Retail & Logistics",
+      "role": "Team Lead",
+      "requires": [
+        "Communication"
+      ],
+      "url": "https://www.open.edu/openlearn/",
+      "task": "Teamwork · Run a ten-minute peer exercise and request specific feedback.",
+      "hi": "Teamwork · एक काल्पनिक उदाहरण बनाएँ और अपने काम की समीक्षा कराएँ।"
+    },
+    {
+      "name": "Leadership",
+      "aliases": [
+        "team leadership"
+      ],
+      "family": "People",
+      "industry": "Retail & Logistics",
+      "role": "Team Lead",
+      "requires": [
+        "Communication"
+      ],
+      "url": "https://www.open.edu/openlearn/",
+      "task": "Leadership · Run a ten-minute peer exercise and request specific feedback.",
+      "hi": "Leadership · एक काल्पनिक उदाहरण बनाएँ और अपने काम की समीक्षा कराएँ।"
+    },
+    {
+      "name": "Problem Solving",
+      "aliases": [
+        "problem-solving"
+      ],
+      "family": "People",
+      "industry": "Retail & Logistics",
+      "role": "Team Lead",
+      "requires": [
+        "Communication"
+      ],
+      "url": "https://www.open.edu/openlearn/",
+      "task": "Problem Solving · Run a ten-minute peer exercise and request specific feedback.",
+      "hi": "Problem Solving · एक काल्पनिक उदाहरण बनाएँ और अपने काम की समीक्षा कराएँ।"
+    },
+    {
+      "name": "Customer Service",
+      "aliases": [
+        "customer support"
+      ],
+      "family": "People",
+      "industry": "Retail & Logistics",
+      "role": "Team Lead",
+      "requires": [
+        "Communication"
+      ],
+      "url": "https://www.open.edu/openlearn/",
+      "task": "Customer Service · Run a ten-minute peer exercise and request specific feedback.",
+      "hi": "Customer Service · एक काल्पनिक उदाहरण बनाएँ और अपने काम की समीक्षा कराएँ।"
+    }
+  ]
+}

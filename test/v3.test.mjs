@@ -15,12 +15,12 @@ test('four recognised skills cannot silently cover ten separate requirements', (
   assert.equal(a.detected.length, 4)
 })
 test('route respects prerequisites, prior learning and overlapping branches', () => {
-  assert.deepEqual(routeFor(['Data Engineering', 'Generative AI'], ['SQL']), [
+  assert.deepEqual(routeFor(['Data Engineering', 'LLM Applications'], ['SQL']), [
     'Python',
     'Data Engineering',
     'Data Analytics',
     'Machine Learning',
-    'Generative AI',
+    'LLM Applications',
   ])
 })
 test('adjacency uses union denominator and excludes unrelated skills', () => {
@@ -59,5 +59,19 @@ test('all demo skills and prerequisites have a practice task and a learning link
     assert(Object.hasOwn(courses, name), name)
     const [title, url, en, hi] = courses[name]
     assert(title && en && hi && new URL(url).protocol === 'https:')
+  }
+})
+import { catalog, byName } from '../src/data/catalog.ts'
+test('taxonomy covers all families, unambiguous aliases and acyclic prerequisites', () => {
+  assert.equal(byName.size, 120)
+  for (const s of catalog) {
+    assert(s.family && s.aliases.length && s.task && s.url.startsWith('https://'), s.name)
+    for (const a of s.aliases) assert(analyseText(a, [s.name]).detected.includes(s.name), a)
+    const check = (n, stack) => {
+      assert(!stack.includes(n), n)
+      assert(byName.has(n), n)
+      byName.get(n).requires.forEach((k) => check(k, [...stack, n]))
+    }
+    check(s.name, [])
   }
 })

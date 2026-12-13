@@ -94,7 +94,7 @@ export function Delta({
 }
 
 const marks: Record<string, [LucideIcon, string]> = {
-  'Generative AI': [Sparkles, 'purple'],
+  'LLM Applications': [Sparkles, 'purple'],
   'Cloud Computing': [Cloud, 'blue'],
   Cybersecurity: [ShieldCheck, 'teal'],
   'Data Engineering': [Database, 'orange'],

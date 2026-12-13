@@ -122,7 +122,7 @@ try {
   await page.getByRole('dialog').getByText('Skill explorer').click()
   await page.getByRole('searchbox').waitFor()
   await capture('mobile-explorer')
-  await button('Forecast for Generative AI').click()
+  await button('Forecast for LLM Applications').click()
   await capture('mobile-forecast')
   await page.setViewportSize({ width: 1366, height: 900 })
   await page.evaluate(async () => {
