@@ -7,6 +7,12 @@ dist/
 .vscode/
 .playwright/
 *.csv
+!examples/market-demo.csv
+!examples/cohort-demo.csv
+*.xls
+*.xlsx
+*.doc
+*.xlsm
 .env*
 *.zip
 portable/

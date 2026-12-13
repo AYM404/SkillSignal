@@ -1,62 +1,89 @@
 # SkillSignal
 
-[Try the web app](https://aym404.github.io/SkillSignal/) · [Download the offline HTML](https://aym404.github.io/SkillSignal/SkillSignal.html) · [Source](https://github.com/AYM404/SkillSignal)
+**Explore skill demand, plan a career path and compare training capacity in a private, offline-ready web app.**
 
-[![CI](docs/ci.svg)](.github/workflows/check.yml) ![Offline](docs/offline.svg) ![MIT](docs/mit.svg)
+[![Pages build](https://github.com/AYM404/SkillSignal/actions/workflows/pages.yml/badge.svg)](https://github.com/AYM404/SkillSignal/actions/workflows/pages.yml) [![Offline ready](docs/offline.svg)](https://github.com/AYM404/SkillSignal/releases/latest) [![MIT](docs/mit.svg)](LICENSE)
 
-Compare what employers need with what people know, then choose a learning or training priority.
+[**Open the app**](https://aym404.github.io/SkillSignal/) · [Download offline ZIP](https://github.com/AYM404/SkillSignal/releases/latest/download/SkillSignal-Offline.zip) · [Watch the two-minute demo](docs/SkillSignal-demo.mp4) · [User guide](docs/guide.md)
 
-Students need a next step. Colleges need to see curriculum gaps. Planners need to know whether training capacity is enough. SkillSignal lets all three explore the same evidence without an account.
+![SkillSignal dashboard showing illustrative skill demand, supply, and gaps in India](docs/overview.png)
 
-## Try it
+Built for **Smart India Hackathon 2026 · SIH26246** — AI-Enabled Labour Market Intelligence and Skill Demand-Supply Forecasting Engine.
 
-Open the [U.S. job openings forecast](https://aym404.github.io/SkillSignal/#openings) and choose **Refresh from BLS** to check the latest published month. This uses one public API request without an account or key. The offline edition uses a dated snapshot. [View a forecast screenshot](docs/openings.png).
+## Try it in a minute
 
-Use **Import data** with an Excel workbook, Word table, text PDF or CSV. See the [table guide](docs/guide.md#importing-a-table). Keep résumés in My Skills.
+| If you are a… | Start here | Try this |
+| --- | --- | --- |
+| Student or job seeker | [My Skills](https://aym404.github.io/SkillSignal/#personal) | Enter Python and SQL, choose Data Engineer and start a Career GPS route. |
+| College or training provider | [Institutions](https://aym404.github.io/SkillSignal/#institutions) | Import the [sample cohort](examples/) to find curriculum gaps. |
+| Workforce planner | [Regions](https://aym404.github.io/SkillSignal/?compare=#regions) | Compare 28 Indian states and 8 union territories. Try adding seats in Recommendations. |
 
-On Overview, expand **Ask the market** and enter “Which skills are growing fastest in Karnataka for manufacturing?” Open [Regions](https://aym404.github.io/SkillSignal/?compare=#regions) for the full Indian demo. Choose all 28 states, the 8 union territories, or a custom comparison.
+On Overview, open **Ask the market** and enter “Which skills are growing fastest in Karnataka for manufacturing?” The app shows the filters and ranked results.
 
-Open the app in a browser or download SkillSignal.html using the links above. Extract any ZIP first. Double-click the file in a current desktop browser. On Windows choose Open with Edge. On macOS use `open SkillSignal.html`. On Linux use `xdg-open SkillSignal.html`.
+### What the numbers mean
 
-- Explore demand and supply by market. ![Overview](docs/overview.png)
-- Plan a private route from skills to a role. ![Career GPS](docs/personal.png)
-- Examine forecast uncertainty and errors. ![Forecast](docs/forecast.png)
-- Compare regions. ![Regions](docs/regions.png)
-- Check programme alignment with aggregate counts. ![Institutions](docs/institution.png)
+The skill counts, training scenarios and sample files are synthetic. The [U.S. job openings forecast](https://aym404.github.io/SkillSignal/#openings) uses published BLS observations. Choose **Refresh from BLS** to check the latest available month. Forecast ranges are approximate. Planning decisions require verified, regularly updated local records.
 
-[Release report](REPORT.md) · [Pitch and demo](docs/pitch.md) · [Architecture](ARCHITECTURE.md) · [Security](SECURITY.md) · [Roadmap](ROADMAP.md)
+<details>
+<summary>See the other views</summary>
 
-## How it works
+| Career GPS | Regional comparison |
+| --- | --- |
+| ![Private skills workflow](docs/personal.png) | ![India regional map](docs/regions.png) |
+| **Job openings forecast** | **Curriculum alignment** |
+| ![BLS openings forecast](docs/openings.png) | ![Institution dashboard](docs/institution.png) |
 
-```mermaid
-graph LR
- Public[Public snapshots] --> App[Browser]
- CSV[Aggregate tables or demo] --> App
- App --> Reports[Market reports]
- Text[Redacted document] --> Local[Private tab memory]
- Local --> Plan[Career GPS]
+</details>
+
+## Use your own data
+
+Choose **Import data** for an aggregate CSV, Excel workbook, Word table or text PDF. Review the preview before applying it. [Download examples](examples/) or read the [table requirements](docs/guide.md#importing-a-table).
+
+Use **My Skills** for redacted résumés. Documents are processed locally. No login or API key is required. The hosted BLS refresh sends a fixed public series request without your files or filters. Read the [privacy notes](SECURITY.md).
+
+## Run offline
+
+Extract the [release ZIP](https://github.com/AYM404/SkillSignal/releases/latest/download/SkillSignal-Offline.zip). Double-click `SkillSignal.html` on Windows, run `open SkillSignal.html` on macOS or `xdg-open SkillSignal.html` on Linux. The offline file includes a dated job openings snapshot.
+
+## Develop locally
+
+Use Node.js 22.13+ or Node.js 20.19+ on the 20.x line. From a new folder in PowerShell run
+
+```powershell
+git clone https://github.com/AYM404/SkillSignal.git
+Set-Location SkillSignal
+npm.cmd ci
+npm.cmd run doctor
+npm.cmd run dev
 ```
 
-## Build
+Open the local URL shown by Vite. On macOS or Linux use `cd` and `npm` in place of `Set-Location` and `npm.cmd`.
 
-Use Node 20.19+ on 20.x or 22.13+. From the repository folder run
+| Command | Purpose |
+| --- | --- |
+| `npm test` | Run the unit tests |
+| `npm run build` | Type-check and produce the Pages build and offline HTML |
+| `npm run test:browser` | Check the built app in Edge, or set BROWSER_CHANNEL to chrome |
+| `npm run refresh:jobs` | Refresh the BLS snapshot |
+| `npm run refresh` | Refresh the other public reference datasets |
 
-```sh
-npm ci
-npm run doctor
-npm run dev
-```
+## Repository guide
 
-Run `npm test` and `npm run build` to create dist and SkillSignal.html. Run `npm run test:browser` with Edge or set BROWSER_CHANNEL to chrome. Use npm.cmd in Windows PowerShell if necessary.
+| Folder | Contents |
+| --- | --- |
+| [src/](src/) | React views, components and styles |
+| [src/data/](src/data/) | Import readers, validation, matching and forecasts |
+| [public/data/](public/data/) | Versioned skill catalogue, map and public snapshots |
+| [examples/](examples/) | Synthetic tables ready to import |
+| [scripts/](scripts/) | Build, refresh and demo tools |
+| [test/](test/) | Unit tests and browser scenarios |
+| [docs/](docs/) | Guides, methodology, screenshots and demo |
+| [.github/](.github/) | CI, Pages, releases and contribution templates |
 
-Push main or master to publish Pages. Select GitHub Actions in Pages settings if required. A v-prefixed tag publishes the HTML and ZIP. Run `npm run refresh:jobs` for job openings alone. The scheduled Pages build refreshes public inputs monthly. Run `npm run refresh` and rebuild to update a local copy.
+## Contribute and publish
 
-## Honest limitations
+Read [Contributing](CONTRIBUTING.md) and the [PowerShell guide](docs/powershell.md). A push to main triggers [GitHub Pages deployment](https://github.com/AYM404/SkillSignal/actions/workflows/pages.yml). Version tags starting with `v` trigger the offline release workflow.
 
-Demo skill counts and scenarios are synthetic. Public indicators provide context. Forecast ranges are approximate. Production use requires verified, refreshed vacancy, supply and training records. OCR is English only. Matching can miss requirements. No employment guarantees.
+[Architecture](ARCHITECTURE.md) · [Sources and methods](docs/methodology.md) · [SIH pitch](docs/pitch.md) · [Roadmap](ROADMAP.md) · [Changelog](CHANGELOG.md) · [Release report](REPORT.md)
 
-[User guide](docs/guide.md) · [Sources and methods](docs/methodology.md) · [Video](docs/SkillSignal-demo.mp4)
-
-## Contributing and license
-
-Read [Contributing](CONTRIBUTING.md). Original code uses [MIT](LICENSE). Third-party notices are included in the build.
+Original code is licensed under [MIT](LICENSE). Third-party data and software have their own [notices](NOTICE).
