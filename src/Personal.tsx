@@ -545,8 +545,10 @@ export function Planner({ skills, capacity }: { skills: Summary[]; capacity: Map
   const rate = Number(change)
   const skill =
     skills.find((s) => s.name === name) ?? skills.find((s) => s.name === 'Cloud Computing') ?? skills[0]
-  const added = Math.round((skill.supply * rate) / 100)
   const seats = capacity.get(skill.name)
+  const [unit, setUnit] = useSetting<string>('basis', 'supply', ['supply', 'seats'])
+  const bySeat = unit === 'seats' && seats !== undefined
+  const added = Math.round(((bySeat ? seats : skill.supply) * rate) / 100)
   const adjacent = adjacency(skill, skills)
   return (
     <section className="card prose">
@@ -586,8 +588,29 @@ export function Planner({ skills, capacity }: { skills: Summary[]; capacity: Map
           </div>
         ))}
       </div>
+      <div className="row4">
+        <Select
+          label="Scenario basis"
+          value={bySeat ? 'seats' : 'supply'}
+          onChange={setUnit}
+          options={
+            seats === undefined
+              ? [['supply', tr('Supply', 'आपूर्ति')]]
+              : [
+                  ['supply', tr('Supply', 'आपूर्ति')],
+                  ['seats', tr('Training seats', 'प्रशिक्षण सीटें')],
+                ]
+          }
+        />
+        {['10', '20'].map((v) => (
+          <button key={v} className="button" onClick={() => setChange(v)}>
+            +{v}%
+          </button>
+        ))}
+      </div>
       <label className="slider">
-        {tr('Additional supply', 'अतिरिक्त आपूर्ति')} · {rate}%{' '}
+        {bySeat ? tr('Additional seats', 'अतिरिक्त सीटें') : tr('Additional supply', 'अतिरिक्त आपूर्ति')} ·{' '}
+        {rate}%{' '}
         <input type="range" min={0} max={100} value={rate} onChange={(e) => setChange(e.target.value)} />
       </label>
       <div className="forecast-summary">
@@ -610,7 +633,7 @@ export function Planner({ skills, capacity }: { skills: Summary[]; capacity: Map
           ? tr('unavailable', 'उपलब्ध नहीं')
           : number(seats) +
             tr(' seats · ', ' सीटें · ') +
-            number(Math.max(0, added - seats)) +
+            number(bySeat ? added : Math.max(0, added - seats)) +
             tr(' extra seats needed for this scenario', ' अतिरिक्त सीटें चाहिए')}
       </p>
       <Context skill={skill} />

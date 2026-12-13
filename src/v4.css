@@ -141,3 +141,54 @@ summary {
   font-weight: 600;
   line-height: 1.6;
 }
+.heat {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(150px, 100%), 1fr));
+  gap: 6px;
+  margin: 12px 0;
+}
+.heat div {
+  padding: 12px;
+  border-radius: 8px;
+  overflow-wrap: anywhere;
+}
+.heat b {
+  display: block;
+  margin-top: 6px;
+}
+.modes {
+  gap: 8px;
+}
+.modes .select {
+  max-width: 45%;
+  height: 34px;
+}
+.modes a {
+  margin-left: auto;
+}
+.prose details {
+  margin: 12px 0;
+}
+.prose .row4 .question {
+  width: 100%;
+}
+.gps .button {
+  margin-left: auto;
+}
+.lesson a {
+  display: inline-flex;
+}
+@media (max-width: 740px) {
+  .modes a {
+    margin-left: 0;
+  }
+  .prose .row4 .select {
+    width: 100%;
+  }
+  .gps .button {
+    margin-left: 0;
+  }
+  .metric .metric-body strong {
+    font-size: 21px;
+  }
+}

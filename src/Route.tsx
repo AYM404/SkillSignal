@@ -1,3 +1,5 @@
+import { planPdf } from './brief'
+import { byName } from './data/catalog'
 import { Check, ArrowUpRight, Route as MapRoute } from 'lucide-react'
 import { courses, routeFor, nco } from './data/career'
 import { number, type Summary } from './data/market'
@@ -79,6 +81,19 @@ export function Roadmap({
           </>
         )}
       </div>
+      {plan.some((k) => byName.has(k)) && (
+        <>
+          <button className="button" onClick={() => planPdf(plan)}>
+            {tr('90-day plan PDF', '90 दिन की योजना PDF')}
+          </button>
+          <p>
+            {tr(
+              'Includes up to 13 public curriculum topics. No résumé, target role or progress history.',
+              'केवल 13 तक सार्वजनिक विषय। बायोडाटा और प्रगति शामिल नहीं हैं।',
+            )}
+          </p>
+        </>
+      )}
       {plan.map((name, i) => {
         const skill = skills.find((s) => s.name === name)
         return (

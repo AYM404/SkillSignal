@@ -1,3 +1,4 @@
+import { Actions, Heat } from './Actions'
 import { Ask } from './Insights'
 import { India, Register } from './Evidence'
 import { Tour } from './Tour'
@@ -125,7 +126,17 @@ type Page = keyof typeof pages
 const keys = Object.keys(pages) as Page[]
 const route = () => keys.find((k) => location.hash === '#' + k) ?? 'overview'
 
-function Sidebar({ page, close, help }: { page: Page; close: () => void; help: () => void }) {
+function Sidebar({
+  page,
+  close,
+  help,
+  mode,
+}: {
+  mode: string
+  page: Page
+  close: () => void
+  help: () => void
+}) {
   function link(key: Page) {
     const [name, Icon] = pages[key]
     return (
@@ -148,9 +159,14 @@ function Sidebar({ page, close, help }: { page: Page; close: () => void; help: (
       </div>
       <nav aria-label={tr('Main', 'मुख्य')}>
         <h2>{tr('Analytics', 'विश्लेषण')}</h2>
-        {keys.slice(0, 6).map(link)}
+        {(mode === 'Student'
+          ? keys.slice(0, 6)
+          : mode === 'College'
+            ? ['overview', 'institutions', 'skills', 'recommendations', 'forecast', 'regions']
+            : ['overview', 'regions', 'forecast', 'recommendations', 'institutions', 'skills']
+        ).map((k) => link(k as Page))}
         <h2>{tr('Resources', 'संसाधन')}</h2>
-        {link('institutions')}
+        {link(mode === 'Student' ? 'institutions' : 'personal')}
         {link('world')}
         {link('data')}
         <button onClick={help}>
@@ -287,9 +303,14 @@ export function App() {
     [uploaded, country],
   )
   const [dark, setDark] = useState(false)
-  const [hi, setHi] = useState(shared.get('lang') === 'hi')
+  const [mode, setMode] = useState('Student')
+  const langs = ['en', 'hi', 'ta', 'te', 'mr', 'bn']
+  const [language, setLanguage] = useState(
+    langs.includes(shared.get('lang') ?? '') ? shared.get('lang')! : 'en',
+  )
+  const hi = language === 'hi'
   const [copied, setCopied] = useState('')
-  document.documentElement.lang = hi ? 'hi' : 'en'
+  document.documentElement.lang = language
   document.documentElement.dataset.locale = hi
     ? 'hi-IN'
     : ((
@@ -321,7 +342,7 @@ export function App() {
   const regions = useMemo(() => summaries(rows, 'region'), [rows])
   const selection = selected ?? regions.slice(0, 3).map((r) => r.name)
   const capacity = new globalThis.Map<string, number>()
-  if (page === 'recommendations') {
+  if (page === 'recommendations' || page === 'overview') {
     const latest = new globalThis.Map(skills.map((s) => [s.name, s.month] as const))
     for (const r of rows)
       if (r.capacity !== undefined && latest.get(r.skill) === r.month)
@@ -349,7 +370,7 @@ export function App() {
   async function share() {
     const url = new URL(location.href)
     url.search = ''
-    if (hi) url.searchParams.set('lang', 'hi')
+    if (language !== 'en') url.searchParams.set('lang', language)
     for (const [key, v] of Object.entries({ country, ...filters }))
       if (v) url.searchParams.set(key, String(v))
     if (page === 'forecast' && skill) url.searchParams.set('skill', skill)
@@ -439,6 +460,16 @@ export function App() {
     history.length + '/' + filters.months + tr(' months', ' महीने'),
     tr('Confidence unverified', 'विश्वसनीयता असत्यापित'),
   ].join(' · ')
+  const scope = [
+    country,
+    filters.region,
+    filters.city,
+    filters.industry,
+    filters.occupation,
+    filters.months + ' ' + tr('months', 'महीने'),
+  ]
+    .filter(Boolean)
+    .join(' · ')
   function report() {
     const scope = [
       country,
@@ -486,7 +517,7 @@ export function App() {
         Skip to content
       </a>
       <div className="desktop-side">
-        <Sidebar page={page} close={() => {}} help={showHelp} />
+        <Sidebar mode={mode} page={page} close={() => {}} help={showHelp} />
       </div>
       <dialog
         className="drawer"
@@ -496,7 +527,7 @@ export function App() {
           if (e.currentTarget === e.target) drawer.current?.close()
         }}
       >
-        <Sidebar page={page} close={() => drawer.current?.close()} help={showHelp} />
+        <Sidebar mode={mode} page={page} close={() => drawer.current?.close()} help={showHelp} />
       </dialog>
       <div className="workspace">
         <header>
@@ -527,7 +558,7 @@ export function App() {
               aria-label="Switch language"
               title="हिन्दी / English"
               className="icon-btn"
-              onClick={() => setHi(!hi)}
+              onClick={() => setLanguage(hi ? 'en' : 'hi')}
             >
               <Languages size={17} />
             </button>
@@ -551,7 +582,7 @@ export function App() {
                 <span className="divider" />
                 <button
                   className="button"
-                  aria-label={tr('Upload CSV', 'CSV आयात')}
+                  aria-label={tr(t('Upload CSV'), 'CSV आयात')}
                   title={tr('Upload CSV', 'CSV आयात')}
                   onClick={() => setModal('upload')}
                 >
@@ -560,7 +591,7 @@ export function App() {
                 </button>
                 <button
                   className="button primary"
-                  aria-label={tr('Export CSV', 'CSV निर्यात')}
+                  aria-label={tr(t('Export CSV'), 'CSV निर्यात')}
                   title={tr('Export matching monthly records', 'चयनित मासिक रिकॉर्ड डाउनलोड करें')}
                   disabled={!visible.length}
                   onClick={() => download(visible, isDemo ? 'skillsignal-demo' : 'skillsignal-filtered')}
@@ -573,6 +604,41 @@ export function App() {
           </div>
         </header>
         <main id="content" tabIndex={-1}>
+          <div className="row4 modes">
+            <Select
+              label="Audience"
+              value={mode}
+              options={['Student', 'College', 'Policymaker'].map((m) => [m, t(m)])}
+              onChange={setMode}
+            />
+            <Select
+              label="Language"
+              value={language}
+              options={langs.map((l, i) => [
+                l,
+                ['English', 'हिन्दी', 'தமிழ்', 'తెలుగు', 'मराठी', 'বাংলা'][i],
+              ])}
+              onChange={setLanguage}
+            />
+            {page === 'overview' && (
+              <a
+                className="text-btn"
+                href={
+                  mode === 'Student'
+                    ? '#personal'
+                    : mode === 'College'
+                      ? '#institutions'
+                      : '#recommendations'
+                }
+              >
+                {mode === 'Student'
+                  ? tr('Plan my next step', 'अगला कदम')
+                  : mode === 'College'
+                    ? t('Institutions')
+                    : t('Recommendations')}
+              </a>
+            )}
+          </div>
           <div className="page-heading">
             <div>
               <h1>{t(title)}</h1>
@@ -626,7 +692,7 @@ export function App() {
             )}
           </div>
           {page === 'overview' && isDemo && country === 'India' && <India />}
-          {page === 'overview' && isDemo && (
+          {page === 'overview' && isDemo && mode === 'Student' && (
             <section className="welcome card">
               <div>
                 <b>{tr('From local demand to your next skill', 'माँग से अगला कौशल चुनें')}</b>
@@ -697,22 +763,26 @@ export function App() {
                   </Empty>
                 </div>
               ) : page === 'institutions' ? (
-                <Institutions key={country} skills={skills} />
+                <Institutions scope={scope} quality={quality} key={country} skills={skills} />
               ) : page === 'overview' ? (
-                <Overview
-                  quality={quality}
-                  history={history}
-                  skills={skills}
-                  regions={regions}
-                  explore={(v) => {
-                    setQuery(v ?? '')
-                    location.hash = 'skills'
-                  }}
-                  compare={() => {
-                    setSelection(null)
-                    location.hash = 'regions'
-                  }}
-                />
+                <>
+                  {mode !== 'Student' && <Actions {...{ skills, scope, quality, capacity, mode }} />}
+                  <Overview
+                    quality={quality}
+                    history={history}
+                    skills={skills}
+                    regions={regions}
+                    explore={(v) => {
+                      setQuery(v ?? '')
+                      location.hash = 'skills'
+                    }}
+                    compare={() => {
+                      setSelection(null)
+                      location.hash = 'regions'
+                    }}
+                  />
+                  {mode === 'Student' && <Actions {...{ skills, scope, quality, capacity, mode }} />}
+                </>
               ) : page === 'skills' ? (
                 <Explorer
                   skills={matches}
@@ -736,17 +806,20 @@ export function App() {
                   onChange={setSkill}
                 />
               ) : page === 'regions' ? (
-                <Regions
-                  country={country}
-                  regions={regions}
-                  selected={selection}
-                  setSelected={setSelection}
-                  single={!!filters.region}
-                  showAll={() => {
-                    update({ ...filters, region: '', city: '' })
-                    setSelection([])
-                  }}
-                />
+                <>
+                  <Regions
+                    country={country}
+                    regions={regions}
+                    selected={selection}
+                    setSelected={setSelection}
+                    single={!!filters.region}
+                    showAll={() => {
+                      update({ ...filters, region: '', city: '' })
+                      setSelection([])
+                    }}
+                  />
+                  <Heat rows={rows} />
+                </>
               ) : (
                 <>
                   <Planner capacity={capacity} skills={skills} />

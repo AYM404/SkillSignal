@@ -1,10 +1,20 @@
+import { brief } from './brief'
+import { Course } from './Route'
 import { useState, useEffect, useRef } from 'react'
 import { GraduationCap } from 'lucide-react'
 import { type Summary, number, percent } from './data/market'
 import { tr, t } from './language'
 import { parseCohort } from './data/cohort'
 
-export function Institutions({ skills }: { skills: Summary[] }) {
+export function Institutions({
+  skills,
+  scope,
+  quality,
+}: {
+  skills: Summary[]
+  scope: string
+  quality: string
+}) {
   const [cohort, setCohort] = useState<Map<string, number> | null>(null)
   const sequence = useRef(0)
   function clear() {
@@ -108,6 +118,52 @@ export function Institutions({ skills }: { skills: Summary[] }) {
                 'धनात्मक अंतर का अर्थ है माँग में अधिक हिस्सा। केवल साझा कौशल के उल्लेख गिने गए हैं। अनुपलब्ध गिनती बाहर है।',
               )}
             </p>
+            {subset.length < 2 ? (
+              <p>
+                {tr(
+                  'Include at least two matching skills for a meaningful comparison.',
+                  'तुलना के लिए कम से कम दो साझा कौशल दें।',
+                )}
+              </p>
+            ) : (
+              <>
+                <button
+                  className="button primary"
+                  onClick={() =>
+                    brief(
+                      'Curriculum gap',
+                      scope,
+                      [
+                        '#Demand share less programme share · percentage points',
+                        ...comparison.slice(0, 10).map((s) => s.name + '    ' + number(s.diff) + ' pp'),
+                        '#Review modules with positive gaps',
+                        ...comparison
+                          .filter((s) => s.diff > 0)
+                          .slice(0, 3)
+                          .map((s) => 'Plan a supervised project in ' + s.name),
+                      ],
+                      quality +
+                        ' · ' +
+                        (cohort ? 'Local aggregate' : 'Synthetic cohort') +
+                        ' · overlapping skills only',
+                    )
+                  }
+                >
+                  {tr('Curriculum report PDF', 'पाठ्यक्रम रिपोर्ट PDF')}
+                </button>
+                {comparison
+                  .filter((s) => s.diff > 0)
+                  .slice(0, 3)
+                  .map((s) => (
+                    <details key={s.name}>
+                      <summary>
+                        {tr('Suggested module', 'सुझाया विषय')} · {s.name}
+                      </summary>
+                      <Course name={s.name} />
+                    </details>
+                  ))}
+              </>
+            )}
             <div className="cohort-list">
               {comparison.map((s) => (
                 <div key={s.name}>

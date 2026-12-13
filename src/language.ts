@@ -1,5 +1,9 @@
+import core from './core-languages.json' with { type: 'json' }
 export const tr = (en: string, hi: string) => (document.documentElement.lang.startsWith('hi') ? hi : en)
 const hindi: Record<string, string> = {
+  Student: 'विद्यार्थी',
+  College: 'कॉलेज',
+  Policymaker: 'नीति निर्माता',
   'Sort skills by': 'कौशल का क्रम',
   'Skill requirements in job openings for the latest month.': 'नवीनतम महीने की नौकरियों में कौशल की ज़रूरत।',
   'Available skill matches in the latest month. A person may have multiple skills.':
@@ -84,5 +88,8 @@ const hindi: Record<string, string> = {
   'Sort skills': 'कौशल क्रम',
 }
 export function t(label: string) {
+  const strings = (core as Record<string, unknown>)[document.documentElement.lang] as
+    Record<string, string> | undefined
+  if (strings && Object.hasOwn(strings, label)) return strings[label]
   return tr(label, Object.hasOwn(hindi, label) ? hindi[label] : label)
 }
