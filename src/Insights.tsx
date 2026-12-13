@@ -78,7 +78,17 @@ export function Scores({ input }: { input: Period[] }) {
     </section>
   )
 }
-export function Ask({ rows, data, scope }: { rows: RecordRow[]; data: RecordRow[]; scope: string }) {
+export function Ask({
+  rows,
+  data,
+  scope,
+  provenance,
+}: {
+  provenance: string
+  rows: RecordRow[]
+  data: RecordRow[]
+  scope: string
+}) {
   const [result, set] = useState<ReturnType<typeof ask>>()
   const [question, setQuestion] = useState('')
   const getIndex = useMemo(() => {
@@ -147,7 +157,7 @@ export function Ask({ rows, data, scope }: { rows: RecordRow[]; data: RecordRow[
               <>
                 <p>
                   <b>
-                    {result.intent} by {result.dimension}
+                    {result.intent} by {result.dimension} · {provenance}
                   </b>{' '}
                   · {[scope, ...result.filters].join(' · ')}
                 </p>

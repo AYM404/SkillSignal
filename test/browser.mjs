@@ -235,6 +235,10 @@ try {
   await button('Apply data').click()
   await button('Your data').waitFor()
   await askQuestion('Python in Karnataka', /Demand by skill/)
+  await page
+    .locator('.answers')
+    .getByText(/Imported data/)
+    .waitFor()
   assert.equal(await page.locator('.answers li').count(), 1)
   await page.reload()
   await button('Demo data').waitFor()

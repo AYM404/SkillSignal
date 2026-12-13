@@ -1,4 +1,4 @@
-import {Cadres} from './Cadres'
+import { Cadres } from './Cadres'
 import { Scores } from './Insights'
 import { chooseModel } from './data/market'
 import { useSetting } from './settings'
@@ -16,14 +16,12 @@ import { Delta, Empty, Select, SkillIcon, Tip } from './ui'
 
 type Picker = { value: string; onChange: (v: string) => void }
 export function Explorer({
+  provenance,
   skills,
   value,
   onChange,
   openForecast,
-}: Picker & {
-  skills: Summary[]
-  openForecast: (name: string) => void
-}) {
+}: Picker & { provenance: string; skills: Summary[]; openForecast: (name: string) => void }) {
   const [sort, setSort] = useSetting<string>('sort', 'growth', ['growth', 'demand', 'supply', 'gap'])
   const sorted = [...skills].sort((a, b) =>
     sort === 'growth'
@@ -37,6 +35,7 @@ export function Explorer({
   return (
     <section className="card table-card">
       <div className="card-head tools">
+        <span className="badge">{provenance}</span>
         <div className="search">
           <Search size={16} />
           <input
@@ -248,7 +247,7 @@ export function Projections({
           </Empty>
         )}
       </section>
-      <Cadres/>
+      <Cadres />
       <Scores input={input} />
       {end && (
         <section className="card table-card">

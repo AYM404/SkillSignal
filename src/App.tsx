@@ -480,10 +480,11 @@ export function App() {
     setModal('help')
   }
   const latest = history.at(-1)?.month ?? unique(data, 'month').at(-1)!
+  const provenance = isDemo
+    ? tr('Illustrative demo', 'उदाहरण डेटा')
+    : tr('Imported data · unverified', 'आयातित डेटा · असत्यापित')
   const quality = [
-    isDemo
-      ? tr('Demo · illustrative', 'डेमो · उदाहरण')
-      : tr('Local table · unverified', 'स्थानीय तालिका · असत्यापित'),
+    isDemo ? provenance : tr('Local table · unverified', 'स्थानीय तालिका · असत्यापित'),
     monthLabel(latest),
     history.length + '/' + filters.months + tr(' months', ' महीने'),
     tr('Confidence unverified', 'विश्वसनीयता असत्यापित'),
@@ -745,6 +746,7 @@ export function App() {
           </div>
           {(page === 'skills' || page === 'overview') && (
             <Ask
+              provenance={provenance}
               key={country + JSON.stringify(filters) + isDemo}
               rows={rows}
               data={data}
@@ -816,6 +818,7 @@ export function App() {
                 <>
                   {mode !== 'Student' && <Actions {...{ skills, scope, quality, capacity, mode }} />}
                   <Overview
+                    provenance={provenance}
                     quality={quality}
                     history={history}
                     skills={skills}
@@ -834,6 +837,7 @@ export function App() {
                 </>
               ) : page === 'skills' ? (
                 <Explorer
+                  provenance={provenance}
                   skills={matches}
                   value={query}
                   onChange={setQuery}
