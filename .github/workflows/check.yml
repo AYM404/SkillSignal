@@ -1,5 +1,7 @@
 name: Test SkillSignal
 on:
+  push:
+    branches: [main, master]
   pull_request:
   workflow_dispatch:
 permissions:
@@ -22,3 +24,11 @@ jobs:
       - run: npm run test:browser
         env:
           BROWSER_CHANNEL: chrome
+  pages:
+    if: github.event_name == 'push'
+    needs: test
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+    uses: ./.github/workflows/pages.yml
