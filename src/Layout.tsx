@@ -204,14 +204,9 @@ export function Header({ workspace }: { workspace: ReturnType<typeof useWorkspac
           SkillSignal
         </a>
         <nav className="topnav" aria-label={tr('Main navigation', 'मुख्य मेन्यू')}>
-          {(mode === 'Student'
-            ? ['overview', 'personal', 'skills', 'forecast', 'regions']
-            : mode === 'College'
-              ? ['overview', 'institutions', 'skills', 'forecast', 'regions']
-              : ['overview', 'regions', 'forecast', 'recommendations', 'institutions']
-          ).map((k) => (
+          {(['overview', 'personal'] as const).map((k) => (
             <a href={'#' + k} key={k} aria-current={k === page ? 'page' : undefined}>
-              {t(pages[k as Page][0])}
+              {t(pages[k][0])}
             </a>
           ))}
         </nav>
@@ -260,13 +255,18 @@ export function Header({ workspace }: { workspace: ReturnType<typeof useWorkspac
           <h1 id="view-title">{t(title)}</h1>
           <p>
             {tr(
-              page === 'overview'
-                ? 'Explore skill demand, talent supply and emerging gaps' +
+              page === 'overview' && mode === 'Student'
+                ? 'Enter your skills, see the gaps and get a learning plan.'
+                : page === 'overview'
+                  ? 'Explore skill demand, talent supply and emerging gaps' +
                     (country ? ' in ' + country : '') +
                     '.'
-                : subtitle,
+                  : subtitle,
               {
-                overview: 'चुने हुए बाज़ार में कौशल की माँग और आपूर्ति देखें।',
+                overview:
+                  mode === 'Student'
+                    ? 'अपने कौशल दर्ज करें, कमियाँ देखें और सीखने की योजना पाएँ।'
+                    : 'चुने हुए बाज़ार में कौशल की माँग और आपूर्ति देखें।',
                 personal: 'स्थानीय बाज़ार या नौकरी से अपने कौशल की निजी तुलना करें।',
                 skills: 'कौशल, माँग और संबंधित भूमिकाएँ खोजें।',
                 forecast: 'आने वाले महीनों की अनुमानित माँग देखें।',
@@ -282,12 +282,6 @@ export function Header({ workspace }: { workspace: ReturnType<typeof useWorkspac
         </div>
 
         <div className="hero-ctas">
-          {page === 'overview' && isDemo && mode === 'Student' && (
-            <button className="tour-trigger" onClick={() => setModal('tour')}>
-              <Play size={15} fill="currentColor" />
-              {tr('Start 60-second demo', '60 सेकंड का डेमो')}
-            </button>
-          )}{' '}
           {page === 'overview' && (
             <a
               className="path-link"
@@ -300,12 +294,18 @@ export function Header({ workspace }: { workspace: ReturnType<typeof useWorkspac
               }
             >
               {mode === 'Student'
-                ? tr('Plan my next step', 'अगला कदम')
+                ? tr('Enter my skills', 'कौशल दर्ज करें')
                 : mode === 'College'
                   ? t('Institutions')
                   : t('Recommendations')}
               <ChevronRight size={16} />
             </a>
+          )}
+          {page === 'overview' && isDemo && mode === 'Student' && (
+            <button className="tour-trigger" onClick={() => setModal('tour')}>
+              <Play size={15} fill="currentColor" />
+              {tr('Start 60-second demo', '60 सेकंड का डेमो')}
+            </button>
           )}
         </div>
       </div>

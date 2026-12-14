@@ -175,7 +175,12 @@ export function Personal({
         </span>
         <div>
           <h2>Career GPS</h2>
-          <p>{tr('Choose your destination, then add your skills.', 'पहले लक्ष्य चुनें, फिर अपने कौशल जोड़ें।')}</p>
+          <p>
+            {tr(
+              'Add your skills, review the gap, then open your learning plan. A target role is optional.',
+              'कौशल जोड़ें, अंतर देखें और सीखने की योजना खोलें। भूमिका चुनना वैकल्पिक है।',
+            )}
+          </p>
         </div>
         <Select
           label="Target occupation"
@@ -498,6 +503,14 @@ export function Personal({
               </span>
             </div>
           ))}
+          {missing.length > 0 && (
+            <button
+              className="button primary"
+              onClick={() => document.getElementById('next-action')?.focus()}
+            >
+              {tr('View my learning plan', 'मेरी सीखने की योजना देखें')}
+            </button>
+          )}
           {related.length > 0 && (
             <>
               <h3>{tr('Related O*NET occupations', 'संबंधित O*NET पेशे')}</h3>
