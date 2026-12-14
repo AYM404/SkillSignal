@@ -1,7 +1,8 @@
 import { Openings } from './Openings'
 import { Actions, Heat } from './Actions'
 import { Ask } from './Insights'
-import { India, Register, Cards } from './Evidence'
+import { PublicMarket, PublicSources } from './PublicMarket'
+import { Register, Cards } from './Evidence'
 import { Tour } from './Tour'
 import { Modal } from './ui'
 import { Institutions } from './Institutions'
@@ -28,7 +29,7 @@ export function App() {
     drawer,
     country,
     chooseCountry,
-    isDemo,
+    usingPublic,
     countries,
     data,
     mode,
@@ -65,7 +66,7 @@ export function App() {
     quality,
     scope,
     report,
-    demo,
+    emptyRows,
   } = workspace
   return (
     <div className="app flow">
@@ -115,26 +116,24 @@ export function App() {
               onClick={() => setModal('source')}
             >
               <i />
-              {published
+              {published || usingPublic
                 ? tr('Public snapshot', 'सार्वजनिक डेटा')
-                : isDemo
-                  ? t('Demo data')
-                  : tr('Your data', 'आपका डेटा')}
+                : tr('Your data', 'आपका डेटा')}
             </button>
 
-            {!published && (
+            {(publicView || (!published && !usingPublic)) && (
               <span className="updated">
                 {publicView && location.protocol !== 'file:' && (
                   <button
                     className="icon-btn"
                     aria-label={tr('Copy market filters', 'फ़िल्टर कॉपी करें')}
-                    title={tr('Copy demo filters and exact skill or role', 'डेमो फ़िल्टर और खोज कॉपी करें')}
+                    title={tr('Copy market filters', 'फ़िल्टर कॉपी करें')}
                     onClick={share}
                   >
                     <Share2 size={15} />
                   </button>
                 )}
-                {page !== 'personal' && page !== 'institutions' && page !== 'data' && (
+                {!usingPublic && page !== 'personal' && page !== 'institutions' && page !== 'data' && (
                   <button
                     className="icon-btn"
                     aria-label={tr('Download PDF report', 'PDF रिपोर्ट डाउनलोड करें')}
@@ -146,11 +145,11 @@ export function App() {
                   </button>
                 )}
                 {copied && <span role="status">{copied}</span>}
-                <span className="quality-tip">{monthLabel(latest)}</span>
+                {!usingPublic && <span className="quality-tip">{monthLabel(latest)}</span>}
               </span>
             )}
 
-            {page !== 'personal' && !published && (
+            {page !== 'personal' && !usingPublic && !published && (
               <>
                 {' '}
                 <button
@@ -158,7 +157,7 @@ export function App() {
                   aria-label={tr(t('Export CSV'), 'CSV निर्यात')}
                   title={tr('Export matching monthly records', 'चयनित मासिक रिकॉर्ड डाउनलोड करें')}
                   disabled={!visible.length}
-                  onClick={() => download(visible, isDemo ? 'skillsignal-demo' : 'skillsignal-filtered')}
+                  onClick={() => download(visible, 'skillsignal-filtered')}
                 >
                   <Download size={15} />
                   <span>{tr('Export CSV', 'CSV निर्यात')}</span>
@@ -166,10 +165,10 @@ export function App() {
               </>
             )}
           </div>
-          {(page === 'skills' || page === 'overview') && (
+          {!usingPublic && (page === 'skills' || page === 'overview') && (
             <Ask
               provenance={provenance}
-              key={country + JSON.stringify(filters) + isDemo}
+              key={country + JSON.stringify(filters) + usingPublic}
               rows={rows}
               data={data}
               scope={scope}
@@ -181,7 +180,7 @@ export function App() {
             <World
               country={country}
               compareIndia={
-                isDemo
+                usingPublic
                   ? () => {
                       chooseCountry('India')
                       update(defaults)
@@ -193,10 +192,13 @@ export function App() {
             />
           ) : page === 'data' ? (
             <>
+              <PublicSources />
               <Cards />
               <Register />
-              <Methodology data={data} demo={isDemo ? data : demo} reset={() => apply(null)} />
+              <Methodology data={data} emptyRows={emptyRows} reset={() => apply(null)} />
             </>
+          ) : usingPublic ? (
+            <PublicMarket page={page} mode={mode} />
           ) : (
             <>
               <FilterBar
@@ -216,7 +218,7 @@ export function App() {
               />
               {page === 'personal' ? (
                 <Personal
-                  key={isDemo ? 'demo' : 'local'}
+                  key="local"
                   names={unique(data, 'skill')}
                   roles={unique(data, 'occupation')}
                   initialRole={filters.occupation}
@@ -254,7 +256,7 @@ export function App() {
                       location.hash = 'regions'
                     }}
                   />
-                  {isDemo && country === 'India' && <India />}
+
                   {mode === 'Student' && <Actions {...{ skills, scope, quality, capacity, mode }} />}
                 </>
               ) : page === 'skills' ? (
@@ -270,7 +272,7 @@ export function App() {
                 />
               ) : page === 'forecast' ? (
                 <Projections
-                  demo={isDemo}
+                  publicOnly={usingPublic}
                   history={history}
                   training={series(
                     selectRows(data, { ...filters, months: 36 }).filter(
@@ -306,7 +308,9 @@ export function App() {
           )}
         </main>
       </div>
-      {modal === 'upload' && <UploadDialog close={close} demo={demo} apply={apply} uploaded={!isDemo} />}
+      {modal === 'upload' && (
+        <UploadDialog close={close} emptyRows={emptyRows} apply={apply} uploaded={!usingPublic} />
+      )}
       {modal === 'tour' && (
         <Tour
           close={() => {
@@ -315,8 +319,6 @@ export function App() {
           finish={() => {
             close()
 
-            chooseCountry('India')
-            update({ ...defaults, region: 'Maharashtra', city: 'Pune', occupation: 'Data Engineer' })
             location.hash = 'personal'
           }}
         />
@@ -324,24 +326,20 @@ export function App() {
       {modal === 'source' && (
         <Modal title={tr('About these figures', 'डेटा का स्रोत')} close={close}>
           <p>
-            {published
+            {published || usingPublic
               ? tr(
-                  'Published historical snapshots. Each series has its own date.',
+                  'Published snapshots. PMKVY training through June 2026 and Jobspiq India tech postings for 1 December 2026 cover different populations.',
                   'ऐतिहासिक आँकड़े। हर शृंखला की अपनी तारीख है।',
                 )
               : quality}
           </p>
           <p>
             {!published &&
-              (isDemo
-                ? tr(
-                    'Generated examples for practice. These counts do not represent surveyed jobs.',
-                    'अभ्यास के लिए काल्पनिक आँकड़े।',
-                  )
-                : tr(
-                    'Local upload. The date is the last observation, not a verification date.',
-                    'स्थानीय डेटा। तारीख अंतिम रिकॉर्ड की है।',
-                  ))}
+              !usingPublic &&
+              tr(
+                'Local upload. The date is the last observation, not a verification date.',
+                'स्थानीय डेटा। तारीख अंतिम रिकॉर्ड की है।',
+              )}
           </p>
           <a className="text-btn" href="#data" onClick={close}>
             {t('Data & methodology')}

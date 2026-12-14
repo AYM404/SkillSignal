@@ -4,9 +4,9 @@
 
 [![Test and publish](https://github.com/AYM404/SkillSignal/actions/workflows/check.yml/badge.svg?branch=main)](https://github.com/AYM404/SkillSignal/actions/workflows/check.yml) [![Offline ready](docs/offline.svg)](https://github.com/AYM404/SkillSignal/releases/latest) [![MIT](docs/mit.svg)](LICENSE)
 
-[**Open the app**](https://aym404.github.io/SkillSignal/) · [Download offline ZIP](https://github.com/AYM404/SkillSignal/releases/latest/download/SkillSignal-Offline.zip) · [Watch the two-minute demo](docs/SkillSignal-demo.mp4) · [User guide](docs/guide.md)
+[**Open the app**](https://aym404.github.io/SkillSignal/) · [Latest tagged release](https://github.com/AYM404/SkillSignal/releases/latest/download/SkillSignal-Offline.zip) · [Watch the two-minute demo](docs/SkillSignal-demo.mp4) · [User guide](docs/guide.md)
 
-![SkillSignal dashboard showing illustrative skill demand, supply, and gaps in India](docs/overview.png)
+![SkillSignal showing PMKVY training and Jobspiq postings in India](docs/overview.png)
 
 Built for **Smart India Hackathon 2026 · SIH26246** — AI-Enabled Labour Market Intelligence and Skill Demand-Supply Forecasting Engine.
 
@@ -15,14 +15,16 @@ Built for **Smart India Hackathon 2026 · SIH26246** — AI-Enabled Labour Marke
 | If you are a… | Start here | Try this |
 | --- | --- | --- |
 | Student or job seeker | [My Skills](https://aym404.github.io/SkillSignal/#personal) | Enter Python and SQL, choose Data Engineer and start a Career GPS route. |
-| College or training provider | [Institutions](https://aym404.github.io/SkillSignal/#institutions) | Import the [sample cohort](examples/) to find curriculum gaps. |
-| Workforce planner | [Regions](https://aym404.github.io/SkillSignal/?compare=#regions) | Compare 28 Indian states and 8 union territories. Try adding seats in Recommendations. |
+| College or training provider | [Institutions](https://aym404.github.io/SkillSignal/#institutions) | Fill and import the [blank cohort template](examples/) to find curriculum gaps. |
+| Workforce planner | [Regions](https://aym404.github.io/SkillSignal/#regions) | Explore PMKVY training in India. Lakshadweep has no published row. |
 
-On Overview, open **Ask the market** and enter “Which skills are growing fastest in Karnataka for manufacturing?” The app shows the filters and ranked results.
+On Overview, open **Ask the market** and enter “Python demand” or “Fastest growing skills”. Questions requiring missing local data return **Not available**.
 
 ### What the numbers mean
 
-Built-in skill counts, training scenarios and sample files are synthetic. The [Indian public administration comparison](docs/methodology.md#india-staffing-snapshots) uses published staffing figures for 23 IAS cadres. Unfilled posts do not measure skill demand. The [U.S. job openings forecast](https://aym404.github.io/SkillSignal/#openings) uses published BLS observations. Choose **Refresh from BLS** to check the latest available month. Forecast ranges are approximate. Planning decisions require verified, regularly updated local records.
+Training data comes from [PMKVY](https://www.pib.gov.in/PressReleasePage.aspx?PRID=2297203). National technology posting counts come from [Jobspiq](https://github.com/jobspiq/jobspiq-public) under CC BY 4.0. These populations cannot be subtracted to estimate a skill gap. [See coverage and discrepancies](docs/methodology.md#published-india-dashboard).
+
+The public forecast uses US BLS openings. Indian administrative staffing snapshots are separate. Import aligned monthly records for local gap analysis, forecasting and seat scenarios. Generated test fixtures stay under test/ and never ship in the app.
 
 <details>
 <summary>See the other views</summary>
@@ -37,13 +39,15 @@ Built-in skill counts, training scenarios and sample files are synthetic. The [I
 
 ## Use your own data
 
-Choose **Import data** for an aggregate CSV, Excel workbook, Word table or text PDF. Review the preview before applying it. [Download examples](examples/) or read the [table requirements](docs/guide.md#importing-a-table).
+Choose **Import data** for an aggregate CSV, Excel workbook, Word table or text PDF. Review the preview before applying it. [Download blank templates](examples/) or read the [table requirements](docs/guide.md#importing-a-table).
 
 Use **My Skills** for redacted résumés. Documents are processed locally. No login or API key is required. The hosted BLS refresh sends a fixed public series request without your files or filters. Read the [privacy notes](SECURITY.md).
 
 ## Run offline
 
-Extract the [release ZIP](https://github.com/AYM404/SkillSignal/releases/latest/download/SkillSignal-Offline.zip). Double-click `SkillSignal.html` on Windows, run `open SkillSignal.html` on macOS or `xdg-open SkillSignal.html` on Linux. The offline file includes a dated job openings snapshot.
+For the exact version in this checkout, run `npm run build` after setup. The root `SkillSignal.html` contains everything needed offline. Older tagged releases may include the previous demo dashboard.
+
+For a published build, extract the [release ZIP](https://github.com/AYM404/SkillSignal/releases/latest/download/SkillSignal-Offline.zip). Double-click `SkillSignal.html` on Windows, run `open SkillSignal.html` on macOS or `xdg-open SkillSignal.html` on Linux. The offline file includes a dated job openings snapshot.
 
 ## Develop locally
 
@@ -74,7 +78,7 @@ Open the local URL shown by Vite. On macOS or Linux use `cd` and `npm` in place 
 | [src/](src/) | React views, components and styles |
 | [src/data/](src/data/) | Import readers, validation, matching and forecasts |
 | [public/data/](public/data/) | Versioned skill catalogue, map and public snapshots |
-| [examples/](examples/) | Synthetic tables ready to import |
+| [examples/](examples/) | Header-only import templates |
 | [scripts/](scripts/) | Build, refresh and demo tools |
 | [test/](test/) | Unit tests and browser scenarios |
 | [docs/](docs/) | Guides, methodology, screenshots and demo |

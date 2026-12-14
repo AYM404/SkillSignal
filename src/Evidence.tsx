@@ -28,8 +28,8 @@ export function India() {
       </div>
       <small>
         {tr(
-          'PLFS · age 15+ · usual status · Jul 2023–Jun 2024. NCS · Jan 1–Dec 15, 2024. Separate from the synthetic skill counts above.',
-          'PLFS · 15+ · जुलाई 2023–जून 2024। NCS · 1 जनवरी–15 दिसंबर 2024। ऊपर कौशल के काल्पनिक आँकड़े हैं।',
+          'PLFS · age 15+ · usual status · Jul 2023–Jun 2024. NCS · Jan 1–Dec 15, 2024. Separate from training and job postings.',
+          'PLFS · 15+ · जुलाई 2023–जून 2024। NCS · 1 जनवरी–15 दिसंबर 2024। प्रशिक्षण और विज्ञापन से अलग।',
         )}
       </small>
     </section>
@@ -62,7 +62,8 @@ export function Profiles() {
         {tr('Abilities', 'क्षमताएँ')} · {p.abilities.join(', ')}
       </p>
       <p>
-        {tr('Automation in current work', 'वर्तमान कार्य का स्वचालन')} · {p.automation ?? '—'}/5 ·{' '}
+        {tr('Automation in current work', 'वर्तमान कार्य का स्वचालन')} ·{' '}
+        {p.automation == null ? tr('Not available', 'उपलब्ध नहीं') : p.automation + '/5'} ·{' '}
         {tr(
           'Work context, not job-loss probability. BLS uses the parent occupation.',
           'यह काम का संदर्भ है। नौकरी खोने की संभावना नहीं।',
@@ -77,8 +78,8 @@ export function Cards() {
       <h2>{tr('Data card', 'डेटा कार्ड')}</h2>
       <p>
         {tr(
-          'Public surveys and projections give context. The demo generates city, skill and seat counts and overrepresents cities. Uploaded aggregates replace these counts. Check dates and definitions before comparing regions.',
-          'सार्वजनिक सर्वेक्षण संदर्भ देते हैं। डेमो के शहरी कौशल और सीट आँकड़े काल्पनिक हैं। तुलना से पहले तारीख और परिभाषा जाँचें।',
+          'Public surveys and projections give context. Training totals do not measure available workers. The national posting sample covers technology only. Check dates and definitions before comparing regions.',
+          'सार्वजनिक सर्वेक्षण संदर्भ देते हैं। प्रशिक्षण गणना उपलब्ध श्रमिकों का माप नहीं है। तुलना से पहले तारीख और परिभाषा जाँचें।',
         )}
       </p>
       <h2>{tr('Model card', 'मॉडल कार्ड')}</h2>

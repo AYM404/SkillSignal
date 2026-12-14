@@ -48,7 +48,7 @@ export function Errors({ history }: { history: Period[] }) {
     </>
   )
 }
-export function Scores({ input, demo }: { input: Period[]; demo: boolean }) {
+export function Scores({ input, publicOnly }: { input: Period[]; publicOnly: boolean }) {
   return (
     <section className="card prose">
       <h2>{tr('Rolling forecast checks', 'पूर्वानुमान जाँच')}</h2>
@@ -56,23 +56,27 @@ export function Scores({ input, demo }: { input: Period[]; demo: boolean }) {
         {openings.name} · {openings.date}
       </h3>
       <Errors history={series} />
-      {!demo && (
+      {!publicOnly && (
         <>
           <h3>{tr('Imported series · unverified', 'आयातित डेटा')}</h3>
           <Errors history={input} />
         </>
       )}
-      <details>
-        <summary>{tr('Explain this forecast', 'पूर्वानुमान समझें')}</summary>
-        <p>
-          {chooseModel(input)} ·{' '}
-          {input.length >= 2 ? number(input.at(-1)!.demand - input.at(-2)!.demand) : '—'}{' '}
-          {tr(
-            'change since last observation. With two complete years we compare an annual seasonal pattern against a fading trend using earlier one-step errors. Otherwise we fit a line. Intervals are approximate. US openings cannot validate a local forecast.',
-            'पिछले रिकॉर्ड से बदलाव। दो साल के डेटा पर मौसमी और मंद प्रवृत्ति की त्रुटि की तुलना होती है। अन्यथा रेखीय अनुमान। सीमा अनुमानित है।',
-          )}
-        </p>
-      </details>
+      {!publicOnly && (
+        <details>
+          <summary>{tr('Explain this forecast', 'पूर्वानुमान समझें')}</summary>
+          <p>
+            {chooseModel(input)} ·{' '}
+            {input.length >= 2
+              ? number(input.at(-1)!.demand - input.at(-2)!.demand)
+              : tr('Not available', 'उपलब्ध नहीं')}{' '}
+            {tr(
+              'change since last observation. With two complete years we compare an annual seasonal pattern against a fading trend using earlier one-step errors. Otherwise we fit a line. Intervals are approximate. US openings cannot validate a local forecast.',
+              'पिछले रिकॉर्ड से बदलाव। दो साल के डेटा पर मौसमी और मंद प्रवृत्ति की त्रुटि की तुलना होती है। अन्यथा रेखीय अनुमान। सीमा अनुमानित है।',
+            )}
+          </p>
+        </details>
+      )}
       <div className="row4">
         <a className="text-btn" href="#recommendations">
           {t('Recommendations')}

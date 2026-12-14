@@ -1,6 +1,6 @@
 export type Period = { month: string; demand: number; supply: number }
 export type RecordRow = Period & {
-  // Demo only. Interleaved monthly counts share one set of labels.
+  // Interleaved monthly counts share one set of labels.
   samples?: Uint16Array
   span?: number
   country?: string
@@ -26,7 +26,9 @@ export const number = (n: number) =>
   })
 export const percent = (n: number | null) =>
   n === null
-    ? '—'
+    ? typeof document !== 'undefined' && document.documentElement.lang === 'hi'
+      ? 'उपलब्ध नहीं'
+      : 'Not available'
     : n.toLocaleString(
         typeof document === 'undefined' ? 'en-US' : document.documentElement.dataset.locale,
         { minimumFractionDigits: 1, maximumFractionDigits: 1 },
@@ -34,9 +36,9 @@ export const percent = (n: number | null) =>
 export const change = (a: number, b: number) => (a > 0 ? (100 * (b - a)) / a : null)
 export const coverage = (p: Period) => (p.demand ? (100 * p.supply) / p.demand : null)
 export const gap = (p: Period) => p.demand - p.supply
-export const demoMonths = Array.from({ length: 36 }, (_, i) => shiftMonth('2023-12', i))
 function monthsOf(row: RecordRow) {
-  return demoMonths.slice(-(row.span ?? demoMonths.length))
+  const length = row.span ?? row.samples!.length / 3
+  return Array.from({ length }, (_, i) => shiftMonth(row.month, 1 + i - length))
 }
 export function* expanded(rows: RecordRow[]): Generator<RecordRow> {
   for (const row of rows) {
@@ -45,10 +47,11 @@ export function* expanded(rows: RecordRow[]): Generator<RecordRow> {
       continue
     }
     const { samples, span, ...labels } = row
-    for (let i = demoMonths.length - (span ?? demoMonths.length); i < demoMonths.length; i++) {
+    const length = samples.length / 3
+    for (let i = length - (span ?? length); i < length; i++) {
       yield {
         ...labels,
-        month: demoMonths[i],
+        month: shiftMonth(row.month, 1 + i - length),
         demand: samples[i * 3],
         supply: samples[i * 3 + 1],
         capacity: samples[i * 3 + 2],
@@ -92,14 +95,14 @@ export function selectRows(rows: RecordRow[], filters: Filters) {
       (!filters.occupation || filters.occupation === row.occupation),
   )
   if (!matched[0]?.samples) return matched
-  const span = Math.min(filters.months, matched[0].span ?? demoMonths.length)
+  const span = Math.min(filters.months, matched[0].span ?? matched[0].samples.length / 3)
   return matched.map((row) => Object.assign({}, row, { span }))
 }
 
 export function series(rows: RecordRow[]) {
   if (rows[0]?.samples) {
     const totals = monthsOf(rows[0]).map((month) => ({ month, demand: 0, supply: 0 }))
-    const start = 3 * (demoMonths.length - totals.length)
+    const start = rows[0].samples.length - 3 * totals.length
     for (const { samples } of rows)
       for (let i = 0, j = start; i < totals.length; i++, j += 3) {
         totals[i].demand += samples![j]

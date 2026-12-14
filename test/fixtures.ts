@@ -1,6 +1,7 @@
-import { catalog } from './catalog.ts'
-import { expanded, demoMonths, type RecordRow } from './market.ts'
+import { catalog } from '../src/data/catalog.ts'
+import { expanded, shiftMonth, type RecordRow } from '../src/data/market.ts'
 
+const demoMonths = Array.from({ length: 36 }, (_, i) => shiftMonth('2023-12', i))
 // Each skill has an end-of-period volume weight, annual growth and supply ratio.
 const skills: [string, number, number, number][] = [
   ['LLM Applications', 18, 0.521, 0.47],
@@ -59,98 +60,8 @@ for (const item of catalog) {
   }
   group[2].push(id)
 }
-export const places: Record<string, string[][]> = {
-  India: [
-    ['Karnataka', 'Bengaluru'],
-    ['Maharashtra', 'Mumbai'],
-    ['Telangana', 'Hyderabad'],
-    ['Tamil Nadu', 'Chennai'],
-    ['Delhi', 'New Delhi'],
-    ['Gujarat', 'Ahmedabad'],
-    ['West Bengal', 'Kolkata'],
-    ['Kerala', 'Kochi'],
-    ['Andaman and Nicobar Islands', 'Sri Vijaya Puram'],
-    ['Andhra Pradesh', 'Visakhapatnam'],
-    ['Arunachal Pradesh', 'Itanagar'],
-    ['Assam', 'Guwahati'],
-    ['Bihar', 'Patna'],
-    ['Chandigarh', 'Chandigarh'],
-    ['Chhattisgarh', 'Raipur'],
-    ['Dadra and Nagar Haveli and Daman and Diu', 'Daman'],
-    ['Goa', 'Panaji'],
-    ['Haryana', 'Gurugram'],
-    ['Himachal Pradesh', 'Shimla'],
-    ['Jammu and Kashmir', 'Srinagar'],
-    ['Jharkhand', 'Ranchi'],
-    ['Ladakh', 'Leh'],
-    ['Lakshadweep', 'Kavaratti'],
-    ['Madhya Pradesh', 'Indore'],
-    ['Manipur', 'Imphal'],
-    ['Meghalaya', 'Shillong'],
-    ['Mizoram', 'Aizawl'],
-    ['Nagaland', 'Kohima'],
-    ['Odisha', 'Bhubaneswar'],
-    ['Puducherry', 'Puducherry'],
-    ['Punjab', 'Ludhiana'],
-    ['Rajasthan', 'Jaipur'],
-    ['Sikkim', 'Gangtok'],
-    ['Tripura', 'Agartala'],
-    ['Uttar Pradesh', 'Lucknow'],
-    ['Uttarakhand', 'Dehradun'],
-  ],
-  'United States': [
-    ['California', 'San Francisco'],
-    ['Texas', 'Austin'],
-    ['New York', 'New York City'],
-    ['Washington', 'Seattle'],
-  ],
-  'United Kingdom': [
-    ['England', 'London'],
-    ['Scotland', 'Edinburgh'],
-    ['Wales', 'Cardiff'],
-    ['Northern Ireland', 'Belfast'],
-  ],
-  Canada: [
-    ['Ontario', 'Toronto'],
-    ['British Columbia', 'Vancouver'],
-    ['Quebec', 'Montréal'],
-  ],
-  Germany: [
-    ['Berlin', 'Berlin'],
-    ['Bavaria', 'Munich'],
-    ['Hesse', 'Frankfurt'],
-  ],
-  Brazil: [
-    ['São Paulo', 'São Paulo'],
-    ['Rio de Janeiro', 'Rio de Janeiro'],
-    ['Bahia', 'Salvador'],
-  ],
-  Australia: [
-    ['New South Wales', 'Sydney'],
-    ['Victoria', 'Melbourne'],
-    ['Queensland', 'Brisbane'],
-  ],
-  Kenya: [
-    ['Nairobi', 'Nairobi'],
-    ['Mombasa', 'Mombasa'],
-    ['Kisumu', 'Kisumu'],
-  ],
-  Japan: [
-    ['Tokyo', 'Tokyo'],
-    ['Osaka', 'Osaka'],
-    ['Aichi', 'Nagoya'],
-  ],
-}
-export const territories = new Set([
-  'Andaman and Nicobar Islands',
-  'Chandigarh',
-  'Dadra and Nagar Haveli and Daman and Diu',
-  'Delhi',
-  'Jammu and Kashmir',
-  'Ladakh',
-  'Lakshadweep',
-  'Puducherry',
-])
+import { places, territories } from '../src/data/geography.ts'
+export { territories } from '../src/data/geography.ts'
 const weights: [string, number][] = [
   ['Karnataka', 1.5],
   ['Maharashtra', 1.39],

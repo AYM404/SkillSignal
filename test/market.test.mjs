@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { generateDemo, compactDemo, territories } from '../src/data/demo.ts'
+import { generateDemo, compactDemo, territories } from './fixtures.ts'
 import { parseCsv, toCsv } from '../src/data/csv.ts'
 import {
   change,

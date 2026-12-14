@@ -1,3 +1,4 @@
+import { studySkills, type Posting } from './data/publicMarket'
 import { byName } from './data/catalog'
 import { Context } from './Insights'
 import { useSetting } from './settings'
@@ -18,16 +19,18 @@ export function Personal({
   names,
   roles,
   initialRole,
+  publicSkills,
 }: {
   rows: RecordRow[]
   names: string[]
   roles: string[]
+  publicSkills?: Posting[]
   initialRole: string
 }) {
   const [family, pickFamily] = useState('')
   const [needle, searchNames] = useState('')
   const [role, setRole] = useState(initialRole)
-  const skills = useMemo(
+  const importedSkills = useMemo(
     () => summaries(role ? rows.filter((r) => r.occupation === role) : rows, 'skill'),
     [rows, role],
   )
@@ -158,6 +161,7 @@ export function Personal({
       if (id === version.current) setBusy(false)
     }
   }
+  const skills = publicSkills ? studySkills(publicSkills, role, job) : importedSkills
   const target = skills.filter((s) => !job || job.includes(s.name))
   const matches = target.filter((s) => mine.includes(s.name) || done.includes(s.name))
   const outside = job?.filter((name) => !skills.some((s) => s.name === name)) ?? []
@@ -493,13 +497,17 @@ export function Personal({
               {tr('Try a different market or remove the job filter.', 'दूसरा बाज़ार चुनें या नौकरी हटाएँ।')}
             </p>
           )}
-          {missing.length > 0 && <h3>{tr('Skills to explore by demand', 'माँग के आधार पर कौशल')}</h3>}
+          {missing.length > 0 && <h3>{tr('Skills to explore', 'माँग के आधार पर कौशल')}</h3>}
           {missing.slice(0, 5).map((s) => (
             <div className="skill-row" key={s.name}>
               <SkillIcon name={s.name} />
               <strong>{s.name}</strong>
               <span>
-                {number(s.demand)} {tr('demand', 'माँग')}
+                {s.demand === null
+                  ? tr('Not available', 'उपलब्ध नहीं')
+                  : number(s.demand) +
+                    ' ' +
+                    (publicSkills ? tr('postings', 'विज्ञापन') : tr('demand', 'माँग'))}
               </span>
             </div>
           ))}
@@ -612,7 +620,7 @@ export function Planner({ skills, capacity }: { skills: Summary[]; capacity: Map
                 }}
               />
             </div>
-            <b>{v === undefined ? '—' : number(Number(v))}</b>
+            <b>{v === undefined ? tr('Not available', 'उपलब्ध नहीं') : number(Number(v))}</b>
           </div>
         ))}
       </div>
@@ -658,7 +666,7 @@ export function Planner({ skills, capacity }: { skills: Summary[]; capacity: Map
       <p>
         {tr('Demand', 'माँग')} {number(skill.demand)} · {tr('Training capacity', 'प्रशिक्षण क्षमता')}{' '}
         {seats === undefined
-          ? tr('unavailable', 'उपलब्ध नहीं')
+          ? tr('Not available', 'उपलब्ध नहीं')
           : number(seats) +
             tr(' seats · ', ' सीटें · ') +
             number(bySeat ? added : Math.max(0, added - seats)) +

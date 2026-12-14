@@ -1,8 +1,36 @@
 # Data dictionary and methodology
 
+## Published India dashboard
+
+India · PMKVY training and certification
+
+Ministry of Skill Development and Entrepreneurship, Government of India. Redesigning of PMKVY Courses, PIB Delhi, 10 August 2026. Annexures I and II. https://www.pib.gov.in/PressReleasePage.aspx?PRID=2297203
+
+PIB reuse conditions https://www.pib.gov.in/content/3604_2_CopyrightPolicy.aspx?lang=1&reg=6 require acknowledgement and accurate, non-misleading reproduction. Third-party work excluded. Checked 14 December 2026. Reshaped as state and sector CSVs with normalised labels. FY 2023–24 through 30 June 2026. FY 2026–27 covers April through June only. No state-by-sector table.
+
+Lakshadweep is absent. FY 2024–25 state rows sum to 2,038,199 trained, 120 below the 2,038,319 published total. No adjustments made.
+
+India · Jobspiq, Skills demand India
+
+Source https://github.com/jobspiq/jobspiq-public. CC BY 4.0 https://creativecommons.org/licenses/by/4.0/
+
+https://github.com/jobspiq/jobspiq-public/blob/main/data/2026-11-01/skills-demand-india.csv
+
+https://github.com/jobspiq/jobspiq-public/blob/main/data/2026-12-01/skills-demand-india.csv
+
+Retrieved 14 December 2026. Two national 30-day samples of technology postings tagged by skill. Original aggregate rows retained. Percent changes, sorting and curriculum mapping by SkillSignal. Coverage depends on publisher collection. No state breakdown or claim of representativeness. No endorsement implied.
+
+National PMKVY cards sum sectors for the last complete financial year. Never add state to sector counts. Certification can follow training in another year. Neither count measures workers available for hire.
+
+Jobspiq share is the publisher’s percentage of sampled technology postings mentioning each skill. A posting can carry many skills. Growth compares counts on 1 December and 1 November using November as denominator. Missing observations are excluded from growth rankings. Changes may reflect collection coverage. Two observations cannot support seasonal fitting. No individual listings were scraped. Underlying job board coverage was not independently audited.
+
+My Skills compares catalogue matches. Target roles use O*NET technology terms, with Database Architects (15-1243.00) as a proxy for Data Engineer. Counts remain national across roles. A job description overrides the role list. Practice sequences are suggestions.
+
+The supplied research inventory guided source selection. ITI enrolment, AISHE, payroll and labour surveys use different populations. None is a substitute for comparable skill supply. Unverified downloads and individual posting dumps were excluded.
+
 ## Local CSV
 
-One UTF-8 row represents one monthly aggregate. Start with Upload CSV → Download sample CSV. Headers are case-insensitive. Every supplied column is required on every row.
+One UTF-8 row represents one monthly aggregate. Start with Import data → Download empty CSV template. Headers are case-insensitive. Every supplied column is required on every row.
 
 | Column | Meaning |
 | --- | --- |
@@ -21,14 +49,11 @@ Use unique keys across month and all location, industry, occupation and skill la
 
 ```csv
 month,region,industry,occupation,skill,demand,supply,country,city,capacity
-2026-09,Maharashtra,Technology,Data Engineer,SQL,120,94,India,Pune,10
-2026-10,Maharashtra,Technology,Data Engineer,SQL,139,98,India,Pune,15
-2026-11,Maharashtra,Technology,Data Engineer,SQL,142,103,India,Pune,12
 ```
 
 ## Measures and assumptions
 
-The deterministic demo generates 36 months ending November 2026. All local demand, supply and seat values in that demo are invented. Each role can contribute to several skills. Totals count matches, so summing across skills can double count people and openings. Coverage is 100 × supply / demand. A gap equals demand minus supply. Negative gaps indicate surplus. Headline changes compare the previous available month. A percentage point is a subtraction of percentages. Growth compares the first and last available observations. Undefined baselines show a dash. Missing or asynchronous reports distort comparisons. Quarter mode takes each quarter’s last observation.
+These metrics require an uploaded table. Each role can contribute to several skills. Totals count matches, so summing across skills can double count people and openings. Coverage is 100 × supply / demand. A gap equals demand minus supply. Negative gaps indicate surplus. Headline changes compare the previous available month. A percentage point is a subtraction of percentages. Growth compares the first and last available observations. Undefined baselines display Not available. Missing or asynchronous reports distort comparisons. Quarter mode takes each quarter’s last observation.
 
 The scenario adds rounded supply × selected percentage to supply with demand fixed. A seat is assumed to produce one additional match. It does not estimate attrition, timing, new demand or effects on other skills. Transition scores divide the number of shared occupations by the number of distinct occupations across both skills. They describe overlap in the filtered data. They provide no evidence of actual career moves.
 
@@ -38,9 +63,6 @@ Use a separate UTF-8 file under 500 KB with exactly two headers, **skill,count**
 
 ```csv
 skill,count
-Python,30
-SQL,40
-Cloud Computing,15
 ```
 
 Only overlapping labels enter either denominator. For each skill, subtract the cohort share of all reported matches from its share of demand and express the result in percentage points. One person can contribute to multiple skill counts. A single shared skill yields zero difference, so compare multiple skills. Absent labels are unknown.
@@ -71,7 +93,7 @@ Text normalisation, word boundaries and a limited synonym dictionary identify po
 
 ## Career GPS and limitations
 
-For a selected role or job, order missing market skills by demand. Without a target, use up to three missing skills. A depth-first traversal adds prerequisites before each goal once, skipping selected skills. Completing a step counts as a self-reported match. The prerequisite links are editorial suggestions. Each of the 120 demo skills has a linked free study resource or reference and a practice task. External providers may change terms or charge separately for certificates. Unknown uploaded skills use a practice prompt.
+For a selected role or job, order missing market skills by demand. Without a target, use up to three missing skills. A depth-first traversal adds prerequisites before each goal once, skipping selected skills. Completing a step counts as a self-reported match. The prerequisite links are editorial suggestions. Each of the 120 catalogue skills has a linked free study resource or reference and a practice task. External providers may change terms or charge separately for certificates. Unknown uploaded skills use a practice prompt.
 
 Job analysis checks comma-, semicolon-, bullet- and line-separated segments for recognised market labels or O*NET terms. It skips segment counting above 150 segments or 500 market labels. Unmatched segments may contain no requirements, and matched segments may still hide additional ones. Missing market data never proves a candidate meets a requirement. English OCR can misread scans. The US occupational vocabulary and selected Indian references cannot represent every country or profession.
 
@@ -81,7 +103,7 @@ Job analysis checks comma-, semicolon-, bullet- and line-separated segments for 
 - Adapted [O*NET 30.3 software examples](https://www.onetcenter.org/dictionary/30.3/text/software_skills.html) and occupation titles from the US Department of Labor, Employment and Training Administration under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). The filter retains both hot and in-demand flags, producing 459 profiles. No endorsement is implied.
 - [PLFS](https://www.pib.gov.in/Pressreleaseshare.aspx?PRID=2057970) and [NCS](https://www.pib.gov.in/PressReleasePage.aspx?PRID=2088563) are manually cited snapshots. NCS mobilisation is cumulative. PLFS usual-status unemployment and ILO estimates use different populations and methods.
 - Programming illustrates a limited link to [ESCO](https://esco.ec.europa.eu/en/classification/occupation), [India NCO 2015](https://dge.gov.in/dge/sites/default/files/2023-07/National_Classification_of_Occupations_Vol_I-2015.pdf) and the [SSC/Q0508 curriculum](https://www.nqr.gov.in/sites/default/files/SSCQ0508%20Junior%20Software%20Developer%20%20.pdf). Career GPS also links selected skills to related NCO occupations and families. These links are illustrative. No equivalency or certification is inferred. Full ESCO, NSQF and NCO crosswalks are outside this snapshot.
-- India covers 28 states and 8 union territories. Each demo region has at least one example city. All regional skill volumes are synthetic. Missing CSV regions stay grey. Rebuild the adapted map with `node scripts/india.mjs` from the pinned source listed below.
+- India covers 28 states and 8 union territories. Missing observations stay grey. Rebuild the adapted map with `node scripts/india.mjs` from the pinned source listed below.
 
 ## Reference snapshot register
 

@@ -3,7 +3,7 @@ import { Scores } from './Insights'
 import { chooseModel } from './data/market'
 import { useSetting } from './settings'
 import { lazy, Suspense } from 'react'
-import { territories, places } from './data/demo'
+import { territories, places } from './data/geography'
 const IndiaMap = lazy(() => import('./IndiaMap'))
 import { seasonalReady } from './data/market'
 import { tr, t } from './language'
@@ -140,13 +140,13 @@ export function Explorer({
 }
 
 export function Projections({
-  demo,
+  publicOnly,
   training,
   skills,
   history,
   value,
   onChange,
-}: Picker & { demo: boolean; training: Period[]; skills: Summary[]; history: Period[] }) {
+}: Picker & { publicOnly: boolean; training: Period[]; skills: Summary[]; history: Period[] }) {
   const [span, setSpan] = useSetting('horizon', '6', ['6', '12'] as const)
   const horizon = span === '6' ? 6 : 12
   const [train, setTrain] = useSetting('train', 'on', ['on', 'off'] as const)
@@ -249,7 +249,7 @@ export function Projections({
         )}
       </section>
       <Cadres />
-      <Scores input={input} demo={demo} />
+      <Scores input={input} publicOnly={publicOnly} />
       {end && (
         <section className="card table-card">
           <div className="card-head">

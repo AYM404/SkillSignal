@@ -1,0 +1,115 @@
+.signal-grid,
+.signal-metrics {
+  display: grid;
+  gap: var(--gap);
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.signal-metrics {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+.signal-metrics .card,
+.signal-card {
+  padding: var(--pad);
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.signal-metrics h2,
+.signal-metrics span {
+  font-size: 13px;
+  color: var(--muted);
+}
+.signal-metrics strong {
+  display: block;
+  letter-spacing: -0.04em;
+  font-size: clamp(21px, 2vw, 31px);
+  margin: 10px 0;
+}
+.signal-list {
+  list-style: none;
+  padding: 0;
+  margin: 14px 0;
+}
+.signal-list li,
+.train-list > div {
+  display: grid;
+  align-items: center;
+  grid-template-columns: auto minmax(0, 1fr) auto auto;
+  gap: 12px;
+  padding: 13px 0;
+  border-bottom: 1px solid var(--border);
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+}
+.signal-list li div:nth-last-child(-n + 2),
+.train-list > div > *:nth-child(n + 2) {
+  text-align: right;
+}
+.signal-list small {
+  display: block;
+  color: var(--muted);
+  font-size: 12px;
+}
+.signal-track {
+  background: var(--border);
+  height: 5px;
+  margin-top: 7px;
+  border-radius: 5px;
+}
+.signal-track i {
+  display: block;
+  background: var(--primary);
+  height: 100%;
+  border-radius: 5px;
+}
+.train-list > div {
+  grid-template-columns: 1.6fr 1fr 1fr;
+  min-height: 56px;
+}
+.signal-card .actions,
+.signal-card .tools {
+  flex-wrap: wrap;
+  gap: 12px;
+  margin: 12px 0;
+}
+.signal-card input {
+  max-width: 100%;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 10px;
+  color: var(--ink);
+  background: transparent;
+}
+@media (max-width: 1050px) {
+  .signal-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .signal-metrics {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (max-width: 560px) {
+  .signal-metrics,
+  .signal-grid {
+    gap: 10px;
+  }
+  .signal-metrics .card {
+    padding: 14px;
+  }
+  .signal-list li,
+  .train-list > div {
+    font-size: 12px;
+    gap: 7px;
+  }
+  .signal-list li {
+    grid-template-columns: minmax(0, 1fr) auto auto;
+  }
+  .signal-list li > :first-child {
+    display: none;
+  }
+  .signal-metrics strong {
+    font-size: 19px;
+  }
+  .signal-card .segmented {
+    max-width: 100%;
+  }
+}

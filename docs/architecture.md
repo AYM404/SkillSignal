@@ -10,7 +10,7 @@ flowchart TD
   B --> P[Pages app with static asset cache]
   H --> U[React session in a browser tab]
   P --> U
-  D[Generated demo or validated market table] --> F[Market filters and aggregation]
+  D[Validated monthly market table] --> F[Market filters and aggregation]
   F --> U
   F --> M[Seasonal, damped or linear forecast and backtest]
   M --> U

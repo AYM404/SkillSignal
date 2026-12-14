@@ -186,7 +186,7 @@ export function Header({ workspace }: { workspace: ReturnType<typeof useWorkspac
     setModal,
     drawer,
     country,
-    isDemo,
+    usingPublic,
     dark,
     setDark,
     mode,
@@ -258,9 +258,11 @@ export function Header({ workspace }: { workspace: ReturnType<typeof useWorkspac
               page === 'overview' && mode === 'Student'
                 ? 'Enter your skills, see the gaps and get a learning plan.'
                 : page === 'overview'
-                  ? 'Explore skill demand, talent supply and emerging gaps' +
-                    (country ? ' in ' + country : '') +
-                    '.'
+                  ? usingPublic
+                    ? 'Compare published training and technology hiring indicators for India.'
+                    : 'Explore skill demand, talent supply and emerging gaps' +
+                      (country ? ' in ' + country : '') +
+                      '.'
                   : subtitle,
               {
                 overview:
@@ -301,10 +303,10 @@ export function Header({ workspace }: { workspace: ReturnType<typeof useWorkspac
               <ChevronRight size={16} />
             </a>
           )}
-          {page === 'overview' && isDemo && mode === 'Student' && (
+          {page === 'overview' && usingPublic && mode === 'Student' && (
             <button className="tour-trigger" onClick={() => setModal('tour')}>
               <Play size={15} fill="currentColor" />
-              {tr('Start 60-second demo', '60 सेकंड का डेमो')}
+              {tr('Start guided tour', 'परिचय देखें')}
             </button>
           )}
         </div>

@@ -65,13 +65,19 @@ export function policy(skills: Summary[], seats: Map<string, number>) {
   const ranked = skills.filter((s) => s.trend !== null).sort(byTrend)
   const up = ranked.find((s) => s.trend! > 0),
     down = ranked.filter((s) => s.trend! < 0).at(-1)
-  const trend = (s?: Summary) => (s ? s.name + ' · ' + percent(s.trend) : '—')
+  const trend = (s?: Summary) =>
+    s ? s.name + ' · ' + percent(s.trend) : tr('Not available', 'उपलब्ध नहीं')
   const shortage = (s: Summary) => Math.max(0, gap(s) - (seats.get(s.name) ?? 0))
   const urgent = top.find((s) => seats.has(s.name) && shortage(s) > 0)
   return [
     tr('#Largest gaps · matches missing / additional seats needed', '#सबसे बड़े अंतर · कमी / अतिरिक्त सीटें'),
     ...top.map(
-      (s) => s.name + '     ' + number(gap(s)) + ' / ' + (seats.has(s.name) ? number(shortage(s)) : '—'),
+      (s) =>
+        s.name +
+        '     ' +
+        number(gap(s)) +
+        ' / ' +
+        (seats.has(s.name) ? number(shortage(s)) : tr('Not available', 'उपलब्ध नहीं')),
     ),
     tr('#Fastest growth · ', '#सबसे तेज़ वृद्धि · ') + trend(up),
     tr('#Steepest decline · ', '#सबसे अधिक गिरावट · ') + trend(down),
@@ -85,7 +91,7 @@ export function policy(skills: Summary[], seats: Map<string, number>) {
     down
       ? '3. Review ' + down.name + ' modules before increasing intake.'
       : '3. Recheck trends next quarter.',
-    'One seat assumed per extra match. Missing capacity shown as —.',
+    'One seat assumed per extra match. Missing capacity is marked Not available.',
   ]
 }
 export function planPdf(plan: string[]) {

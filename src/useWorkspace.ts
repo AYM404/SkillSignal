@@ -2,7 +2,7 @@ import { viewOptions } from './settings'
 import { saveReport } from './report'
 import { tr, t } from './language'
 import { useEffect, useMemo, useRef, useState } from 'react'
-import { compactDemo, places } from './data/demo'
+
 import {
   defaults,
   seasonalReady,
@@ -17,18 +17,9 @@ import {
 import { pages, route } from './routing'
 
 const shared = new URLSearchParams(location.search)
-const startCountry = Object.hasOwn(places, shared.get('country') ?? '')
-  ? shared.get('country')!
-  : 'India'
-const demo = compactDemo(startCountry)
+const startCountry = 'India'
+const emptyRows: RecordRow[] = []
 const initial = { ...defaults }
-for (const key of ['region', 'city', 'industry', 'occupation'] as const) {
-  const value = shared.get(key)
-  if (value && demo.some((r) => r[key] === value && (key !== 'city' || r.region === initial.region)))
-    initial[key] = value
-}
-if (['3', '6', '12', '36'].includes(shared.get('months') ?? ''))
-  initial.months = Number(shared.get('months'))
 
 export function useWorkspace() {
   const [page, setPage] = useState(route)
@@ -37,17 +28,12 @@ export function useWorkspace() {
   const drawer = useRef<HTMLDialogElement>(null)
   const [uploaded, setData] = useState<RecordRow[] | null>(null)
   const [country, chooseCountry] = useState(startCountry)
-  const isDemo = !uploaded
+  const usingPublic = !uploaded
   const countries = uploaded
     ? [...new Set(uploaded.map((r) => r.country).filter((v): v is string => !!v))]
-    : Object.keys(places)
+    : ['India']
   const data = useMemo(
-    () =>
-      uploaded
-        ? uploaded.filter((r) => !r.country || r.country === country)
-        : country === startCountry
-          ? demo
-          : compactDemo(country),
+    () => (uploaded ? uploaded.filter((r) => !r.country || r.country === country) : emptyRows),
     [uploaded, country],
   )
   const [dark, setDark] = useState(false)
@@ -82,16 +68,8 @@ export function useWorkspace() {
 
   const [filters, setFilters] = useState(initial)
   const [query, setQuery] = useState(shared.get('search')?.slice(0, 100) ?? '')
-  const [skill, setSkill] = useState(() =>
-    shared.has('skill') && selectRows(demo, initial).some((r) => r.skill === shared.get('skill'))
-      ? shared.get('skill')!
-      : '',
-  )
-  const [selected, setSelection] = useState<string[] | null>(
-    shared.has('compare')
-      ? shared.getAll('compare').filter((name) => demo.some((r) => r.region === name))
-      : null,
-  )
+  const [skill, setSkill] = useState('')
+  const [selected, setSelection] = useState<string[] | null>(null)
   const rows = useMemo(() => selectRows(data, filters), [data, filters])
   const personalRows = useMemo(
     () =>
@@ -131,22 +109,17 @@ export function useWorkspace() {
   const [name, , title, subtitle] = pages[page]
   const published = page === 'world' || page === 'openings'
   const publicView =
-    isDemo && page !== 'personal' && !published && page !== 'data' && page !== 'institutions'
+    usingPublic && ['overview', 'regions', 'skills', 'openings', 'forecast'].includes(page)
   async function share() {
     const url = new URL(location.href)
     url.search = ''
     if (mode !== 'Student') url.searchParams.set('mode', mode)
     if (language !== 'en') url.searchParams.set('lang', language)
-    for (const [key, v] of Object.entries({ country, ...filters }))
-      if (v) url.searchParams.set(key, String(v))
-    if (page === 'forecast' && skill) url.searchParams.set('skill', skill)
-    if (page === 'regions') {
-      if (!selection.length) url.searchParams.set('compare', '')
-      selection.forEach((v) => url.searchParams.append('compare', v))
+    if (!publicView) return
+    // Only public view controls register these values. Never serialise local table filters.
+    for (const key of ['year', 'dimension', 'rank', 'skill', 'horizon', 'compare']) {
+      for (const value of viewOptions.getAll(key)) url.searchParams.append(key, value)
     }
-    if (page === 'skills' && query && skills.some((s) => [s.name, ...s.roles].includes(query)))
-      url.searchParams.set('search', query)
-    viewOptions.forEach((v, k) => url.searchParams.set(k, v))
     try {
       await navigator.clipboard.writeText(url.href)
       setCopied(tr('Filters copied', 'फ़िल्टर कॉपी हुए'))
@@ -220,12 +193,12 @@ export function useWorkspace() {
     setModal('help')
   }
   const latest = history.at(-1)?.month ?? unique(data, 'month').at(-1)!
-  const provenance = isDemo
-    ? tr('Illustrative demo', 'उदाहरण डेटा')
+  const provenance = usingPublic
+    ? tr('Public snapshot', 'सार्वजनिक डेटा')
     : tr('Imported data · unverified', 'आयातित डेटा · असत्यापित')
   const quality = [
-    isDemo ? provenance : tr('Local table · unverified', 'स्थानीय तालिका · असत्यापित'),
-    monthLabel(latest),
+    usingPublic ? provenance : tr('Local table · unverified', 'स्थानीय तालिका · असत्यापित'),
+    latest ? monthLabel(latest) : '',
     history.length + '/' + filters.months + tr(' months', ' महीने'),
     tr('Confidence unverified', 'विश्वसनीयता असत्यापित'),
   ].join(' · ')
@@ -280,7 +253,7 @@ export function useWorkspace() {
     drawer,
     country,
     chooseCountry,
-    isDemo,
+    usingPublic,
     countries,
     data,
     dark,
@@ -322,6 +295,6 @@ export function useWorkspace() {
     quality,
     scope,
     report,
-    demo,
+    emptyRows,
   }
 }

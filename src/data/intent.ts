@@ -1,4 +1,4 @@
-import { territories } from './demo.ts'
+import { territories } from './geography.ts'
 import { byName } from './catalog.ts'
 import { summaries, byTrend, gap, type RecordRow } from './market.ts'
 

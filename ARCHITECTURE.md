@@ -5,12 +5,12 @@ flowchart TD
   R[PIB, WDI, O*NET and BLS] --> A[Refresh and validate]
   A --> J[Bundled reference snapshots]
   J --> U[Read-only context and US benchmark]
-  T[Taxonomy v4] --> G[Synthetic market generator]
+  T[Taxonomy v4] --> L
+  G[PMKVY and Jobspiq CSVs] --> U
   API[BLS fixed public series] --> O[Standalone US forecast view]
   C[Local aggregate files] --> N[Extract table]
   N --> W[Validation worker]
   W --> M[Selected market]
-  G --> M
   M --> F[Filters and time series]
   F --> B[Forecast comparison]
   F --> P[Planner, alerts and aggregate reports]

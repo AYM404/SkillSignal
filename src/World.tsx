@@ -61,8 +61,8 @@ export function World({ country, compareIndia }: { country: string; compareIndia
           <h2>{tr('India · Regional comparison', 'भारत · क्षेत्रीय तुलना')}</h2>
           <p>
             {tr(
-              'Explore illustrative skill demand in all 28 states and 8 union territories. These counts are separate from published unemployment rates.',
-              '28 राज्यों और 8 केंद्र शासित प्रदेशों में कौशल माँग के उदाहरण देखें। ये प्रकाशित बेरोज़गारी आँकड़ों से अलग हैं।',
+              'Compare published PMKVY training. Lakshadweep is not available.',
+              '28 राज्यों और 8 केंद्र शासित प्रदेशों में प्रशिक्षण आँकड़े देखें। ये प्रकाशित बेरोज़गारी आँकड़ों से अलग हैं।',
             )}
           </p>
           <button className="button" onClick={compareIndia}>
