@@ -33,7 +33,7 @@ jobs:
       - run: npm run test:browser
         env:
           BROWSER_CHANNEL: chrome
-      - uses: actions/upload-pages-artifact@v3
+      - uses: actions/upload-pages-artifact@v5
         with:
           path: dist
 
