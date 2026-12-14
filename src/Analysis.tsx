@@ -140,12 +140,13 @@ export function Explorer({
 }
 
 export function Projections({
+  demo,
   training,
   skills,
   history,
   value,
   onChange,
-}: Picker & { training: Period[]; skills: Summary[]; history: Period[] }) {
+}: Picker & { demo: boolean; training: Period[]; skills: Summary[]; history: Period[] }) {
   const [span, setSpan] = useSetting('horizon', '6', ['6', '12'] as const)
   const horizon = span === '6' ? 6 : 12
   const [train, setTrain] = useSetting('train', 'on', ['on', 'off'] as const)
@@ -248,7 +249,7 @@ export function Projections({
         )}
       </section>
       <Cadres />
-      <Scores input={input} />
+      <Scores input={input} demo={demo} />
       {end && (
         <section className="card table-card">
           <div className="card-head">

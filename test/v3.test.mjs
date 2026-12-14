@@ -132,3 +132,15 @@ test('warnings need three uninterrupted increases above supply', () => {
   history[3].month = '2026-06'
   assert.equal(warnings([{ history }]).length, 0)
 })
+import { rollingOrigins } from '../src/data/market.ts'
+test('seasonal comparison uses the target month last year and predictions ignore future values', () => {
+  const h = openings.rows.map((r) => ({ ...r, supply: 0 }))
+  for (const k of [3, 6, 12]) {
+    const row = rollingOrigins(h, k).at(-1)
+    assert.equal(row.seasonal, h.at(-13).demand)
+    const altered = h.map((r, i) => (i >= h.length - k ? { ...r, demand: r.demand + 100000 } : r))
+    const next = rollingOrigins(altered, k).at(-1)
+    for (const key of ['prediction', 'method', 'last', 'seasonal', 'blend'])
+      assert.equal(next[key], row[key])
+  }
+})

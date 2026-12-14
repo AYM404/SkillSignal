@@ -13,49 +13,55 @@ import { ask, marketIndex } from './data/intent'
 import { openings, jobs, roles } from './data/adapters'
 import { extract } from './data/matching'
 import { tr, t } from './language'
-const series = openings.rows.map((p) => ({ ...p, supply: 0 }))
-export function Scores({ input }: { input: Period[] }) {
+const series = openings.rows.map((p) => ({ ...p, demand: p.demand * 1000, supply: 0 }))
+export function Errors({ history }: { history: Period[] }) {
+  return (
+    <>
+      <p>
+        {tr(
+          'Model / last value / same month last year / equal blend of model and last value. Lower errors are better.',
+          'मॉडल / अंतिम मान / पिछले वर्ष का महीना / मॉडल और अंतिम मान का औसत। कम त्रुटि बेहतर है।',
+        )}
+      </p>
+      {([3, 6, 12] as const).map((k) => {
+        const s = evaluate(history, k)
+        return (
+          <p key={k}>
+            <b>
+              {k} {tr('months', 'महीने')}
+            </b>{' '}
+            ·{' '}
+            {s ? (
+              <>
+                {'MAPE ' + [s.mape, s.naive, s.seasonal, s.blend].map(percent).join(' / ')}
+                <br />
+                {'sMAPE ' +
+                  [s.smape, s.baselineSym, s.seasonalSym, s.blendSym].map(percent).join(' / ')}{' '}
+                · n={s.n}
+              </>
+            ) : (
+              tr('More history needed', 'और डेटा चाहिए')
+            )}
+          </p>
+        )
+      })}
+    </>
+  )
+}
+export function Scores({ input, demo }: { input: Period[]; demo: boolean }) {
   return (
     <section className="card prose">
       <h2>{tr('Rolling forecast checks', 'पूर्वानुमान जाँच')}</h2>
-      <p>
-        {tr(
-          'Lower is better. Each pair compares the model with repeating the last value. Zero actuals excluded.',
-          'कम त्रुटि बेहतर। हर जोड़ी में मॉडल और पिछला मान हैं। शून्य हटाए गए।',
-        )}
-      </p>
-      {[series, input].map((h, i) => (
-        <div key={i}>
-          <h3>
-            {i
-              ? tr('Selected market · current filters', 'चयनित बाज़ार')
-              : openings.name + ' · ' + openings.date}
-          </h3>
-          {([3, 6, 12] as const).map((k) => {
-            const s = evaluate(h, k)
-            return (
-              <p key={k}>
-                <b>
-                  {k} {tr('months', 'महीने')}
-                </b>{' '}
-                ·{' '}
-                {s
-                  ? 'MAPE ' +
-                    percent(s.mape) +
-                    ' / ' +
-                    percent(s.naive) +
-                    ' · sMAPE ' +
-                    percent(s.smape) +
-                    ' / ' +
-                    percent(s.baselineSym) +
-                    ' · n=' +
-                    s.n
-                  : tr('More history needed', 'और डेटा चाहिए')}
-              </p>
-            )
-          })}
-        </div>
-      ))}
+      <h3>
+        {openings.name} · {openings.date}
+      </h3>
+      <Errors history={series} />
+      {!demo && (
+        <>
+          <h3>{tr('Imported series · unverified', 'आयातित डेटा')}</h3>
+          <Errors history={input} />
+        </>
+      )}
       <details>
         <summary>{tr('Explain this forecast', 'पूर्वानुमान समझें')}</summary>
         <p>

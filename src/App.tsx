@@ -848,6 +848,7 @@ export function App() {
                 />
               ) : page === 'forecast' ? (
                 <Projections
+                  demo={isDemo}
                   history={history}
                   training={series(
                     selectRows(data, { ...filters, months: 36 }).filter(

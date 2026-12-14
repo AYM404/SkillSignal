@@ -53,15 +53,17 @@ For a continuous series of at least 24 months, compare seasonal smoothing with a
 
 ### Public benchmark
 
-US BLS JOLTS total nonfarm openings, thousands, seasonally adjusted, via FRED JTSJOL through October 2026. Use the most recent 24 eligible origins at each horizon with trailing windows up to 36 months. Skip zero targets and wrong elapsed horizons. The baseline repeats the last observation. MAPE averages 100 × absolute error / actual. sMAPE averages 200 × absolute error / (absolute actual + absolute estimate).
+Run `node --import tsx scripts/benchmark.mjs --origins` to reproduce each prediction on the bundled US BLS JOLTS total nonfarm job openings series (seasonally adjusted, FRED JTSJOL through October 2026). Convert thousands to counts before rounding predictions. Each horizon has 24 rolling origins, targeting November 2024 through October 2026. Use only the 24–36 consecutive months ending at each origin. Select between Holt-Winters and damped trend by one-step absolute errors within that window (up to 12 internal splits, ties to Holt-Winters). Exclude zero targets and mismatched calendar horizons.
 
-| Months ahead | Model MAPE | Baseline MAPE | Model sMAPE | Baseline sMAPE |
+Each cell gives MAPE / sMAPE in percent, lower is better. Average the absolute error divided by the actual value for MAPE or by the mean of the absolute actual and predicted values for sMAPE. Multiply by 100.
+
+| Months ahead | Selected model | Last value | Same month last year | Equal blend of model and last value |
 | --- | --- | --- | --- | --- |
-| 3 | 3.42% | 3.51% | 3.45% | 3.52% |
-| 6 | 4.63% | 3.86% | 4.72% | 3.87% |
-| 12 | 6.09% | 7.16% | 6.13% | 6.86% |
+| 3 | 3.41 / 3.45 | 3.51 / 3.52 | 7.16 / 6.86 | 3.46 / 3.48 |
+| 6 | 4.63 / 4.72 | 3.86 / 3.87 | 7.16 / 6.86 | 3.78 / 3.82 |
+| 12 | 6.09 / 6.13 | 7.16 / 6.86 | 7.16 / 6.86 | 5.71 / 5.59 |
 
-The baseline wins at six months. Errors use revised historical data, with overlapping evaluation windows. These results cannot establish local skill forecast accuracy. For the selected market, shorter windows use the linear fallback where necessary. The app recalculates after a refresh. The table describes the distributed snapshot.
+The selected model loses to persistence at six months. Both baselines coincide at twelve months. A fixed 50/50 average dampens extrapolation and improves six and twelve months here, but loses to the model at three months. We did not optimise weights on these periods. The blend is an experiment only. The previously reported periods overlap and use revised data. Fresh observations are needed for independent confirmation. These results cannot establish accuracy for Indian vacancies, local skills or private imports. Generated series only exercise the code. Live refreshes can change the displayed results.
 
 ## Occupational matching
 

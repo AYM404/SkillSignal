@@ -1,9 +1,10 @@
+import { Errors } from './Insights'
 import { useState } from 'react'
 import { RefreshCw, FileDown, ExternalLink } from 'lucide-react'
 import { openings } from './data/adapters'
 import snapshot from '../public/data/openings.json' with { type: 'json' }
 import { endpoint, fetchOpenings } from './data/openings'
-import { number, percent, monthLabel, evaluate, chooseModel, forecast } from './data/market'
+import { number, monthLabel, chooseModel, forecast } from './data/market'
 import { Legend, TrendChart } from './charts'
 import { brief } from './brief'
 import { tr } from './language'
@@ -141,26 +142,7 @@ export function Openings() {
       </section>
       <section className="card prose">
         <h2>{tr('Forecast accuracy', 'पूर्वानुमान सटीकता')}</h2>
-        <p>
-          {tr(
-            'Rolling backtests against repeating the last observation. Lower error is better.',
-            'पिछले मान के मुकाबले बैकटेस्ट। कम त्रुटि बेहतर है।',
-          )}
-        </p>
-        {([3, 6, 12] as const).map((k) => {
-          const score = evaluate(history, k)
-          return (
-            score && (
-              <p key={k}>
-                <b>
-                  {k} {tr('months', 'महीने')}
-                </b>{' '}
-                · MAPE {percent(score.mape)} / {percent(score.naive)} · sMAPE {percent(score.smape)} /{' '}
-                {percent(score.baselineSym)} · n={score.n}
-              </p>
-            )
-          )
-        })}
+        <Errors history={history} />
         <p>
           U.S. BLS · JTS000000000000000JOL ·{' '}
           {tr(

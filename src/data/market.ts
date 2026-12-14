@@ -248,28 +248,46 @@ export function chooseModel(h: Period[]) {
   }
   return b < a ? 'Damped trend' : 'Holt-Winters'
 }
-export function evaluate(h: Period[], k: 3 | 6 | 12) {
-  let n = 0,
-    mape = 0,
-    smape = 0,
-    naive = 0,
-    baselineSym = 0
-  for (let i = Math.max(3, h.length - k - 23); i <= h.length - k; i++) {
-    const input = h.slice(Math.max(0, i - 36), i),
-      last = input.at(-1)!,
-      target = h[i + k - 1],
-      y = target.demand
-    if (!y || monthDistance(last.month, target.month) !== k) continue
-    const guess = forecast(input, 12)[k - 1].demand
-    const err = (v: number) => (100 * Math.abs(v - y)) / y
-    const sym = (v: number) => (200 * Math.abs(v - y)) / (v + y)
-    n++
-    mape += err(guess)
-    smape += sym(guess)
-    naive += err(last.demand)
-    baselineSym += sym(last.demand)
+export function rollingOrigins(h: Period[], k: 3 | 6 | 12) {
+  const results = []
+  for (let i = h.length - k; i >= 24 && results.length < 24; i--) {
+    const input = h.slice(Math.max(0, i - 36), i)
+    const last = input.at(-1)!
+    const target = h[i + k - 1]
+    if (!seasonalReady(input) || !target.demand || monthDistance(last.month, target.month) !== k)
+      continue
+    const seasonal = input[input.length + k - 12 - 1]
+    const prediction = forecast(input, 12)[k - 1].demand
+    results.push({
+      origin: last.month,
+      target: target.month,
+      actual: target.demand,
+      method: chooseModel(input),
+      prediction,
+      last: last.demand,
+      seasonal: seasonal.demand,
+      blend: (prediction + last.demand) / 2,
+    })
   }
-  return n
-    ? { n, mape: mape / n, smape: smape / n, naive: naive / n, baselineSym: baselineSym / n }
-    : null
+  return results.reverse()
+}
+export function evaluate(h: Period[], k: 3 | 6 | 12) {
+  const rows = rollingOrigins(h, k)
+  if (!rows.length) return null
+  const mean = (key: 'prediction' | 'last' | 'seasonal' | 'blend', sym = false) =>
+    rows.reduce(
+      (sum, r) => sum + (sym ? 200 / (r.actual + r[key]) : 100 / r.actual) * Math.abs(r.actual - r[key]),
+      0,
+    ) / rows.length
+  return {
+    n: rows.length,
+    mape: mean('prediction'),
+    smape: mean('prediction', true),
+    naive: mean('last'),
+    baselineSym: mean('last', true),
+    seasonal: mean('seasonal'),
+    seasonalSym: mean('seasonal', true),
+    blend: mean('blend'),
+    blendSym: mean('blend', true),
+  }
 }
