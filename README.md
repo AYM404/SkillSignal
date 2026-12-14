@@ -2,7 +2,7 @@
 
 **Explore skill demand, plan a career path and compare training capacity in a private, offline-ready web app.**
 
-[![Pages build](https://github.com/AYM404/SkillSignal/actions/workflows/pages.yml/badge.svg)](https://github.com/AYM404/SkillSignal/actions/workflows/pages.yml) [![Offline ready](docs/offline.svg)](https://github.com/AYM404/SkillSignal/releases/latest) [![MIT](docs/mit.svg)](LICENSE)
+[![Test and publish](https://github.com/AYM404/SkillSignal/actions/workflows/check.yml/badge.svg?branch=main)](https://github.com/AYM404/SkillSignal/actions/workflows/check.yml) [![Offline ready](docs/offline.svg)](https://github.com/AYM404/SkillSignal/releases/latest) [![MIT](docs/mit.svg)](LICENSE)
 
 [**Open the app**](https://aym404.github.io/SkillSignal/) · [Download offline ZIP](https://github.com/AYM404/SkillSignal/releases/latest/download/SkillSignal-Offline.zip) · [Watch the two-minute demo](docs/SkillSignal-demo.mp4) · [User guide](docs/guide.md)
 
@@ -22,7 +22,7 @@ On Overview, open **Ask the market** and enter “Which skills are growing faste
 
 ### What the numbers mean
 
-The skill counts, training scenarios and sample files are synthetic. The [U.S. job openings forecast](https://aym404.github.io/SkillSignal/#openings) uses published BLS observations. Choose **Refresh from BLS** to check the latest available month. Forecast ranges are approximate. Planning decisions require verified, regularly updated local records.
+Built-in skill counts, training scenarios and sample files are synthetic. The [Indian public administration comparison](docs/methodology.md#india-staffing-snapshots) uses published staffing figures for 23 IAS cadres. Unfilled posts do not measure skill demand. The [U.S. job openings forecast](https://aym404.github.io/SkillSignal/#openings) uses published BLS observations. Choose **Refresh from BLS** to check the latest available month. Forecast ranges are approximate. Planning decisions require verified, regularly updated local records.
 
 <details>
 <summary>See the other views</summary>
@@ -65,7 +65,7 @@ Open the local URL shown by Vite. On macOS or Linux use `cd` and `npm` in place 
 | `npm run build` | Type-check and produce the Pages build and offline HTML |
 | `npm run test:browser` | Check the built app in Edge, or set BROWSER_CHANNEL to chrome |
 | `npm run refresh:jobs` | Refresh the BLS snapshot |
-| `npm run refresh` | Refresh the other public reference datasets |
+| `npm run refresh` | Refresh supported public references. IAS tables are manually sourced |
 
 ## Repository guide
 
@@ -80,9 +80,21 @@ Open the local URL shown by Vite. On macOS or Linux use `cd` and `npm` in place 
 | [docs/](docs/) | Guides, methodology, screenshots and demo |
 | [.github/](.github/) | CI, Pages, releases and contribution templates |
 
+## Development timeline
+
+The project existed before the first commit. Git history starts on **13 December 2026** with **SkillSignal 3.0 already built**. Earlier dates are unknown. The project author reported using Codex for development.
+
+| Repository milestone | What the commits record |
+| --- | --- |
+| [First snapshot](https://github.com/AYM404/SkillSignal/commit/d1a743a) | Preserved the existing 3.0 app. |
+| [Packaging](https://github.com/AYM404/SkillSignal/commit/85d47f9) through [guided setup](https://github.com/AYM404/SkillSignal/commit/8ad99c4) | Added portable releases and first-visit guidance. |
+| [Reference data](https://github.com/AYM404/SkillSignal/commit/068bd61) through [planning tools](https://github.com/AYM404/SkillSignal/commit/763eb4e) | Added mapped imports, local sentence vectors, rolling model selection, 120 skills and audience-specific plans. |
+| [Regional coverage](https://github.com/AYM404/SkillSignal/commit/3a32b6a) and [region checks](https://github.com/AYM404/SkillSignal/commit/73c6fa2) | Extended the India comparison and corrected market queries. |
+| [Release 4.2](https://github.com/AYM404/SkillSignal/commit/1f15f33) | Added private table imports, US job openings forecasts and landscape navigation. |
+
 ## Contribute and publish
 
-Read [Contributing](CONTRIBUTING.md) and the [PowerShell guide](docs/powershell.md). A push to main triggers [GitHub Pages deployment](https://github.com/AYM404/SkillSignal/actions/workflows/pages.yml). Version tags starting with `v` trigger the offline release workflow.
+Read [Contributing](CONTRIBUTING.md) and the [PowerShell guide](docs/powershell.md). A push to main runs the [test matrix](https://github.com/AYM404/SkillSignal/actions/workflows/check.yml) before calling the Pages workflow. The refreshed build must also pass browser checks before deployment. Version tags starting with `v` trigger the offline release workflow.
 
 [Architecture](ARCHITECTURE.md) · [Sources and methods](docs/methodology.md) · [SIH pitch](docs/pitch.md) · [Roadmap](ROADMAP.md) · [Changelog](CHANGELOG.md) · [Release report](REPORT.md)
 
