@@ -1,7 +1,4 @@
-@import './layout.css';
-@import './views.css';
-@import './responsive.css';
-@import './extras.css';
-@import './career.css';
-@import './v4.css';
+/* Keep overrides last so the same cascade applies to both builds. */
+@import './base.css';
+@import './features.css';
 @import './flow.css';

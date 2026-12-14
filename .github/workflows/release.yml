@@ -17,6 +17,9 @@ jobs:
       - run: npm run build
       - run: zip SkillSignal-Offline.zip SkillSignal.html
       - name: Publish standalone HTML
-        run: gh release create "$GITHUB_REF_NAME" SkillSignal.html SkillSignal-Offline.zip --verify-tag --generate-notes
+        run: |
+          gh release create "$GITHUB_REF_NAME" SkillSignal.html SkillSignal-Offline.zip \
+            --verify-tag --latest --title "SkillSignal $GITHUB_REF_NAME" \
+            --notes "Open [SkillSignal on GitHub Pages](https://aym404.github.io/SkillSignal/) or download SkillSignal-Offline.zip and open SkillSignal.html. Read the [release notes](https://github.com/$GITHUB_REPOSITORY/blob/$GITHUB_REF_NAME/CHANGELOG.md) and [data sources](https://github.com/$GITHUB_REPOSITORY/blob/$GITHUB_REF_NAME/docs/methodology.md)."
         env:
           GH_TOKEN: ${{ github.token }}

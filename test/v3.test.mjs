@@ -1,6 +1,6 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { generateDemo } from '../src/data/demo.ts'
+import { generateDemo } from './fixtures.ts'
 import { routeFor, adjacency, analyseText, courses } from '../src/data/career.ts'
 import { parseCohort } from '../src/data/cohort.ts'
 import { parseCsv } from '../src/data/csv.ts'
@@ -131,4 +131,47 @@ test('warnings need three uninterrupted increases above supply', () => {
   assert.equal(warnings([{ history }]).length, 1)
   history[3].month = '2026-06'
   assert.equal(warnings([{ history }]).length, 0)
+})
+import { rollingOrigins } from '../src/data/market.ts'
+test('seasonal comparison uses the target month last year and predictions ignore future values', () => {
+  const h = openings.rows.map((r) => ({ ...r, supply: 0 }))
+  for (const k of [3, 6, 12]) {
+    const row = rollingOrigins(h, k).at(-1)
+    assert.equal(row.seasonal, h.at(-13).demand)
+    const altered = h.map((r, i) => (i >= h.length - k ? { ...r, demand: r.demand + 100000 } : r))
+    const next = rollingOrigins(altered, k).at(-1)
+    for (const key of ['prediction', 'method', 'last', 'seasonal', 'blend'])
+      assert.equal(next[key], row[key])
+  }
+})
+
+import { readFileSync } from 'node:fs'
+import { training, postings, rank, years, studySkills } from '../src/data/publicMarket.ts'
+const csvFile = (key) => readFileSync(new URL('../public/data/' + key + '.csv', import.meta.url), 'utf8')
+test('PMKVY keeps missing states and the published 120-trainee discrepancy visible', () => {
+  const state = training(csvFile('pmkvy_by_state'), 'state')
+  const sector = training(csvFile('pmkvy_by_sector'), 'sector')
+  assert.equal(state.length, 140)
+  assert.equal(sector.length, 144)
+  assert(!state.some((s) => s.name === 'Lakshadweep'))
+  for (const [i, y] of years.entries()) {
+    const sum = (a, k) => a.filter((s) => s.year === y).reduce((n, r) => n + r[k], 0)
+    assert.equal(sum(sector, 'trained'), [539992, 2038319, 153388, 85754][i])
+    assert.equal(sum(sector, 'trained') - sum(state, 'trained'), i === 1 ? 120 : 0)
+    assert.equal(sum(sector, 'certified'), [278115, 1330778, 304680, 30247][i])
+    assert.equal(sum(sector, 'certified'), sum(state, 'certified'))
+  }
+})
+test('Jobspiq comparisons answer national questions and decline unsupported local gaps', () => {
+  const jobs = postings(csvFile('jobspiq-2026-11-01'), csvFile('jobspiq-2026-12-01'))
+  assert.equal(jobs.length, 76)
+  assert.equal(rank(jobs, 'Top 10 skills in India').length, 10)
+  assert.equal(rank(jobs, 'Demand for Python in India')[0].demand, 23931)
+  assert.equal(rank(jobs, 'Python demand')[0].demand, 23931)
+  assert.equal(rank(jobs, 'Python demand')[0].before, 41714)
+  assert.equal(rank(jobs, 'SQL in Pune'), null)
+  assert.equal(rank(jobs, 'Top 5 skill gaps'), null)
+  assert(rank(jobs, 'Fastest growing skills').length > 0)
+  assert(studySkills(jobs, 'Data Engineer', null).length > 0)
+  assert.equal(studySkills(jobs, '', ['Welding'])[0].demand, null)
 })

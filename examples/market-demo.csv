@@ -1,7 +1,0 @@
-month,region,industry,occupation,skill,demand,supply,country,city,capacity
-2026-01,Maharashtra,Technology,Data Engineer,Python,80,60,India,Pune,10
-2026-01,Maharashtra,Technology,Data Engineer,SQL,60,52,India,Pune,8
-2026-02,Maharashtra,Technology,Data Engineer,Python,88,63,India,Pune,12
-2026-02,Maharashtra,Technology,Data Engineer,SQL,65,59,India,Pune,9
-2026-03,Maharashtra,Technology,Data Engineer,Python,96,70,India,Pune,14
-2026-03,Maharashtra,Technology,Data Engineer,SQL,70,65,India,Pune,10

@@ -1,0 +1,469 @@
+{
+  "links": [
+    "https://www.pib.gov.in/Pressreleaseshare.aspx?PRID=1808722&lang=2&reg=48",
+    "https://www.pib.gov.in/PressReleaseIframePage.aspx?PRID=2083818&lang=2&reg=48",
+    "https://www.pib.gov.in/PressReleaseIframePage.aspx?PRID=2244918&lang=2&reg=48"
+  ],
+  "data": [
+    {
+      "state": "Andhra Pradesh",
+      "observations": [
+        {
+          "year": 2021,
+          "authorised": 239,
+          "inPosition": 194
+        },
+        {
+          "year": 2024,
+          "authorised": 239,
+          "inPosition": 210
+        },
+        {
+          "year": 2025,
+          "authorised": 239,
+          "inPosition": 195
+        }
+      ]
+    },
+    {
+      "state": "Bihar",
+      "observations": [
+        {
+          "year": 2021,
+          "authorised": 342,
+          "inPosition": 248
+        },
+        {
+          "year": 2024,
+          "authorised": 359,
+          "inPosition": 244
+        },
+        {
+          "year": 2025,
+          "authorised": 359,
+          "inPosition": 303
+        }
+      ]
+    },
+    {
+      "state": "Chhattisgarh",
+      "observations": [
+        {
+          "year": 2021,
+          "authorised": 193,
+          "inPosition": 156
+        },
+        {
+          "year": 2024,
+          "authorised": 202,
+          "inPosition": 169
+        },
+        {
+          "year": 2025,
+          "authorised": 202,
+          "inPosition": 164
+        }
+      ]
+    },
+    {
+      "state": "Gujarat",
+      "observations": [
+        {
+          "year": 2021,
+          "authorised": 313,
+          "inPosition": 250
+        },
+        {
+          "year": 2024,
+          "authorised": 313,
+          "inPosition": 260
+        },
+        {
+          "year": 2025,
+          "authorised": 313,
+          "inPosition": 255
+        }
+      ]
+    },
+    {
+      "state": "Haryana",
+      "observations": [
+        {
+          "year": 2021,
+          "authorised": 215,
+          "inPosition": 181
+        },
+        {
+          "year": 2024,
+          "authorised": 215,
+          "inPosition": 174
+        },
+        {
+          "year": 2025,
+          "authorised": 215,
+          "inPosition": 172
+        }
+      ]
+    },
+    {
+      "state": "Himachal Pradesh",
+      "observations": [
+        {
+          "year": 2021,
+          "authorised": 153,
+          "inPosition": 122
+        },
+        {
+          "year": 2024,
+          "authorised": 153,
+          "inPosition": 113
+        },
+        {
+          "year": 2025,
+          "authorised": 153,
+          "inPosition": 117
+        }
+      ]
+    },
+    {
+      "state": "Jharkhand",
+      "observations": [
+        {
+          "year": 2021,
+          "authorised": 215,
+          "inPosition": 148
+        },
+        {
+          "year": 2024,
+          "authorised": 224,
+          "inPosition": 192
+        },
+        {
+          "year": 2025,
+          "authorised": 224,
+          "inPosition": 177
+        }
+      ]
+    },
+    {
+      "state": "Karnataka",
+      "observations": [
+        {
+          "year": 2021,
+          "authorised": 314,
+          "inPosition": 242
+        },
+        {
+          "year": 2024,
+          "authorised": 314,
+          "inPosition": 273
+        },
+        {
+          "year": 2025,
+          "authorised": 314,
+          "inPosition": 273
+        }
+      ]
+    },
+    {
+      "state": "Kerala",
+      "observations": [
+        {
+          "year": 2021,
+          "authorised": 231,
+          "inPosition": 157
+        },
+        {
+          "year": 2024,
+          "authorised": 231,
+          "inPosition": 152
+        },
+        {
+          "year": 2025,
+          "authorised": 231,
+          "inPosition": 157
+        }
+      ]
+    },
+    {
+      "state": "Madhya Pradesh",
+      "observations": [
+        {
+          "year": 2021,
+          "authorised": 439,
+          "inPosition": 370
+        },
+        {
+          "year": 2024,
+          "authorised": 459,
+          "inPosition": 393
+        },
+        {
+          "year": 2025,
+          "authorised": 459,
+          "inPosition": 391
+        }
+      ]
+    },
+    {
+      "state": "Maharashtra",
+      "observations": [
+        {
+          "year": 2021,
+          "authorised": 415,
+          "inPosition": 338
+        },
+        {
+          "year": 2024,
+          "authorised": 435,
+          "inPosition": 346
+        },
+        {
+          "year": 2025,
+          "authorised": 435,
+          "inPosition": 359
+        }
+      ]
+    },
+    {
+      "state": "Manipur",
+      "observations": [
+        {
+          "year": 2021,
+          "authorised": 115,
+          "inPosition": 87
+        },
+        {
+          "year": 2024,
+          "authorised": 115,
+          "inPosition": 88
+        },
+        {
+          "year": 2025,
+          "authorised": 115,
+          "inPosition": 80
+        }
+      ]
+    },
+    {
+      "state": "Nagaland",
+      "observations": [
+        {
+          "year": 2021,
+          "authorised": 94,
+          "inPosition": 59
+        },
+        {
+          "year": 2024,
+          "authorised": 94,
+          "inPosition": 58
+        },
+        {
+          "year": 2025,
+          "authorised": 94,
+          "inPosition": 53
+        }
+      ]
+    },
+    {
+      "state": "Odisha",
+      "observations": [
+        {
+          "year": 2021,
+          "authorised": 237,
+          "inPosition": 175
+        },
+        {
+          "year": 2024,
+          "authorised": 248,
+          "inPosition": 189
+        },
+        {
+          "year": 2025,
+          "authorised": 248,
+          "inPosition": 185
+        }
+      ]
+    },
+    {
+      "state": "Punjab",
+      "observations": [
+        {
+          "year": 2021,
+          "authorised": 231,
+          "inPosition": 180
+        },
+        {
+          "year": 2024,
+          "authorised": 231,
+          "inPosition": 191
+        },
+        {
+          "year": 2025,
+          "authorised": 231,
+          "inPosition": 198
+        }
+      ]
+    },
+    {
+      "state": "Rajasthan",
+      "observations": [
+        {
+          "year": 2021,
+          "authorised": 313,
+          "inPosition": 241
+        },
+        {
+          "year": 2024,
+          "authorised": 313,
+          "inPosition": 262
+        },
+        {
+          "year": 2025,
+          "authorised": 332,
+          "inPosition": 268
+        }
+      ]
+    },
+    {
+      "state": "Sikkim",
+      "observations": [
+        {
+          "year": 2021,
+          "authorised": 48,
+          "inPosition": 39
+        },
+        {
+          "year": 2024,
+          "authorised": 48,
+          "inPosition": 35
+        },
+        {
+          "year": 2025,
+          "authorised": 48,
+          "inPosition": 36
+        }
+      ]
+    },
+    {
+      "state": "Tamil Nadu",
+      "observations": [
+        {
+          "year": 2021,
+          "authorised": 376,
+          "inPosition": 322
+        },
+        {
+          "year": 2024,
+          "authorised": 394,
+          "inPosition": 333
+        },
+        {
+          "year": 2025,
+          "authorised": 394,
+          "inPosition": 343
+        }
+      ]
+    },
+    {
+      "state": "Telangana",
+      "observations": [
+        {
+          "year": 2021,
+          "authorised": 208,
+          "inPosition": 164
+        },
+        {
+          "year": 2024,
+          "authorised": 208,
+          "inPosition": 170
+        },
+        {
+          "year": 2025,
+          "authorised": 208,
+          "inPosition": 174
+        }
+      ]
+    },
+    {
+      "state": "Tripura",
+      "observations": [
+        {
+          "year": 2021,
+          "authorised": 102,
+          "inPosition": 61
+        },
+        {
+          "year": 2024,
+          "authorised": 102,
+          "inPosition": 77
+        },
+        {
+          "year": 2025,
+          "authorised": 102,
+          "inPosition": 74
+        }
+      ]
+    },
+    {
+      "state": "Uttarakhand",
+      "observations": [
+        {
+          "year": 2021,
+          "authorised": 120,
+          "inPosition": 89
+        },
+        {
+          "year": 2024,
+          "authorised": 126,
+          "inPosition": 111
+        },
+        {
+          "year": 2025,
+          "authorised": 126,
+          "inPosition": 109
+        }
+      ]
+    },
+    {
+      "state": "Uttar Pradesh",
+      "observations": [
+        {
+          "year": 2021,
+          "authorised": 652,
+          "inPosition": 548
+        },
+        {
+          "year": 2024,
+          "authorised": 652,
+          "inPosition": 574
+        },
+        {
+          "year": 2025,
+          "authorised": 652,
+          "inPosition": 571
+        }
+      ]
+    },
+    {
+      "state": "West Bengal",
+      "observations": [
+        {
+          "year": 2021,
+          "authorised": 378,
+          "inPosition": 298
+        },
+        {
+          "year": 2024,
+          "authorised": 378,
+          "inPosition": 303
+        },
+        {
+          "year": 2025,
+          "authorised": 378,
+          "inPosition": 303
+        }
+      ]
+    }
+  ]
+}

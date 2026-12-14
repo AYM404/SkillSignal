@@ -9,23 +9,23 @@ import { download, maxBytes } from './data/csv'
 import { monthLabel, number, unique, type RecordRow } from './data/market'
 import { Modal } from './ui'
 
-function Template({ demo }: { demo: RecordRow[] }) {
+function Template({ emptyRows }: { emptyRows: RecordRow[] }) {
   return (
-    <button className="text-btn" onClick={() => download(demo, 'skillsignal-illustrative-sample')}>
+    <button className="text-btn" onClick={() => download(emptyRows, 'skillsignal-empty-template')}>
       <Download size={15} />
-      {tr('Download sample CSV', 'नमूना CSV डाउनलोड करें')}
+      {tr('Download empty CSV template', 'नमूना CSV डाउनलोड करें')}
     </button>
   )
 }
 
 export function UploadDialog({
   close,
-  demo,
+  emptyRows,
   apply,
   uploaded,
 }: {
   close: () => void
-  demo: RecordRow[]
+  emptyRows: RecordRow[]
   apply: (data: RecordRow[] | null) => void
   uploaded: boolean
 }) {
@@ -169,12 +169,12 @@ export function UploadDialog({
           'वैकल्पिक कॉलम country, city और capacity हैं। YYYY-MM और शून्य या अधिक पूर्णांक दें। दोहराई गई पंक्तियाँ मिलाएँ।',
         )}
       </p>
-      <Template demo={demo} />
+      <Template emptyRows={emptyRows} />
       <div className="modal-actions">
         {uploaded && (
           <button className="button" onClick={() => apply(null)}>
             <RotateCcw size={15} />
-            {tr('Restore demo', 'डेमो वापस लाएँ')}
+            {tr('Restore public', 'सार्वजनिक डेटा वापस लाएँ')}
           </button>
         )}
         <button className="button primary" disabled={!ready || busy} onClick={() => apply(ready)}>
@@ -203,7 +203,7 @@ export function Guide({ close }: { close: () => void }) {
           कौशल खोज से अनुमान खोलें। तीर कुंजियों से चार्ट पढ़ें। क्षेत्र चुनकर तुलना करें। CSV में मासिक रिकॉर्ड मिलते हैं। PDF में
           सारांश मिलता है।
         </p>
-        <p>डेमो और अनुमान उदाहरण हैं। सीमाओं के लिए कार्यविधि पढ़ें।</p>
+        <p>पूर्वानुमान केवल अनुमान हैं। सीमाओं के लिए कार्यविधि पढ़ें।</p>
       </Modal>
     )
   return (
@@ -213,8 +213,9 @@ export function Guide({ close }: { close: () => void }) {
       </p>
       <h3>Define your market</h3>
       <p>
-        Choose a region, industry, occupation and time window. Filters persist across views. Counts
-        reflect the latest observed month in the window. Growth spans the first to last available months.
+        For imported monthly data, choose a region, industry, occupation and time window. Filters persist
+        across views. Counts reflect the latest observed month in the window. Growth spans the first to
+        last available months.
       </p>
       <h3>Plan a career</h3>
       <p>
@@ -232,20 +233,18 @@ export function Guide({ close }: { close: () => void }) {
         records for your filters and current search or selection. Forecasts are excluded from CSV. Use
         the PDF icon for a summary. Institutions accepts aggregate skill counts only.
       </p>
-      <p>
-        Demo data and forecasts are illustrative. See Data & methodology for assumptions and limitations.
-      </p>
+      <p>Forecasts are estimates. See Data & methodology for assumptions and limitations.</p>
     </Modal>
   )
 }
 
 export function Methodology({
   data,
-  demo,
+  emptyRows,
   reset,
 }: {
   data: RecordRow[]
-  demo: RecordRow[]
+  emptyRows: RecordRow[]
   reset: () => void
 }) {
   const months = unique(data, 'month')
@@ -255,19 +254,21 @@ export function Methodology({
         <section className="card prose">
           <h2>डेटा स्रोत और दायरा</h2>
           <p>
-            {data === demo
-              ? 'चुने देश के काल्पनिक मासिक आँकड़े। अंतिम डेमो अपडेट 30 नवंबर 2026। ये सरकारी आँकड़े नहीं हैं।'
+            {data === emptyRows
+              ? 'मासिक रिकॉर्ड उपलब्ध नहीं हैं। स्थानीय तालिका आयात करें।'
               : 'स्थानीय तालिका का स्रोत, तारीख और गुणवत्ता असत्यापित हैं। फ़ाइल हटाने के लिए पेज फिर लोड करें।'}
           </p>
-          <p>
-            {number(data.length * (data[0]?.samples ? 36 : 1))} रिकॉर्ड · {unique(data, 'region').length}{' '}
-            क्षेत्र · {unique(data, 'skill').length} कौशल · {monthLabel(months[0])} –{' '}
-            {monthLabel(months.at(-1)!)}
-          </p>
-          <Template demo={demo} />
-          {data !== demo && (
+          {data.length > 0 && (
+            <p>
+              {number(data.length * (data[0]?.samples ? 36 : 1))} रिकॉर्ड ·{' '}
+              {unique(data, 'region').length} क्षेत्र · {unique(data, 'skill').length} कौशल ·{' '}
+              {monthLabel(months[0])} – {monthLabel(months.at(-1)!)}
+            </p>
+          )}
+          <Template emptyRows={emptyRows} />
+          {data !== emptyRows && (
             <button className="text-btn" onClick={reset}>
-              डेमो वापस लाएँ
+              सार्वजनिक डेटा वापस लाएँ
             </button>
           )}
         </section>
@@ -311,20 +312,22 @@ export function Methodology({
       <section className="card prose">
         <h2>Data source and coverage</h2>
         <p>
-          {data === demo
-            ? 'This prototype generates illustrative monthly records for the selected country. The figures are synthetic and do not represent official surveys, job postings or student records. The demo was last updated on 30 November 2026.'
+          {data === emptyRows
+            ? 'No local monthly records. Import aggregate demand and supply for local skill gaps.'
             : 'The current source is your local table. Its origin, collection date and quality have not been verified. Refresh the page to clear the file.'}
         </p>
-        <p>
-          {number(data.length * (data[0]?.samples ? 36 : 1))} records · {unique(data, 'region').length}{' '}
-          regions · {unique(data, 'skill').length} skills · {monthLabel(months[0])} –{' '}
-          {monthLabel(months.at(-1)!)}
-        </p>
+        {data.length > 0 && (
+          <p>
+            {number(data.length * (data[0]?.samples ? 36 : 1))} records · {unique(data, 'region').length}{' '}
+            regions · {unique(data, 'skill').length} skills · {monthLabel(months[0])} –{' '}
+            {monthLabel(months.at(-1)!)}
+          </p>
+        )}
         <div className="actions">
-          <Template demo={demo} />
-          {data !== demo && (
+          <Template emptyRows={emptyRows} />
+          {data !== emptyRows && (
             <button className="text-btn" onClick={reset}>
-              Restore demo data
+              Restore public data
             </button>
           )}
         </div>
@@ -338,8 +341,8 @@ export function Methodology({
         </p>
         <p>
           <b>Skill gap</b> equals demand minus supply. Negative values indicate surplus.{' '}
-          <b>Supply coverage</b> divides supply by demand. Changes in coverage are percentage points. A
-          dash indicates insufficient observations or an undefined comparison.
+          <b>Supply coverage</b> divides supply by demand. Changes in coverage are percentage points. Not
+          available indicates insufficient observations or an undefined comparison.
         </p>
         <p>
           Filters select calendar months ending in the dataset’s latest month. Totals use the latest

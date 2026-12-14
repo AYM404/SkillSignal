@@ -13,60 +13,70 @@ import { ask, marketIndex } from './data/intent'
 import { openings, jobs, roles } from './data/adapters'
 import { extract } from './data/matching'
 import { tr, t } from './language'
-const series = openings.rows.map((p) => ({ ...p, supply: 0 }))
-export function Scores({ input }: { input: Period[] }) {
+const series = openings.rows.map((p) => ({ ...p, demand: p.demand * 1000, supply: 0 }))
+export function Errors({ history }: { history: Period[] }) {
+  return (
+    <>
+      <p>
+        {tr(
+          'Model / last value / same month last year / equal blend of model and last value. Lower errors are better.',
+          'मॉडल / अंतिम मान / पिछले वर्ष का महीना / मॉडल और अंतिम मान का औसत। कम त्रुटि बेहतर है।',
+        )}
+      </p>
+      {([3, 6, 12] as const).map((k) => {
+        const s = evaluate(history, k)
+        return (
+          <p key={k}>
+            <b>
+              {k} {tr('months', 'महीने')}
+            </b>{' '}
+            ·{' '}
+            {s ? (
+              <>
+                {'MAPE ' + [s.mape, s.naive, s.seasonal, s.blend].map(percent).join(' / ')}
+                <br />
+                {'sMAPE ' +
+                  [s.smape, s.baselineSym, s.seasonalSym, s.blendSym].map(percent).join(' / ')}{' '}
+                · n={s.n}
+              </>
+            ) : (
+              tr('More history needed', 'और डेटा चाहिए')
+            )}
+          </p>
+        )
+      })}
+    </>
+  )
+}
+export function Scores({ input, publicOnly }: { input: Period[]; publicOnly: boolean }) {
   return (
     <section className="card prose">
       <h2>{tr('Rolling forecast checks', 'पूर्वानुमान जाँच')}</h2>
-      <p>
-        {tr(
-          'Lower is better. Each pair compares the model with repeating the last value. Zero actuals excluded.',
-          'कम त्रुटि बेहतर। हर जोड़ी में मॉडल और पिछला मान हैं। शून्य हटाए गए।',
-        )}
-      </p>
-      {[series, input].map((h, i) => (
-        <div key={i}>
-          <h3>
-            {i
-              ? tr('Selected market · current filters', 'चयनित बाज़ार')
-              : openings.name + ' · ' + openings.date}
-          </h3>
-          {([3, 6, 12] as const).map((k) => {
-            const s = evaluate(h, k)
-            return (
-              <p key={k}>
-                <b>
-                  {k} {tr('months', 'महीने')}
-                </b>{' '}
-                ·{' '}
-                {s
-                  ? 'MAPE ' +
-                    percent(s.mape) +
-                    ' / ' +
-                    percent(s.naive) +
-                    ' · sMAPE ' +
-                    percent(s.smape) +
-                    ' / ' +
-                    percent(s.baselineSym) +
-                    ' · n=' +
-                    s.n
-                  : tr('More history needed', 'और डेटा चाहिए')}
-              </p>
-            )
-          })}
-        </div>
-      ))}
-      <details>
-        <summary>{tr('Explain this forecast', 'पूर्वानुमान समझें')}</summary>
-        <p>
-          {chooseModel(input)} ·{' '}
-          {input.length >= 2 ? number(input.at(-1)!.demand - input.at(-2)!.demand) : '—'}{' '}
-          {tr(
-            'change since last observation. With two complete years we compare an annual seasonal pattern against a fading trend using earlier one-step errors. Otherwise we fit a line. Intervals are approximate. US openings cannot validate a local forecast.',
-            'पिछले रिकॉर्ड से बदलाव। दो साल के डेटा पर मौसमी और मंद प्रवृत्ति की त्रुटि की तुलना होती है। अन्यथा रेखीय अनुमान। सीमा अनुमानित है।',
-          )}
-        </p>
-      </details>
+      <h3>
+        {openings.name} · {openings.date}
+      </h3>
+      <Errors history={series} />
+      {!publicOnly && (
+        <>
+          <h3>{tr('Imported series · unverified', 'आयातित डेटा')}</h3>
+          <Errors history={input} />
+        </>
+      )}
+      {!publicOnly && (
+        <details>
+          <summary>{tr('Explain this forecast', 'पूर्वानुमान समझें')}</summary>
+          <p>
+            {chooseModel(input)} ·{' '}
+            {input.length >= 2
+              ? number(input.at(-1)!.demand - input.at(-2)!.demand)
+              : tr('Not available', 'उपलब्ध नहीं')}{' '}
+            {tr(
+              'change since last observation. With two complete years we compare an annual seasonal pattern against a fading trend using earlier one-step errors. Otherwise we fit a line. Intervals are approximate. US openings cannot validate a local forecast.',
+              'पिछले रिकॉर्ड से बदलाव। दो साल के डेटा पर मौसमी और मंद प्रवृत्ति की त्रुटि की तुलना होती है। अन्यथा रेखीय अनुमान। सीमा अनुमानित है।',
+            )}
+          </p>
+        </details>
+      )}
       <div className="row4">
         <a className="text-btn" href="#recommendations">
           {t('Recommendations')}
@@ -78,7 +88,17 @@ export function Scores({ input }: { input: Period[] }) {
     </section>
   )
 }
-export function Ask({ rows, data, scope }: { rows: RecordRow[]; data: RecordRow[]; scope: string }) {
+export function Ask({
+  rows,
+  data,
+  scope,
+  provenance,
+}: {
+  provenance: string
+  rows: RecordRow[]
+  data: RecordRow[]
+  scope: string
+}) {
   const [result, set] = useState<ReturnType<typeof ask>>()
   const [question, setQuestion] = useState('')
   const getIndex = useMemo(() => {
@@ -147,7 +167,7 @@ export function Ask({ rows, data, scope }: { rows: RecordRow[]; data: RecordRow[
               <>
                 <p>
                   <b>
-                    {result.intent} by {result.dimension}
+                    {result.intent} by {result.dimension} · {provenance}
                   </b>{' '}
                   · {[scope, ...result.filters].join(' · ')}
                 </p>

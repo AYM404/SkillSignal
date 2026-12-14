@@ -17,3 +17,28 @@ Potion-base-2M · Minishlab · MIT · retrieved 13 December 2026 · https://hugg
 Job openings · US Bureau of Labor Statistics, JOLTS, public domain https://www.bls.gov/opub/copyright-information.htm . Series JTS000000000000000JOL, monthly, seasonally adjusted. Snapshot obtained 13 December 2026. Later builds show the actual retrieval date in the app.
 https://api.bls.gov/publicAPI/v1/timeseries/data/JTS000000000000000JOL
 SheetJS Community Edition 0.20.3 via @e965/xlsx · Apache-2.0 · https://sheetjs.com/ . Bundled licence in NOTICE.txt and standalone HTML.
+
+India · public administration · Indian Administrative Service (IAS)
+Ministry of Personnel, Public Grievances & Pensions via Press Information Bureau, Government of India. Retrieved 13 December 2026. IAS authorised strength and officers in position on 1 January in 23 comparable single-state cadres. Joint and reorganised cadres excluded. Data transcribed from ministry tables by matching cadre names and IAS columns, with spaces normalised. No observations interpolated. Authorised strength includes reserves. Unfilled posts measure a staffing gap and do not count recruitment advertisements, hires, or skills.
+2021 observation, published 23 March 2022 · https://www.pib.gov.in/Pressreleaseshare.aspx?PRID=1808722&lang=2&reg=48
+2024 observation, Annexure A, published 12 December 2024 · https://www.pib.gov.in/PressReleaseIframePage.aspx?PRID=2083818&lang=2&reg=48
+2025 observation, Annexure A, published 25 March 2026 · https://www.pib.gov.in/PressReleaseIframePage.aspx?PRID=2244918&lang=2&reg=48
+PIB reproduction terms https://www.pib.gov.in/content/3604_2_CopyrightPolicy.aspx?lang=2&reg=6 allow accurate reproduction with prominent attribution, excluding third-party material and misleading or derogatory use. This applies to the ministry releases above. No third-party exhibits included.
+
+India · PMKVY training and certification
+
+Ministry of Skill Development and Entrepreneurship, Government of India. Redesigning of PMKVY Courses, PIB Delhi, 10 August 2026. Annexures I and II. https://www.pib.gov.in/PressReleasePage.aspx?PRID=2297203
+
+PIB reuse conditions https://www.pib.gov.in/content/3604_2_CopyrightPolicy.aspx?lang=1&reg=6 require acknowledgement and accurate, non-misleading reproduction. Third-party work excluded. Checked 14 December 2026. Reshaped as state and sector CSVs with normalised labels. FY 2023–24 through 30 June 2026. FY 2026–27 covers April through June only. No state-by-sector table.
+
+Lakshadweep is absent. FY 2024–25 state rows sum to 2,038,199 trained, 120 below the 2,038,319 published total. No adjustments made.
+
+India · Jobspiq, Skills demand India
+
+Source https://github.com/jobspiq/jobspiq-public. CC BY 4.0 https://creativecommons.org/licenses/by/4.0/
+
+https://github.com/jobspiq/jobspiq-public/blob/main/data/2026-11-01/skills-demand-india.csv
+
+https://github.com/jobspiq/jobspiq-public/blob/main/data/2026-12-01/skills-demand-india.csv
+
+Retrieved 14 December 2026. Two national 30-day samples of technology postings tagged by skill. Original aggregate rows retained. Percent changes, sorting and curriculum mapping by SkillSignal. Coverage depends on publisher collection. No state breakdown or claim of representativeness. No endorsement implied.

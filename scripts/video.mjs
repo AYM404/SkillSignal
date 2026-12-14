@@ -52,107 +52,114 @@ try {
     )
     await p.screenshot({ path: '.playwright/walkthrough/' + i++ + '.png' })
   }
+  const capture = async (name, width = 1440, height = 960) => {
+    await p.evaluate(() => document.querySelector('#subtitle')?.remove())
+    await p.evaluate(() =>
+      document.querySelectorAll('[data-glow]').forEach((el) => (el.style.outline = '')),
+    )
+    await p.setViewportSize({ width, height })
+    await p.evaluate(() => {
+      window.scrollTo(0, 0)
+      return document.fonts.ready
+    })
+    await p.waitForTimeout(350)
+    await p.screenshot({ path: 'docs/' + name + '.png' })
+    await p.setViewportSize({ width: 1440, height: 960 })
+  }
+  await p.locator('.signal-metrics').waitFor()
+  await capture('overview')
   await frame(
-    'Explore illustrative monthly skill counts or import an aggregate Excel, CSV, Word or PDF table.',
-    '.metrics',
+    'Explore published training and hiring indicators. Each metric has its own population.',
+    '.signal-metrics',
   )
-  await pick('Region', 'Maharashtra')
-  await pick('City', 'Pune')
-  await frame('Select a country, state and city. The counts and rankings now describe Pune.', '.filters')
-  await pick('Occupation', 'Data Engineer')
   await frame(
-    'Choose an occupation to see its skill mix. Each opening can require several skills.',
-    '.rising',
+    'Jobspiq tracks Indian technology postings. PMKVY measures training in one programme.',
+    '.signal-grid',
+    330,
+  )
+  await p.locator('.ask summary').click()
+  await button('Fastest growing skills').click()
+  await frame(
+    'Compare two 30-day posting samples. A change can also reflect shifts in coverage.',
+    '.ask',
     310,
   )
-  await open('My Skills')
-  await frame(
-    'Open My Skills. Remove identifiers first, then paste skills or choose a document or English scan.',
-    '.personal-grid section',
-  )
-  const area = p.getByLabel('Private text')
-  await area.fill('Python, SQL, Git and PostgreSQL. Built reporting dashboards in Power BI.')
-  await frame('This example uses invented résumé text. The browser processes it locally.', 'textarea')
-  await button('Find skills').click()
-  await frame(
-    'Review detected skills. Select or remove labels to correct the match.',
-    '.personal-grid section:nth-child(2)',
-  )
-  await button('Job description').click()
-  await area.fill('Seeking Python, SQL, Data Engineering and Cloud Computing experience.')
-  await frame(
-    'Paste a job description to narrow the comparison to skills mentioned in that role.',
-    'textarea',
-  )
-  await button('Compare job').click()
-  await frame(
-    'Compare the matching skills with those still worth exploring. A mention cannot prove proficiency.',
-    '#match-results',
-    620,
-  )
-  await frame(
-    'Career GPS orders prerequisites and connects projects with free course material.',
-    '.roadmap',
-    1600,
-  )
-  await button('Clear all').click()
-  await frame(
-    'Clear all removes results. Leaving this view also discards your personal inputs.',
-    '.personal-grid',
-  )
-  await button('Reset').click()
   await open('Skill explorer')
-  await p.getByRole('searchbox').fill('cloud')
-  await frame(
-    'Search the market by skill or role. Only aggregate data goes into the CSV export.',
-    '.tools',
-  )
-  await button('Forecast for Cloud Computing').click()
-  await frame(
-    'Forecasts use seasonal training when there are at least two complete years of observations.',
-    '.auto-model',
-  )
-  await button('12 months').click()
-  await frame(
-    'Compare 6 and 12 months. The shaded range is illustrative. Real outcomes can differ.',
-    '.forecast-summary',
-  )
-  await open('Job openings')
-  await frame(
-    'Forecast U.S. openings from public BLS data. Refresh on the website or use the saved series offline.',
-    '.job-feed',
-    190,
-  )
+  await p.getByRole('searchbox').fill('Python')
+  await frame('Search for a skill to see posting counts and its share of the sample.', '.signal-list')
   await open('Regions')
+  await p.locator('.map-pane').waitFor()
+  await capture('regions')
   await frame(
-    'Three high-demand regions start selected. The India map shows relative demand where data exist.',
+    'In Regions, colours represent PMKVY training counts. Grey means no observation.',
     '.map-pane',
+    300,
   )
-  await open('Recommendations')
+  await button('Compare Maharashtra').click()
   await frame(
-    'Model an increase in available talent with fixed demand. Compare additional matches with training seats.',
-    '.slider',
+    'Choose Maharashtra on the map. The comparison shows trained and certified counts.',
+    '.map-pane',
+    360,
   )
-  await p.locator('input[type=range]').focus()
-  await p.keyboard.press('PageUp')
+  await button('Compare Lakshadweep').click()
   await frame(
-    'Adjust the slider to see the gap change. Explore transitions through shared roles.',
-    '.forecast-summary',
+    'Lakshadweep has no published row. A missing observation is different from zero.',
+    '.train-list',
+    740,
   )
-  await open('Global data')
-  await pick('Economy', 'CAN')
+  await button('Sectors').click()
+  await capture('training')
   await frame(
-    'Published unemployment estimates are separate from demo skill counts. Choose an economy to explore.',
-    'main section',
+    'The sector table covers India as a whole. A state-by-sector breakdown is unavailable.',
+    '.train-list',
+  )
+  await pick('Financial year', '2026-27')
+  await frame('The latest year covers April through June only. Avoid comparisons with a full year.')
+  await open('My Skills')
+  await capture('personal')
+  await capture('mobile-match', 375, 812)
+  await frame(
+    'Choose a target and enter your own skills. Your private text stays in the browser.',
+    '.gps',
+  )
+  await pick('Target occupation', 'Data Engineer')
+  await frame(
+    'Data Engineer uses O*NET Database Architects as a reference. Check the match yourself.',
+    '.gps',
+  )
+  await button('Start my path').click()
+  await p.locator('#next-action').waitFor()
+  await frame(
+    'The learning plan orders practice topics by prerequisites.',
+    '#next-action',
+    await p.locator('#next-action').evaluate((el) => el.getBoundingClientRect().top + scrollY - 220),
   )
   await open('Institutions')
+  await capture('institution')
+  await frame('Institutions can import anonymised skill totals. No cohort is assumed.', 'main')
+  await open('Forecast')
+  await capture('forecast')
+  await frame('Two national samples cannot support an Indian skill forecast.')
   await frame(
-    'Compare programme and market shares using aggregate counts. Leave individual student records out.',
-    '.cohort-list',
+    'Official IAS staffing gaps describe authorised positions, not job advertisements.',
+    '',
+    340,
   )
+  await open('Job openings')
+  await capture('openings')
+  await frame(
+    'US job openings have a longer monthly history. Forecast ranges are estimates.',
+    '.job-feed',
+  )
+  await button('12 months').click()
+  await frame('Compare model errors with last-value and seasonal baselines.', '', 630)
+  await open('Global data')
+  await frame('Global indicators describe separate populations and survey periods.')
+  await open('Data & methodology')
+  await frame('Review the data coverage, limitations and links to the source tables.')
   await open('Overview')
   await button('Toggle dark mode').click()
-  await frame('Open the standalone HTML offline. Each person starts with a fresh private session.')
+  await frame('The standalone file works offline. No account or tracking is required.')
   if (i !== 20) throw Error('Expected 20 frames')
 } finally {
   await browser.close()

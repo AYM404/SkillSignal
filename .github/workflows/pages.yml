@@ -1,8 +1,7 @@
 name: Publish SkillSignal
 on:
   workflow_dispatch:
-  push:
-    branches: [main, master]
+  workflow_call:
   schedule:
     - cron: '15 5 10 * *'
 
@@ -31,6 +30,9 @@ jobs:
         continue-on-error: true
       - run: npm test
       - run: npm run build
+      - run: npm run test:browser
+        env:
+          BROWSER_CHANNEL: chrome
       - uses: actions/upload-pages-artifact@v3
         with:
           path: dist

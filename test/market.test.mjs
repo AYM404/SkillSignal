@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { generateDemo, compactDemo, territories } from '../src/data/demo.ts'
+import { generateDemo, compactDemo, territories } from './fixtures.ts'
 import { parseCsv, toCsv } from '../src/data/csv.ts'
 import {
   change,
@@ -169,4 +169,15 @@ test('table import validates aligned PDF and delimited rows', () => {
   )
   assert.throws(() => textTable('My private notes'))
   assert.throws(() => pdfTable([]))
+})
+import { cadres } from '../src/data/ias.ts'
+test('PIB cadres preserve irregular annual snapshots separately from monthly skill counts', () => {
+  assert.equal(new Set(cadres.map((c) => c.state)).size, 23)
+  const c = cadres.find((c) => c.state === 'Maharashtra')
+  assert.deepEqual(
+    c.rows.map((r) => r.vacant),
+    [77, 89, 76],
+  )
+  assert.equal(c.change, -13)
+  assert.equal(c.forecast.vacant, 76)
 })

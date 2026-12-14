@@ -1,26 +1,24 @@
 # SkillSignal · SIH26246
 
-A student sees a long list of requirements. A college has a limited number of seats. A planner has to decide which gaps deserve attention. They need a way to ask the same question at different scales.
-
-SkillSignal turns a redacted skill list into a practice plan. Colleges compare aggregate skill shares. Planners can change capacity and challenge a forecast against a simple baseline. Personal inputs stay in the browser. The app works offline, without an account. Public statistics, synthetic demonstrations and user files stay distinct.
-
-The intended benefit is a clearer training decision. No adoption, placement or economic impact has been measured. The static package can run on a college computer. An ITI can pilot the aggregate template, a university can review its pathways, and a state skill mission can publish harmonised records after privacy and coverage review.
+Students need a practical next step. Colleges want to compare curricula with hiring signals. Planners need credible training evidence. SkillSignal keeps these questions separate, supports offline review and keeps personal inputs in the browser.
 
 ## Five slides
 
-1. Show the decision a student and a training provider face.
-2. Open the published India context and identify the separate demo market.
-3. Show Priya’s missing skills and a concrete next action.
-4. Compare programme shares, seats and the before-and-after scenario.
-5. Explain evidence limits, US vocabulary bias, missing Indian vacancy coverage and the validation needed for deployment.
+1. Explain why a training count cannot establish a vacancy shortage.
+2. Compare public PMKVY training and Jobspiq technology indicators.
+3. Build a personal study route using role references and prerequisites.
+4. Show how an institution can compare anonymised counts against posted requirements.
+5. Discuss missing observations, benchmark losses and what verified local records would unlock.
 
 ## Three-minute rehearsal
 
-- 0–30 seconds. Open Overview. Identify the source, date and population. State that city counts are examples.
-- 30–75 seconds. Open My Skills, select Maharashtra, Pune and Data Engineer. Enter SQL and Python. Review matches and compare a job mentioning Cloud Computing and an unfamiliar skill.
-- 75–105 seconds. Start the route. Mark a practice task, inspect the plan PDF and clear the session.
-- 105–135 seconds. Select College, then Institutions. Compare shares using the template. Explain the common denominator and download the briefing.
-- 135–165 seconds. In Recommendations select Cloud Computing. Compare the gap before and after increasing training seats. One additional seat assumes one additional match.
-- 165–180 seconds. Show the public benchmark, including the horizon where the baseline wins. Close with the offline file and the need for verified local inputs.
+- 0–30 seconds. Introduce the public dashboard. Identify the dates, populations and units.
+- 30–60 seconds. Ask for Python demand. Then request a city-level gap and explain the unavailable result.
+- 60–90 seconds. Open Regions. Compare published state counts and the missing Lakshadweep row. Show the partial-year warning.
+- 90–120 seconds. Open My Skills. Select a target occupation and inspect the first practice action.
+- 120–150 seconds. Open Institutions. Explain the blank template, anonymisation and shared-skill denominator.
+- 150–180 seconds. Show the six-month US baseline loss. Finish with local verification needs and offline access.
 
-[Source register and evaluation](methodology.md)
+An ITI or university could pilot the workflow with reviewed aggregate data. A state mission could publish compatible monthly series with explicit reuse terms. No impact or adoption figures have been measured.
+
+[Sources and limitations](methodology.md)

@@ -7,8 +7,11 @@ dist/
 .vscode/
 .playwright/
 *.csv
-!examples/market-demo.csv
-!examples/cohort-demo.csv
+!examples/*-template.csv
+!public/data/pmkvy_by_state.csv
+!public/data/pmkvy_by_sector.csv
+!public/data/jobspiq-2026-11-01.csv
+!public/data/jobspiq-2026-12-01.csv
 *.xls
 *.xlsx
 *.doc

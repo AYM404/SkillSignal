@@ -2,7 +2,7 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import { extract, nearest } from '../src/data/matching.ts'
 import { backtest, series, seasonalReady, selectRows, defaults } from '../src/data/market.ts'
-import { generateDemo } from '../src/data/demo.ts'
+import { generateDemo } from './fixtures.ts'
 import { parseCsv, toCsv } from '../src/data/csv.ts'
 
 test('recognise aliases without leaking text or matching partial words', () => {

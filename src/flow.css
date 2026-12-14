@@ -206,7 +206,7 @@
     transform 0.2s ease-out,
     box-shadow 0.2s;
 }
-.tour-trigger {
+.path-link {
   background: #aefff1;
   color: #123f3b;
   border: 1px solid #effffb;
@@ -214,7 +214,7 @@
     0 0 18px #7dfff3a8,
     inset 0 0 8px #fff;
 }
-.path-link {
+.tour-trigger {
   border: 1px solid #ffffff7a;
   background: #0e383bbf;
 }

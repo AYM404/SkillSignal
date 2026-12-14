@@ -2,7 +2,7 @@ import { planPdf } from './brief'
 import { byName } from './data/catalog'
 import { Check, ArrowUpRight, Route as MapRoute } from 'lucide-react'
 import { courses, routeFor, nco } from './data/career'
-import { number, type Summary } from './data/market'
+import { number } from './data/market'
 import { tr } from './language'
 
 export function Course({ name }: { name: string }) {
@@ -31,7 +31,7 @@ export function Roadmap({
   toggle,
   role,
 }: {
-  skills: Summary[]
+  skills: { name: string; demand: number | null }[]
   known: string[]
   done: string[]
   toggle: (v: string) => void
@@ -110,7 +110,9 @@ export function Roadmap({
               <b>{name}</b>
               <small>
                 {skill
-                  ? number(skill.demand) + ' ' + tr('demand', 'माँग')
+                  ? skill.demand === null
+                    ? tr('Not available', 'उपलब्ध नहीं')
+                    : number(skill.demand) + ' ' + tr('demand', 'माँग')
                   : tr('Prerequisite', 'पूर्वापेक्षा')}
               </small>
               <p>

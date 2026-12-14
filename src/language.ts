@@ -56,7 +56,6 @@ const hindi: Record<string, string> = {
   'Highest demand': 'सबसे अधिक माँग',
   'Highest supply': 'सबसे अधिक आपूर्ति',
   'Largest gap': 'सबसे बड़ा अंतर',
-  'Demo data': 'उदाहरण',
   'Local CSV': 'स्थानीय CSV',
   Workspace: 'कार्यक्षेत्र',
   'Regional overview': 'क्षेत्रीय अवलोकन',

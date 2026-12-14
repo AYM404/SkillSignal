@@ -209,6 +209,7 @@ export function RegionalTable({ regions, viewAll }: { regions: Summary[]; viewAl
 }
 
 export function Overview({
+  provenance,
   quality,
   history,
   skills,
@@ -216,6 +217,7 @@ export function Overview({
   explore,
   compare,
 }: {
+  provenance: string
   quality: string
   history: Period[]
   skills: Summary[]
@@ -253,6 +255,7 @@ export function Overview({
             </Empty>
           ) : (
             <div className="rising-list">
+              <span className="badge">{provenance}</span>
               {rising.map((s) => (
                 <button className="skill-row" key={s.name} onClick={() => explore(s.name)}>
                   <SkillIcon name={s.name} />

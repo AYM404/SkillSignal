@@ -1,8 +1,9 @@
+import { Cadres } from './Cadres'
 import { Scores } from './Insights'
 import { chooseModel } from './data/market'
 import { useSetting } from './settings'
 import { lazy, Suspense } from 'react'
-import { territories, places } from './data/demo'
+import { territories, places } from './data/geography'
 const IndiaMap = lazy(() => import('./IndiaMap'))
 import { seasonalReady } from './data/market'
 import { tr, t } from './language'
@@ -15,14 +16,12 @@ import { Delta, Empty, Select, SkillIcon, Tip } from './ui'
 
 type Picker = { value: string; onChange: (v: string) => void }
 export function Explorer({
+  provenance,
   skills,
   value,
   onChange,
   openForecast,
-}: Picker & {
-  skills: Summary[]
-  openForecast: (name: string) => void
-}) {
+}: Picker & { provenance: string; skills: Summary[]; openForecast: (name: string) => void }) {
   const [sort, setSort] = useSetting<string>('sort', 'growth', ['growth', 'demand', 'supply', 'gap'])
   const sorted = [...skills].sort((a, b) =>
     sort === 'growth'
@@ -36,6 +35,7 @@ export function Explorer({
   return (
     <section className="card table-card">
       <div className="card-head tools">
+        <span className="badge">{provenance}</span>
         <div className="search">
           <Search size={16} />
           <input
@@ -140,12 +140,13 @@ export function Explorer({
 }
 
 export function Projections({
+  publicOnly,
   training,
   skills,
   history,
   value,
   onChange,
-}: Picker & { training: Period[]; skills: Summary[]; history: Period[] }) {
+}: Picker & { publicOnly: boolean; training: Period[]; skills: Summary[]; history: Period[] }) {
   const [span, setSpan] = useSetting('horizon', '6', ['6', '12'] as const)
   const horizon = span === '6' ? 6 : 12
   const [train, setTrain] = useSetting('train', 'on', ['on', 'off'] as const)
@@ -247,7 +248,8 @@ export function Projections({
           </Empty>
         )}
       </section>
-      <Scores input={input} />
+      <Cadres />
+      <Scores input={input} publicOnly={publicOnly} />
       {end && (
         <section className="card table-card">
           <div className="card-head">

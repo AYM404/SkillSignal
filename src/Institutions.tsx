@@ -12,7 +12,7 @@ export function Institutions({
   scope,
   quality,
 }: {
-  skills: Summary[]
+  skills: Pick<Summary, 'name' | 'demand'>[]
   scope: string
   quality: string
 }) {
@@ -29,7 +29,7 @@ export function Institutions({
   }, [])
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState(false)
-  const counts = cohort ?? new Map(skills.map((s, i) => [s.name, 12 + ((i * 31 + s.name.length) % 69)]))
+  const counts = cohort ?? new Map<string, number>()
   const subset = skills.filter((s) => counts.has(s.name))
   const total = subset.reduce((sum, s) => sum + s.demand, 0)
   const reported = subset.reduce((sum, s) => sum + counts.get(s.name)!, 0)
@@ -48,7 +48,9 @@ export function Institutions({
             <GraduationCap size={19} /> {tr('Curriculum alignment', 'पाठ्यक्रम का मिलान')}
           </h2>
           <span className="badge">
-            {cohort ? tr('Local cohort', 'स्थानीय समूह') : tr('Illustrative cohort', 'उदाहरण समूह')}
+            {cohort
+              ? tr('Local cohort', 'स्थानीय समूह')
+              : tr('Not available · import a cohort', 'उपलब्ध नहीं · समूह आयात करें')}
           </span>
         </div>
         <p>
@@ -89,10 +91,7 @@ export function Institutions({
           <a
             className="text-btn"
             download="cohort-template.csv"
-            href={
-              'data:text/csv;charset=utf-8,' +
-              encodeURIComponent('skill,count\nPython,30\nSQL,40\nCloud Computing,15')
-            }
+            href={'data:text/csv;charset=utf-8,' + encodeURIComponent('skill,count\n')}
           >
             {tr('Download template', 'नमूना डाउनलोड करें')}
           </a>
@@ -114,90 +113,100 @@ export function Institutions({
         )}
       </section>
       <section className="card prose">
-        <h2>{tr('Curriculum priorities', 'पाठ्यक्रम प्राथमिकताएँ')}</h2>
-        <p>
-          {tr('Shared skills', 'साझा कौशल')} · {subset.length} / {skills.length} ·{' '}
-          {counts.size - subset.length} {tr('outside the selection', 'चयन के बाहर')}
-        </p>
-        {total > 0 ? (
-          <>
-            <p>
-              {tr(
-                'Positive values mean demand has a larger share than the cohort. Shares use only overlapping skills, counted as skill mentions. Missing counts are excluded.',
-                'धनात्मक अंतर का अर्थ है माँग में अधिक हिस्सा। केवल साझा कौशल के उल्लेख गिने गए हैं। अनुपलब्ध गिनती बाहर है।',
-              )}
-            </p>
-            {subset.length < 2 ? (
-              <p>
-                {tr(
-                  'Include at least two matching skills for a meaningful comparison.',
-                  'तुलना के लिए कम से कम दो साझा कौशल दें।',
-                )}
-              </p>
-            ) : (
-              <>
-                <button
-                  className="button primary"
-                  onClick={() =>
-                    brief(
-                      'Curriculum gap',
-                      scope,
-                      [
-                        '#Demand share less programme share · percentage points',
-                        ...comparison.slice(0, 10).map((s) => s.name + '    ' + number(s.diff) + ' pp'),
-                        '#Review modules with positive gaps',
-                        ...comparison
-                          .filter((s) => s.diff > 0)
-                          .slice(0, 3)
-                          .map((s) => 'Plan a supervised project in ' + s.name),
-                      ],
-                      quality +
-                        ' · ' +
-                        (cohort ? 'Local aggregate' : 'Synthetic cohort') +
-                        ' · overlapping skills only',
-                    )
-                  }
-                >
-                  {tr('Curriculum report PDF', 'पाठ्यक्रम रिपोर्ट PDF')}
-                </button>
-                {comparison
-                  .filter((s) => s.diff > 0)
-                  .slice(0, 3)
-                  .map((s) => (
-                    <details key={s.name}>
-                      <summary>
-                        {tr('Suggested module', 'सुझाया विषय')} · {s.name}
-                      </summary>
-                      <Course name={s.name} />
-                    </details>
-                  ))}
-              </>
-            )}
-            <div className="cohort-list">
-              {comparison.map((s) => (
-                <div key={s.name}>
-                  <strong>{s.name}</strong>
-                  <span>
-                    {t('Demand')} · {percent((100 * s.demand) / total)}
-                  </span>
-                  <span>
-                    {tr('Cohort', 'समूह')} · {percent((100 * s.count) / reported)}
-                  </span>
-                  <b>
-                    {s.diff > 0 ? '+' : ''}
-                    {number(s.diff)} {tr('pp', 'प्रतिशत अंक')}
-                  </b>
-                </div>
-              ))}
-            </div>
-          </>
-        ) : (
+        {!cohort ? (
           <p>
             {tr(
-              'No matching skills with demand. Check the table labels and filters.',
-              'माँग वाले कौशल नहीं मिले। तालिका और फ़िल्टर जाँचें।',
+              'Not available. Import anonymised counts to compare skill shares.',
+              'उपलब्ध नहीं। समूह आयात करें।',
             )}
           </p>
+        ) : (
+          <>
+            <h2>{tr('Curriculum priorities', 'पाठ्यक्रम प्राथमिकताएँ')}</h2>
+            <p>
+              {tr('Shared skills', 'साझा कौशल')} · {subset.length} / {skills.length} ·{' '}
+              {counts.size - subset.length} {tr('outside the selection', 'चयन के बाहर')}
+            </p>
+            {total > 0 ? (
+              <>
+                <p>
+                  {tr(
+                    'Positive values mean demand has a larger share than the cohort. Shares use only overlapping skills, counted as skill mentions. Missing counts are excluded.',
+                    'धनात्मक अंतर का अर्थ है माँग में अधिक हिस्सा। केवल साझा कौशल के उल्लेख गिने गए हैं। अनुपलब्ध गिनती बाहर है।',
+                  )}
+                </p>
+                {subset.length < 2 ? (
+                  <p>
+                    {tr(
+                      'Include at least two matching skills for a meaningful comparison.',
+                      'तुलना के लिए कम से कम दो साझा कौशल दें।',
+                    )}
+                  </p>
+                ) : (
+                  <>
+                    <button
+                      className="button primary"
+                      onClick={() =>
+                        brief(
+                          'Curriculum gap',
+                          scope,
+                          [
+                            '#Demand share less programme share · percentage points',
+                            ...comparison
+                              .slice(0, 10)
+                              .map((s) => s.name + '    ' + number(s.diff) + ' pp'),
+                            '#Review modules with positive gaps',
+                            ...comparison
+                              .filter((s) => s.diff > 0)
+                              .slice(0, 3)
+                              .map((s) => 'Plan a supervised project in ' + s.name),
+                          ],
+                          quality + ' · ' + 'Local aggregate' + ' · overlapping skills only',
+                        )
+                      }
+                    >
+                      {tr('Curriculum report PDF', 'पाठ्यक्रम रिपोर्ट PDF')}
+                    </button>
+                    {comparison
+                      .filter((s) => s.diff > 0)
+                      .slice(0, 3)
+                      .map((s) => (
+                        <details key={s.name}>
+                          <summary>
+                            {tr('Suggested module', 'सुझाया विषय')} · {s.name}
+                          </summary>
+                          <Course name={s.name} />
+                        </details>
+                      ))}
+                  </>
+                )}
+                <div className="cohort-list">
+                  {comparison.map((s) => (
+                    <div key={s.name}>
+                      <strong>{s.name}</strong>
+                      <span>
+                        {t('Demand')} · {percent((100 * s.demand) / total)}
+                      </span>
+                      <span>
+                        {tr('Cohort', 'समूह')} · {percent((100 * s.count) / reported)}
+                      </span>
+                      <b>
+                        {s.diff > 0 ? '+' : ''}
+                        {number(s.diff)} {tr('pp', 'प्रतिशत अंक')}
+                      </b>
+                    </div>
+                  ))}
+                </div>
+              </>
+            ) : (
+              <p>
+                {tr(
+                  'No matching skills with demand. Check the table labels and filters.',
+                  'माँग वाले कौशल नहीं मिले। तालिका और फ़िल्टर जाँचें।',
+                )}
+              </p>
+            )}
+          </>
         )}
       </section>
     </>
