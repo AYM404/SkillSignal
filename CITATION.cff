@@ -4,7 +4,7 @@ title: "SkillSignal"
 type: software
 authors:
   - name: "SkillSignal contributors"
-version: 4.2.0
-date-released: 2026-12-13
+version: 5.0.0
+date-released: 2026-12-14
 license: MIT
 url: "https://aym404.github.io/SkillSignal/"

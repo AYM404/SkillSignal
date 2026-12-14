@@ -18,5 +18,4 @@ Lakshadweep is missing. The FY 2024–25 state total differs from the published 
 
 1. Check the [verification record](docs/verification.md) and inspect the standalone HTML offline.
 2. Review coverage, attribution, missing fields and the [presentation](docs/pitch.md).
-3. Approve publication separately. Local changes do not change GitHub Pages.
-4. After publication, check the test matrix, deployment, public landing page and offline release download. GitHub release assets require a tagged build.
+3. Check the test matrix, [public landing page](https://aym404.github.io/SkillSignal/) and [latest offline release](https://github.com/AYM404/SkillSignal/releases/latest).

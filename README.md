@@ -1,10 +1,12 @@
-# SkillSignal
+# SkillSignal v5.0.0
+
+**[Open SkillSignal on GitHub Pages](https://aym404.github.io/SkillSignal/)** · [Latest release](https://github.com/AYM404/SkillSignal/releases/latest) · [Download offline ZIP](https://github.com/AYM404/SkillSignal/releases/latest/download/SkillSignal-Offline.zip)
 
 **Explore skill demand, plan a career path and compare training capacity in a private, offline-ready web app.**
 
 [![Test and publish](https://github.com/AYM404/SkillSignal/actions/workflows/check.yml/badge.svg?branch=main)](https://github.com/AYM404/SkillSignal/actions/workflows/check.yml) [![Offline ready](docs/offline.svg)](https://github.com/AYM404/SkillSignal/releases/latest) [![MIT](docs/mit.svg)](LICENSE)
 
-[**Open the app**](https://aym404.github.io/SkillSignal/) · [Latest tagged release](https://github.com/AYM404/SkillSignal/releases/latest/download/SkillSignal-Offline.zip) · [Watch the two-minute demo](docs/SkillSignal-demo.mp4) · [User guide](docs/guide.md)
+[Watch the two-minute walkthrough](docs/SkillSignal-demo.mp4) · [User guide](docs/guide.md) · [Data sources and limitations](docs/methodology.md)
 
 ![SkillSignal showing PMKVY training and Jobspiq postings in India](docs/overview.png)
 
@@ -45,7 +47,7 @@ Use **My Skills** for redacted résumés. Documents are processed locally. No lo
 
 ## Run offline
 
-For the exact version in this checkout, run `npm run build` after setup. The root `SkillSignal.html` contains everything needed offline. Older tagged releases may include the previous demo dashboard.
+For the exact version in this checkout, run `npm run build` after setup. The root `SkillSignal.html` contains everything needed offline.
 
 For a published build, extract the [release ZIP](https://github.com/AYM404/SkillSignal/releases/latest/download/SkillSignal-Offline.zip). Double-click `SkillSignal.html` on Windows, run `open SkillSignal.html` on macOS or `xdg-open SkillSignal.html` on Linux. The offline file includes a dated job openings snapshot.
 
@@ -95,6 +97,7 @@ The project existed before the first commit. Git history starts on **13 December
 | [Reference data](https://github.com/AYM404/SkillSignal/commit/068bd61) through [planning tools](https://github.com/AYM404/SkillSignal/commit/763eb4e) | Added mapped imports, local sentence vectors, rolling model selection, 120 skills and audience-specific plans. |
 | [Regional coverage](https://github.com/AYM404/SkillSignal/commit/3a32b6a) and [region checks](https://github.com/AYM404/SkillSignal/commit/73c6fa2) | Extended the India comparison and corrected market queries. |
 | [Release 4.2](https://github.com/AYM404/SkillSignal/commit/1f15f33) | Added private table imports, US job openings forecasts and landscape navigation. |
+| [Public data dashboard](https://github.com/AYM404/SkillSignal/commit/62ecf7f) | Replaced generated records with published PMKVY training and Jobspiq tech postings. Missing observations are explicitly labelled. |
 
 ## Contribute and publish
 

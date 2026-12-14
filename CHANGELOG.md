@@ -1,6 +1,6 @@
 # Changes
 
-## Unreleased · Public data dashboard
+## 5.0.0 · 14 December 2026 · Public data dashboard
 
 - Replaced generated market and cohort records with PMKVY and Jobspiq snapshots and explicit missing values.
 - Kept public and imported views separate. Added source checks, a public-data walkthrough and blank templates.
